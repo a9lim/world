@@ -312,7 +312,7 @@ export class PeopleLink {
     this.stats.canals = tot;
   }
   /** A warning once for each kind. */
-  warn(kind, msg) { const w = this.warned || (this.warned = new Set()); if (w.has(kind)) return; w.add(kind); console.warn(`[isochron] ${msg}`); }
+  warn(kind, msg) { const w = this.warned || (this.warned = new Set()); if (w.has(kind)) return; w.add(kind); console.warn(`[world] ${msg}`); }
 
   /** Coal's sulfate's forcing per cell: its global mean on the carried pattern (uniform until one is solved). */
   applySulfate() {

@@ -119,11 +119,11 @@ async function boot(m) {
     if (P.crustFlex) P.crustFlex.useSolver(new GpuFlexure(device, P.grid, { have }));
     P.ground.gpu = new GpuSoil(device, P.grid.n, 0);
     // The plates' step and the drawn surface too (src/gpu/plates.js says what stays here).
-    try { P.tec.gpu = new GpuPlates(device, P.tec); surfaceGpu = new GpuSurface(device, P.grid); } catch (err) { console.warn('[isochron] plates on the GPU:', err.message); }
+    try { P.tec.gpu = new GpuPlates(device, P.tec); surfaceGpu = new GpuSurface(device, P.grid); } catch (err) { console.warn('[world] plates on the GPU:', err.message); }
     // The tide at level 6 at most (its cells nest first in a finer grid), so the Moon recedes alike at every level.
     const tg = P.grid.level > 6 ? buildGrid(6) : P.grid;
     tides = { gpu: new GpuTides(device, tg), T: tg === P.grid ? null : makeTransfer(P.grid, tg), at: -Infinity, running: false };
-  }, err => console.warn('[isochron] engine GPU:', err.message)).finally(() => { gpuWait = false; schedule(); });
+  }, err => console.warn('[world] engine GPU:', err.message)).finally(() => { gpuWait = false; schedule(); });
   post({ type: 'ready', seaLevel0: P.seaLevel0, years: P.years, pco2: P.carbon.pco2 });
   sea0 = P.seaLevel0;
   sendSurface(false);
@@ -254,12 +254,12 @@ function solveTides() {
   g.ocean(P.tideDepth(g.n));
   g.solve(omega, Omega).then(r => {
     // A solve that failed would carry into every warm start after it: drop it, start the next cold.
-    if (!Number.isFinite(r.P)) { console.warn('[isochron] tides: a solve diverged; the next starts cold'); g.reset(); tides.at = -Infinity; return; }
+    if (!Number.isFinite(r.P)) { console.warn('[world] tides: a solve diverged; the next starts cold'); g.reset(); tides.at = -Infinity; return; }
     m.solved(r.P, omega, Omega);
     const up = a => { if (!tides.T) return Float32Array.from(a); const f = new Float64Array(P.grid.n); prolong(tides.T, a, f); return Float32Array.from(f); };
     const msg = { type: 'tides', C: up(r.C), S: up(r.S), diss: up(r.diss), Punit: r.P, omega, ms: performance.now() - t0 };
     post(msg, [msg.C.buffer, msg.S.buffer, msg.diss.buffer]);
-  }, err => console.warn('[isochron] tides:', err.message)).finally(() => { tides.running = false; });
+  }, err => console.warn('[world] tides:', err.message)).finally(() => { tides.running = false; });
 }
 
 async function sendSurface(fromStep, steps = 0, ms = 0) {
@@ -495,7 +495,7 @@ function sendFast(first) {
   sendPeopleAir();
   const { grid, tec, land, climate, ice, carbon, plumes, ocean } = P;
   // The live ground's last twelve months and this month's runoff, read back for the next message.
-  if (P.ground.live && P.ground.gpu) P.ground.readBack(monthAt(((P.years % 1) + 1) % 1).i, P.years).catch(err => console.warn('[isochron] ground:', err.message));
+  if (P.ground.live && P.ground.gpu) P.ground.readBack(monthAt(((P.years % 1) + 1) % 1).i, P.years).catch(err => console.warn('[world] ground:', err.message));
   const m = {
     type: 'fast', prof: { ...prof, span: lastFast - (sendFast.prev || lastFast), threads: poolThreads() }, years: P.years, seaLevel: tec.seaLevel, seaLevel0: P.seaLevel0, samples: Float64Array.from(samples),
     iceH: Float32Array.from(ice.H), iceVel: drawnFlow(ice), iceStats: { ...ice.stats },

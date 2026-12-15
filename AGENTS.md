@@ -1,10 +1,10 @@
-# Isochron
+# World
 
-An Earth-like planet on one globe, from plate tectonics to weather and people, every layer coupled. A submodule of a9l.im at `projects/isochron` (github.com/a9lim/isochron); the parent's `AGENTS.md` covers the shared layer, the design rules and the build.
+An Earth-like planet on one globe, from plate tectonics to weather and people, every layer coupled. A submodule of a9l.im at `projects/world` (github.com/a9lim/world); the parent's `AGENTS.md` covers the shared layer, the design rules and the build.
 
 ## Running and checking
 
-From the parent root, `node tools/sims/serve.mjs 8790` and open `/isochron/`. URL options: `?seed=` names the planet (default `earth`, today's Earth), `?scenario=people` (`&ending=1a`…`3b` forces an ending), `?level=` the engine's grid.
+From the parent root, `node tools/sims/serve.mjs 8790` and open `/world/`. URL options: `?seed=` names the planet (default `earth`, today's Earth), `?scenario=people` (`&ending=1a`…`3b` forces an ending), `?level=` the engine's grid.
 
 ```bash
 node --test 'tests/*.test.mjs'         # the suite, ~10 s (GPU tests skip without Dawn: `cd tests && npm ci` once)
@@ -19,7 +19,7 @@ node tools/people-run.mjs earthlike 5e6 '{}'                                 # t
 node tools/engine-cost.mjs 7 20 0.5 earthlike gpu                            # the plate step's cost by part
 ```
 
-Other tools document their arguments in their headers. `window.__isochron` exposes the page's mirrors (`P`, `tec`, `land`, `climate`, `ice`, `carbon`, `year`), `engine`, `globe`, `camera`, `scheduler`, `setMap(name)`, `setDial(log₁₀ yr/s)`, `tick(now)` (one frame), `prof`, `engineProf`, `gpuScale`, `LEVEL`, `people` (`people.msg.bad`: the first non-finite number) and `follow` (`follow.scale`; `FOLLOW` in `src/clock.js`).
+Other tools document their arguments in their headers. `window.__world` exposes the page's mirrors (`P`, `tec`, `land`, `climate`, `ice`, `carbon`, `year`), `engine`, `globe`, `camera`, `scheduler`, `setMap(name)`, `setDial(log₁₀ yr/s)`, `tick(now)` (one frame), `prof`, `engineProf`, `gpuScale`, `LEVEL`, `people` (`people.msg.bad`: the first non-finite number) and `follow` (`follow.scale`; `FOLLOW` in `src/clock.js`).
 
 ## Layout
 

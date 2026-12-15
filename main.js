@@ -1,4 +1,4 @@
-// Isochron: an Earth-like planet on one globe (docs/MODEL.md; AGENTS.md maps the rest). The planet runs
+// World: an Earth-like planet on one globe (docs/MODEL.md; AGENTS.md maps the rest). The planet runs
 // on its own thread (src/engine/worker.js): it boots a seeded planet, spins it
 // up so it opens in motion, and steps it as this page's clock asks (plates,
 // plumes and landscape in banked steps; carbon and ice each frame; the
@@ -484,7 +484,7 @@ chartWorker.onmessage = e => {
   chartGone = linkCharts(chart, c);
   chart = c; chartArrive = now; chartBusy = false; drawDirty = true;
 };
-chartWorker.onerror = e => { console.warn('[isochron] chart:', e.message); chartBusy = false; };
+chartWorker.onerror = e => { console.warn('[world] chart:', e.message); chartBusy = false; };
 function weatherLive() {
   // Fully live below ~3 days a second, the climate's mean above ~30.
   return 1 - smooth(Math.log10(3 / 365.25), Math.log10(30 / 365.25), Math.log10(rate()));
@@ -818,7 +818,7 @@ function startPeople() {
       drawDirty = true;
     }
   };
-  w.onerror = e => console.warn('[isochron] people:', e.message);
+  w.onerror = e => console.warn('[world] people:', e.message);
   showPeopleParts();
 }
 /** Years the people are owed: their last report's, and what was sent since. */
@@ -1149,7 +1149,7 @@ function nudgeDial(d) {
 window.addEventListener('DOMContentLoaded', () => {
   if (window._colophon) {
     colophon = window._colophon.mount({
-      themeKey: 'isochron-theme',
+      themeKey: 'world-theme',
       playing,
       onPlay: () => { setPlaying(!playing); return playing; },
       onStep: () => stepOnce(),
@@ -1175,7 +1175,7 @@ window.addEventListener('DOMContentLoaded', () => {
   if (typeof initShortcuts === 'function') initShortcuts(shortcuts);
   if (typeof initAboutPanel === 'function') {
     initAboutPanel({
-      title: 'Isochron',
+      title: 'World',
       description:
         'An Earth-like planet on one globe. Plates move under their own slab pull and ridge push; ' +
         'seafloor is made at the ridges and recorded in magnetic stripes, sinks at the trenches, and continents collide and rift. ' +
@@ -1204,7 +1204,7 @@ function frame(now) {
   requestAnimationFrame(frame);     // first, so a frame that throws doesn't stop the loop
   tick(now);
 }
-// Where the frame's time goes, in ms (an exponential mean), for tuning: __isochron.prof.
+// Where the frame's time goes, in ms (an exponential mean), for tuning: __world.prof.
 const prof = {};
 const held = {};   // frames played, by what held the clock (the engine's steps, the people's, the People opening) or free
 let profT = 0;
@@ -1328,7 +1328,7 @@ function onEngine(e) {
   else if (m.type === 'cover') onCover(m);
   else if (m.type === 'sulfate') { sulfPattern = m.pat; if (globe) globe.setSulfate(m.pat); drawDirty = true; }
 }
-engine.onerror = e => console.warn('[isochron] engine:', e.message);
+engine.onerror = e => console.warn('[world] engine:', e.message);
 
 // Today's Earth opens at half a year a second: its seasons over its own continents (faster, its plates
 // leave Earth's map for the sim's balance within a few Myr).
@@ -1355,10 +1355,10 @@ gpuDevice().then(device => createGlobe(els.gpu, mesh, grid, device)).then(g => {
   climateVersionDrawn = -1;
   caption(true);
 }).catch(err => {
-  console.warn('[isochron] WebGPU unavailable:', err.message);
+  console.warn('[world] WebGPU unavailable:', err.message);
   els.nogpu.hidden = false;
   caption(true);
 });
 requestAnimationFrame(frame);
 
-window.__isochron = { P, engine, grid, tec, land, climate, ice, carbon, plumes, polarity, camera, scheduler, setPlaying, setView, setMap, setDial, get wx() { return wx; }, get globe() { return globe; }, get tau() { return tau; }, get pace() { return { engineRate, pace, arrivals: arrivals.length, shownFrom, shownT: shown && shown.t, newest: queue.length ? queue[queue.length - 1].t : null, held }; }, get engineProf() { return engineProf; }, get queued() { return queue.length; }, tick, prof, get chart() { return chart; }, get sky() { return lastSky; }, get moon() { return moon; }, year, get lakes() { return lakesDrawn; }, get air() { return air; }, get lines() { return lines; }, get rivers() { return rivers; }, people, follow, get runaway() { return runaway; }, get econ() { return people.msg && people.msg.last ? economyInputs() : null; }, get sulfate() { return sulfPattern; }, get gpuScale() { return gpuScale; }, get gpuTimes() { return gpuTimes.slice(); }, LEVEL };
+window.__world = { P, engine, grid, tec, land, climate, ice, carbon, plumes, polarity, camera, scheduler, setPlaying, setView, setMap, setDial, get wx() { return wx; }, get globe() { return globe; }, get tau() { return tau; }, get pace() { return { engineRate, pace, arrivals: arrivals.length, shownFrom, shownT: shown && shown.t, newest: queue.length ? queue[queue.length - 1].t : null, held }; }, get engineProf() { return engineProf; }, get queued() { return queue.length; }, tick, prof, get chart() { return chart; }, get sky() { return lastSky; }, get moon() { return moon; }, year, get lakes() { return lakesDrawn; }, get air() { return air; }, get lines() { return lines; }, get rivers() { return rivers; }, people, follow, get runaway() { return runaway; }, get econ() { return people.msg && people.msg.last ? economyInputs() : null; }, get sulfate() { return sulfPattern; }, get gpuScale() { return gpuScale; }, get gpuTimes() { return gpuTimes.slice(); }, LEVEL };

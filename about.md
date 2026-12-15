@@ -1,13 +1,13 @@
 ---
-name: Isochron
-title: Isochron — Planet Simulator
+name: World
+title: World — Planet Simulator
 description: Run an Earth-like planet from plate tectonics to weather on one globe: seafloor that spreads and sinks, rivers that wear down mountains, ice ages paced by the orbit, a carbon thermostat, ocean gyres, tides that slow its spin, and weather fronts. Or set people on it, from the first of them through farming and industry to the machines that outgrow them.
 updated: 2026-12-01
 ---
 
-# Isochron
+# World
 
-Isochron is an Earth-like planet on one globe. Plate tectonics shapes it, rivers wear it down, and its climate follows from the geography. A logarithmic dial runs it from hours a second to ten million years a second.
+World is an Earth-like planet on one globe. Plate tectonics shapes it, rivers wear it down, and its climate follows from the geography. A logarithmic dial runs it from hours a second to ten million years a second.
 
 ## Plates and the seafloor
 

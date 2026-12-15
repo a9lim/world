@@ -12,7 +12,7 @@ self.onmessage = e => {
     for (let k; (k = Atomics.add(ctl, 0, 1)) < chunks;) { const [a, b] = chunkOf(k, n, chunks); results.push([k, f(args, a, b)]); }
     self.postMessage({ id, results });
   } catch (err) {
-    if (sync) { Atomics.store(ctl, 2, 1); Atomics.notify(ctl, 1); console.warn(`[isochron] pool: ${name}: ${err.message}`); return; }
+    if (sync) { Atomics.store(ctl, 2, 1); Atomics.notify(ctl, 1); console.warn(`[world] pool: ${name}: ${err.message}`); return; }
     self.postMessage({ id, results, error: `${name}: ${err.message}` });
   }
 };

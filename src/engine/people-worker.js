@@ -99,7 +99,7 @@ function pump() {
     const dt = Math.min(want, owed), ts = performance.now();
     // The first number that isn't finite is said once, where it arose (People.check's phase, array and
     // cell), and the checks stop: the people go on, the planet's side holding off what they write back.
-    try { people.step(dt); } catch (err) { if (!people.debug) throw err; people.debug = false; bad = err.message; console.error(`[isochron] the people: ${bad}`); }
+    try { people.step(dt); } catch (err) { if (!people.debug) throw err; people.debug = false; bad = err.message; console.error(`[world] the people: ${bad}`); }
     owed -= dt; dtLast = want;
     lastStep = performance.now();
     msPerStep = 0.9 * msPerStep + 0.1 * (lastStep - ts);

@@ -1951,7 +1951,7 @@ export class People {
     }
     const { T, nc, x, y } = this.yrT;
     if (mom.length !== 6 * nc || !(mom[0] > 0)) return;
-    if (this.debug && !this.yrBad) for (let i = 0; i < mom.length; i++) if (!Number.isFinite(mom[i])) { this.yrBad = `the planet's years [${i % 6}] at ${Math.floor(i / 6)} of ${nc} = ${mom[i]} (its moments ${Array.from(mom.subarray(6 * Math.floor(i / 6), 6 * Math.floor(i / 6) + 6)).join(' ')})`; console.error(`[isochron] the people: ${this.yrBad}`); break; }
+    if (this.debug && !this.yrBad) for (let i = 0; i < mom.length; i++) if (!Number.isFinite(mom[i])) { this.yrBad = `the planet's years [${i % 6}] at ${Math.floor(i / 6)} of ${nc} = ${mom[i]} (its moments ${Array.from(mom.subarray(6 * Math.floor(i / 6), 6 * Math.floor(i / 6) + 6)).join(' ')})`; console.error(`[world] the people: ${this.yrBad}`); break; }
     this.yrW += mom[0];
     for (let j = 0; j < 5; j++) {
       for (let i = 0; i < nc; i++) x[i] = mom[6 * i + j + 1];

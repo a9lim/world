@@ -40,7 +40,7 @@ export function startPool(threads) {
       for (const [k, r] of results) job.results[k] = r;
       if (++job.replies === workers.length) { jobs.delete(id); job.error ? job.reject(new Error(job.error)) : job.resolve(job.results); }
     };
-    w.onerror = e => console.warn('[isochron] pool:', e.message);
+    w.onerror = e => console.warn('[world] pool:', e.message);
   }
   pool = {
     threads,

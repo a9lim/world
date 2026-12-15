@@ -164,7 +164,7 @@ export const OC = {
 
 /** A warning, once a page (or run) for each kind. */
 const warned = new Set();
-function warnOnce(kind, msg) { if (warned.has(kind)) return; warned.add(kind); console.warn(`[isochron] ${msg}`); }
+function warnOnce(kind, msg) { if (warned.has(kind)) return; warned.add(kind); console.warn(`[world] ${msg}`); }
 
 // ── Seawater's carbonate system ──
 

@@ -2,9 +2,9 @@
 
 The batches planned, the work outside them, the ideas, and a short record of what landed (the commits keep its detail). Where the model departs from Earth and what's been tried is `docs/CALIBRATION.md`.
 
-## Next: the climate round
+## The climate round (parked)
 
-The climate's next calibration round (AGENTS.md's first stage): CALIBRATION.md's *Climate: the next round*.
+The climate's next calibration round (AGENTS.md's first stage): CALIBRATION.md's *Climate: the next round*. Parked as it stands (a9, 2026-12-30). A round would start from a moisture budget by region (what the winds import, the eddies mix in, the land recycles) to say which mechanism keeps the drylands wet.
 
 ## Batch 4.5: the economy by place and polity
 

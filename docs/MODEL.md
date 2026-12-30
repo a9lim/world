@@ -2,14 +2,14 @@
 
 Each layer's form, grid, step and constants, and the calibration targets. Each source file's header holds its layer in full; this is the map.
 
-## Constraints that steer new work
+## Design commitments
 
 - **One planet, one state, one dial.** Layers share fields (elevation is one array: plates raise it, erosion lowers it, ice loads it, the climate reads it); every coupling is a live flux. Fig. 2 draws only couplings the code has.
 - **The dial is scale separation.** Each layer declares its timescale, stable step, substep budget and closure; the scheduler (`src/clock.js`) runs it live, summarized or banked, always advancing model time. Drawing crossfades over half a decade of the dial, never switches.
 - **Grids nest.** Icosahedral, 10·4^k + 2 cells; transfers area-weighted, integrals kept. Levels: engine 7 (55 km; 6 on phones, tablets and four-core or 4 GB machines), energy balance and gyres 5, year's anomaly 4, mantle 4, tide 6, people 6, their routes 5 and 4.
 - **The CPU is the reference.** Every GPU path has a CPU twin for the tools and tests. The plates' CPU frames are authoritative; rifts, merges and initiation rewrite whole plates on the CPU.
 - **Rules, not emergence**, for tectonics: rifting and subduction initiation are rules, not convection.
-- **Little more geology; life minimal except people.**
+- **Little more geology; life minimal except people** (a9's scope, ratified 2026-11-14: readouts of the rock record fight show-don't-tell).
 - **People write through the planet's own inputs** (carbon, tillage into erosion, land use into cover, waste heat and sulfate as forcings, the boiled sea), never new sinks but the water they draw: the wells' from the aquifers, the canals' from the rivers (its evaporation over the fields not returned to the air: open).
 - **Soft forms over hard caps** for people: harmonic sums, logistic hazards, exponential floors. States decide nothing; all they do is a flux.
 - **The people's seam rules** (later batches and the game rely on them): (1) people's state is per cell, industry's works among it (`wi`), and the world's output is its places' sum; the world keeps only what is planetary (Earth's heat budget and air, the fossil carbon and ores drawn, surface solar's pool and the footloose space solar and fusion, off-world, the endings) and the polity table (capital, cohesion, identity, fiscal capacity, stores, office); (2) every flow between cells uses the route graph's one cost; (3) the world economy reads and writes per cell, so it splits by polity by summing cells; (4) the endings' draw reads a state, so a race can replace it.
@@ -132,7 +132,7 @@ Climate: today's Earth, level 6, tuned by `tools/earth/tune.mjs`, scored by `cli
 | Dust emission; lifetime (`tools/dust-check.mjs`) | ~1,600 Tg/yr; ~2 days | |
 | Lake production: Caspian, Great Lakes, Baikal | ~100, ~100, ~70 g C m⁻² yr⁻¹ | 50–110, 50–250, 75–120 |
 | People's score at early takeoff, Σ share × \|ln(model/observed)\|, N | 1.29 ± 0.29: Asia 23%, Africa 33%, Americas 19%, Europe 3%, Oceania 6% (32: ~1.22; India's ~3.1% the most of it) | shares of ~2023 |
-| Early takeoff; the dial (the singularity), N | takeoff ~284 yr after industry, ~4.1 yr before the dial; the dial ~28 yr after 6 billion (2027.0 by 1999's), 2048 with industry at 1760 (draws 2014–2078), ~8.05 B. Sparks (32): China 11, West Africa 6, the Congo 4, the Highveld 3, Australia 2, Southeast Asia 2; the Amur, Borneo, the central African savanna and North America 1 each | late 2027 by 6 billion, ~8.3 B (a9's); industry ~265 yr before takeoff |
+| Early takeoff; the dial (the singularity), N | takeoff ~284 yr after industry, ~4.1 yr before the dial; the dial ~28 yr after 6 billion (2027.0 by 1999's), 2048 with industry at 1760 (draws 2014–2078), ~8.05 B. Sparks (32): China 11, West Africa 6, the Congo 4, the Highveld 3, Australia 2, Southeast Asia 2; the Amur, Borneo, the central African savanna and North America 1 each | late 2027 by 6 billion (a9's, 2026-11-23), ~8.3 B; industry ~265 yr before takeoff |
 | Years between 1, 1.5, 2, 3, 4, 5, 6 billion; industry to 1 billion, N | 38, 20, 25, 17, 14, 14; 142 | 86, 37, 33, 14, 13, 12 (UN, Census Bureau; from memory); ~44 |
 | Agrarian, N, kyr before takeoff: reach Europe (outnumbering archaics), Sahul, Americas; first fields; first state; people at 10,000 BCE, 1 CE, 1500 | 67, 47, 25; 14.2; 7.1; 23, 205, 508 M | ~45, 47–65, ≥21–23; ~11.4 (Fertile Crescent); ~5.45 (Uruk); 1–10, 170–255, 425–503 M (McEvedy and Jones to HYDE 3.3) |
 | Largest state's share at industry; states at takeoff, N | 6% (31.9 effective); 21.1 effective, largest 14% | ~⅓ (the Qing) |

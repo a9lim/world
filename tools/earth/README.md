@@ -53,4 +53,4 @@ node tools/earth/crust-table.mjs 6        # Earth's continental crust by distanc
 node tools/earth/cells.mjs 4 && uv run --no-project --with numpy --with scipy --with pygplates python -I tools/earth/slabs.py   # the mantle's slabs (earth/slabs.json, slabs-4.bin.gz)
 ```
 
-The scores these print are the calibration targets in `docs/MODEL.md`. Run `crust-table.mjs` again after a change to the crust fit or the isostasy, since seeded planets' continents are stood on its table.
+The scores these print are the calibration targets in `docs/MODEL.md`. Seeded planets' continents are stood on `crust-table.mjs`'s table, so a change to the crust fit or the isostasy leaves it stale until it's run again.

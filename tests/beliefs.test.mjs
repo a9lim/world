@@ -1,14 +1,16 @@
 // Beliefs (src/engine/beliefs.js) on a line of places: migrants carry them and conserve their holders, contact's
 // step is its exact relaxation, the replicator exact, a state's pull exact and resisted by the ethnic pole, births
 // only past writing; versions' contact exact; a schism only where versions part into two (a cline doesn't); a failed
-// date's cost; a seat leaving a city whose rulers hold another faith; and a seeded run repeats.
+// date's cost; a seat leaving a city whose rulers hold another faith; faith's insurance changing sign at K_RITE/K_INS;
+// affinity's overlap by clade and version, identity's alone before any founded faith and while the graph is stale; and
+// a seeded run repeats.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Beliefs, KB, NF, FOLK, FU, FN } from '../src/engine/beliefs.js';
+import { Beliefs, KB, NF, FOLK, FU, FN, FS, FY } from '../src/engine/beliefs.js';
 import { Peoples } from '../src/engine/peoples.js';
 import { PEOPLE } from '../src/engine/people.js';
 
-const QUIET = { R_SPR: 0, K_MIS: 0, K_ETH: 0, K_SH: 0, K_EST: 0, K_SUP: 0, P_STATE: 0, B_H0: 0, K_REV: 0, Z_END: 0, R_DATE: 0, V_SIG2: 0, R_VER: 0, K_SEAT: 0, K_SVER: 0, K_END: 0 };
+const QUIET = { R_SPR: 0, K_MIS: 0, K_ETH: 0, K_SH: 0, K_EST: 0, K_SUP: 0, P_STATE: 0, B_H0: 0, K_REV: 0, Z_END: 0, R_DATE: 0, V_SIG2: 0, R_VER: 0, K_SEAT: 0, K_SVER: 0, K_END: 0, R_STR: 0, K_INS: 0, K_RITE: 0, K_HH: 0, G_SEL: 0, R_CLO: 0 };
 
 /** A stand-in People: n places on a line, N people each, learning zl, one way of life each; no states unless given. */
 function line({ n = 6, N = 1e5, zl = 0, params = {}, seed = 'beliefs' } = {}) {
@@ -34,6 +36,33 @@ function hold(B, x, at) {
 }
 const ver = (B, c, k, f) => B.x[NF * (KB * c + B.slot(c, k)) + f];
 const share = (B, c, k) => { const j = B.slot(c, k); return j >= 0 ? B.s[KB * c + j] : 0; };
+
+test("faith's insurance pays the strict where death is common and the secular where it isn't, crossing at K_RITE/K_INS", () => {
+  const P = { ...QUIET, K_INS: 0.3, K_RITE: 0.006 }, pp = line({ params: P }), B = pp.beliefs, x = new Float64Array(2 * NF), cross = P.K_RITE / P.K_INS;
+  B.shocks();
+  x[FS] = 1; x[FY] = 1;            // strict and of faith: it costs and insures
+  x[NF + FS] = 1; x[NF + FY] = -1;  // as strict, but secular: neither
+  for (const [rk, sign] of [[2 * cross, 1], [cross / 2, -1], [cross, 0]]) {
+    const d = B.fitOf(x, 0, 1, 0, 0, false, 0, rk) - B.fitOf(x, NF, 1, 0, 0, false, 0, rk);
+    assert.ok(sign === 0 ? Math.abs(d) < 1e-15 : Math.sign(d) === sign, `at ${rk}/yr: ${d}`);
+  }
+});
+
+test("affinity: identity's alone before a founded faith and while the graph is stale; co-believers' overlap by clade and version", () => {
+  const P = { ...QUIET, W_AFF: 0.5, W_CLADE: 0.5, D_AFF: 0.3 }, pp = line({ params: P }), B = pp.beliefs, W = P.W_AFF;
+  B.affinity();
+  assert.equal(B.aff(pp.E.off[1], 1, 0, 0.3), 0.3, 'folk everywhere: affinity is likeness');
+  const k = hold(B, [1, 0, 0], [[0, 0.6], [1, 0.4]]), e01 = pp.E.off[0];
+  const d = hold(B, [0.5, 0, 0], [[2, 0.5]]); B.list[d].root = k; B.list[d].parents = [k];   // a daughter of k
+  B.affinity();
+  assert.ok(Math.abs(B.aff(e01, 0, 1, 0.3) - (0.3 * (1 - W + W * 0.4 * 0.6) + W * 0.6 * 0.4)) < 1e-6, 'one lineage, one version');
+  const g = Math.exp(-(0.5 * 0.5) / NF / (2 * P.D_AFF * P.D_AFF)), e12 = pp.E.off[1] + 1;
+  assert.equal(pp.E.nb[e12], 2);
+  assert.ok(Math.abs(B.eOv[e12] - 0.4 * 0.5 * P.W_CLADE * g) < 1e-6, "a daughter's kin at W_CLADE, by the versions' likeness");
+  pp.E = { ...pp.E };   // the people rebuild their graph
+  assert.equal(B.aff(e01, 0, 1, 0.3), 0.3, 'stale: likeness alone');
+  assert.equal(B.canon(), null);
+});
 
 test('migrants carry their beliefs, and the holders are conserved', () => {
   const pp = line({}), B = pp.beliefs, T = B.T;

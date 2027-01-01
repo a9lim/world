@@ -713,6 +713,25 @@ export class Routes {
         if (a >= 0) { lOk[x] = 1; lx[x] = iX[2 * a]; ly[x] = iX[2 * a + 1]; } else lOk[x] = 0;
       }
     }
+    // Co-religionists' trade (Faiths leg 3, src/engine/beliefs.js): each town's founded beliefs by clade, the three
+    // largest, so a pair's likeness is the larger of their language's and their faith's shared share.
+    const bel = useLang && pp.beliefs && pp.beliefs.fk && pp.P.W_AFF > 0 ? pp.beliefs : null;
+    const bR = bel ? sized(this, 'mBr', Int32Array, 3 * na) : null, bS = bel ? sized(this, 'mBs', Float64Array, 3 * na) : null;
+    if (bel) {
+      const bid = bel.id, bs = bel.s, bl = bel.list;   // (5 slots a place: beliefs.js's KB)
+      for (let x = 0; x < na; x++) {
+        const li = lead[act[x]];
+        for (let i = 0; i < 3; i++) {
+          const k = li >= 0 ? bid[5 * li + i] : -1;
+          bR[3 * x + i] = k >= 0 ? (bl[k].root ?? k) : -1; bS[3 * x + i] = k >= 0 ? bs[5 * li + i] : 0;
+        }
+      }
+    }
+    const belOv = (x, y) => {
+      let o = 0;
+      for (let i = 0; i < 3; i++) { const r = bR[3 * x + i]; if (r < 0) break; for (let j = 0; j < 3; j++) if (bR[3 * y + j] === r) o += bS[3 * x + i] * bS[3 * y + j]; }
+      return o;
+    };
     const pk0 = useBorder ? sized(this, 'mPk0', Int32Array, na) : null, pk1 = useBorder ? sized(this, 'mPk1', Int32Array, na) : null, pk2 = useBorder ? sized(this, 'mPk2', Int32Array, na) : null;
     const ps0 = useBorder ? sized(this, 'mPs0', Float64Array, na) : null, ps1 = useBorder ? sized(this, 'mPs1', Float64Array, na) : null, ps2 = useBorder ? sized(this, 'mPs2', Float64Array, na) : null;
     const pFr = useBorder ? sized(this, 'mPfr', Float64Array, na) : null;
@@ -756,6 +775,7 @@ export class Routes {
                   if (ddy > halfTor) ddy -= idTor; else if (ddy < -halfTor) ddy += idTor;
                   sim = 1 / (1 + (ddx * ddx + ddy * ddy) * invDsim2);
                 }
+                if (bel && sim < 1) { const ob = belOv(x, y); if (ob > sim) sim = ob; }
                 k *= (1 + clTrade * sim) * invClTrade;
               }
               if (useBorder) {
@@ -816,6 +836,7 @@ export class Routes {
                   if (ddy > halfTor) ddy -= idTor; else if (ddy < -halfTor) ddy += idTor;
                   sim = 1 / (1 + (ddx * ddx + ddy * ddy) * invDsim2);
                 }
+                if (bel && sim < 1) { const ob = belOv(x, y); if (ob > sim) sim = ob; }
                 k *= (1 + clTrade * sim) * invClTrade;
               }
               if (useBorder) {

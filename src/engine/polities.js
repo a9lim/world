@@ -523,6 +523,7 @@ export class Polities {
     // outer frontier, from memory). The stateless share, with no one to pay, is raided: W_RAID × the
     // tribute's share of its people a year die. It takes the settled only by conquest (`conquer`, below).
     const cid = this.cid, cpi = this.cpi, kin = P.K_KIN, inv1pKin = 1 / (1 + kin), lk = new Int32Array(64), la = new Float64Array(64), psi = pp.classes ? pp.classes.psi : null;
+    const belK = P.W_AFF > 0 && pp.beliefs && pp.beliefs.fk ? pp.beliefs : null;
     const tribK = this.tribK, tribT = this.tribT, dK = this.dK;
     const nList = list.length;
     if (!this.seenK || this.seenK.length < nList) { this.seenK = new Int32Array(nList + 64); this.slotK = new Int32Array(nList + 64); this.seenEpoch = 0; }
@@ -614,6 +615,8 @@ export class Polities {
         if (!(arms > 0)) continue;
         // Strangers resist, and a schooled people resists the unlikest of its rulers, its state or its own
         // elite (Peoples.eliteSim; the conquerors' elite is the state's where it rules directly).
+        // (Affinity with its rulers: identity's likeness mixed with the share holding their faith, src/engine/beliefs.js.)
+        if (belK) sm = belK.toRulers(c, k, sm);
         let v = q.w * arms * (1 + kin * sm) * inv1pKin;
         if (natC > 0) v *= fastExpNeg(kSelfNat * (1 - (sm < se ? sm : se)));
         // Balancing: its power where other states hold the place, × its balance (`bal`, from its rivals).
@@ -722,7 +725,7 @@ export class Polities {
       if (mc0 >= 0) { mX[c] = iX[2 * mc0]; mY[c] = iX[2 * mc0 + 1]; }
     }
     for (const k of live) { const q = list[k]; q.f = 0; q.N = 0; q.A = 0; q.coh = 0; }
-    const invD2 = 1 / (P.D_META * P.D_META), fr = this.fr, wRiv = P.W_RIVAL, psiArr = pp.classes ? pp.classes.psi : null;
+    const invD2 = 1 / (P.D_META * P.D_META), fr = this.fr, wRiv = P.W_RIVAL, psiArr = pp.classes ? pp.classes.psi : null, bel = P.W_AFF > 0 && pp.beliefs && pp.beliefs.eOv ? pp.beliefs : null;
     for (let c = 0; c < nL; c++) {
       fr[c] = 0;
       const mc0 = main[c];
@@ -738,7 +741,9 @@ export class Polities {
         let ddx = mX[b] - mxc, ddy = mY[b] - myc;
         if (ddx > halfTor) ddx -= TOR; else if (ddx < -halfTor) ddx += TOR;
         if (ddy > halfTor) ddy -= TOR; else if (ddy < -halfTor) ddy += TOR;
-        const dTerm = 1 - 1 / (1 + (ddx * ddx + ddy * ddy) * invD2);
+        // (Affinity: identity's likeness at the frontier's reach mixed with the beliefs', src/engine/beliefs.js `aff`,
+        // so a creed's edge is a frontier and co-believers of unlike peoples are less of one.)
+        const simM = 1 / (1 + (ddx * ddx + ddy * ddy) * invD2), dTerm = 1 - (bel ? bel.aff(e, c, b, simM) : simM);
         const rTerm = ob >= 0 && ob !== oc ? wRiv : 0;
         const meta = way > rTerm ? (way > dTerm ? way : dTerm) : (rTerm > dTerm ? rTerm : dTerm);
         const mb = N[b] * arm[b];
@@ -754,7 +759,7 @@ export class Polities {
     // behind no frontier of their own, had drained its home's).
     // A herders' state's herders held and their arms (its riders), and its camp's place: the herders'
     // most armed place it holds.
-    const city = pp.city;
+    const city = pp.city, belC = P.W_AFF > 0 && pp.beliefs && pp.beliefs.fk ? pp.beliefs : null;
     for (const k of live) { const q = list[k]; q.area = 0; q.cw = 0; q.y = 0; q.ind = 0; q.hN = 0; q.R = 0; q.bH = -1; q.vH = 0; }
     for (let c = 0; c < nL; c++) {
       const ko = own2[c];
@@ -775,6 +780,7 @@ export class Polities {
           if (ddy > halfTor) ddy -= TOR; else if (ddy < -halfTor) ddy += TOR;
           sm = 1 / (1 + (ddx * ddx + ddy * ddy) * invDsim2);
         }
+        if (belC) sm = belC.toRulers(c, k, sm);   // (the core by affinity with its rulers: their people and their faith)
         const wk = w * sm;
         q.N += w; q.A += (w + (aiM ? s[KP * c + j] * kM * aiM[c] : 0)) * arm[c]; q.coh += wk * Sc[c]; q.cw += wk; q.f += w * fr[c]; q.y += wk * pp.goods[c] / Math.max(N[c], 1e-9); q.ind += wk * ind[c];
         if (q.camp && T[c] > 0) { const h = Math.min(s[KP * c + j], W[5 * c + 1] / T[c]) * N[c]; q.hN += h; q.R += h * arm[c]; }
@@ -808,11 +814,14 @@ export class Polities {
     // Σ G_r φ/G), read at the next step's candidates. Rivals with nothing to field don't stop a unification,
     // and a state projecting over the sea where no rival weighs anything against it has no balancer.
     for (const k of live) { const q = list[k]; q.G = (q.kap ?? 1) * q.P * Math.exp(Math.min(zc[q.cap] / P.Z_MIL, 600)); }
+    const belT = P.K_TRUST > 0 && pp.beliefs && pp.beliefs.fk ? pp.beliefs : null;
     for (const k of live) {
       const q = list[k], Gq = q.G;
       if (!(Gq > 0) || !(P.K_BAL > 0)) { q.bal = 1; continue; }
       let f = 0;
-      for (const r of q.riv) { const gr = list[r].G; if (!(gr > 0)) continue; const x = Gq / gr; f += gr * x * x / (1 + x * x); }
+      // (Trust, computed: co-believers at court combine less against one another, the unlike more: Walt's balance
+      // of threat, from memory; their capitals' founded overlap, src/engine/beliefs.js `ovPlaces`.)
+      for (const r of q.riv) { const gr = list[r].G; if (!(gr > 0)) continue; const x = Gq / gr; f += gr * x * x / (1 + x * x) * (belT ? 1 - P.K_TRUST * belT.ovPlaces(q.cap, list[r].cap) : 1); }
       q.bal = 1 / (1 + P.K_BAL * f / Gq);
     }
     const rv = this.rv;

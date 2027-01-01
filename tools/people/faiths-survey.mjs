@@ -6,16 +6,18 @@
 // (the hue axis in eight bins, each holding 5% of them or more); each region's folk share and largest belief; and
 // the people in mixed places (no belief, the folk religion among them, over 70%). Leg 2's: the six forms' census, the
 // lineages' clades (by first parent), each large belief's seat and its moves, the failed dates, and every schism's
-// date, sizes, gap and whether it parted peoples (the two sides' Culture hues) and readers (their lay reading).
-// usage: node tools/people/faiths-survey.mjs ['{PEOPLE overrides}'] [draw=0]   env: TO=yr past industry (150)
+// date, sizes, gap and whether it parted peoples (the two sides' Culture hues) and readers (their lay reading). Leg
+// 3's: the last three forms' census and the people's deaths a year (what faith's insurance reads).
+// usage: node tools/people/faiths-survey.mjs ['{PEOPLE overrides}'] [draw=0]   env: TO=yr past industry (150), DEBUG=1 the people's checks (the first non-finite number throws, naming its place)
 import { planetFields } from './planet.mjs';
 import { People } from '../../src/engine/people.js';
 import { stream } from '../../src/rng.js';
 import { REGIONS } from './earth-score.mjs';
-import { FOLK, KB, NF } from '../../src/engine/beliefs.js';
+import { FOLK, KB, NF, FC } from '../../src/engine/beliefs.js';
 
 const ov = JSON.parse(process.argv[2] || '{}'), run = +(process.argv[3] || 0), TO = +(process.env.TO || 150);
 const pp = new People(await planetFields('earth', 6), ov);
+if (process.env.DEBUG) pp.debug = true;   // the people's checks after each phase: the first non-finite number throws
 for (const [o, k, n] of [[pp, 'rng', 'people'], [pp, 'seaRng', 'people:sea'], [pp.ids, 'rng', 'people:peoples'], [pp.pol, 'rng', 'people:polities'],
   [pp.pathogens, 'rng', 'people:pathogens'], [pp.beliefs, 'rng', 'people:beliefs'], [pp.beliefs, 'looks', 'people:beliefs:looks']]) o[k] = stream(`earth/${run}`, n);
 const H = pp.H, deg = 180 / Math.PI, regOf = new Int16Array(pp.nL), B = pp.beliefs, ids = pp.ids, S = pp.P.TOR;
@@ -90,9 +92,9 @@ function summary() {
   for (const k of live) { const r = root(k); cl.set(r, (cl.get(r) || 0) + list[k].N); }
   let q2 = 0;
   for (const v of cl.values()) q2 += (v / Math.max(hN, 1)) ** 2;
-  let lay = 0;
-  for (let c = 0; c < nL; c++) if (N[c] > 0) lay += N[c] * B.lay(pp.zl[c]);
-  return { shock, census, st, clades: cl.size, cEff: q2 > 0 ? 1 / q2 : 0, lay: lay / Math.max(all, 1), t: pp.t, all, live: live.length, born: B.born, nEff: B.nEff, folk: B.folkShare, mixed: all > 0 ? mixed / all : 0, top, regs };
+  let lay = 0, dR = 0;
+  for (let c = 0; c < nL; c++) if (N[c] > 0) { lay += N[c] * B.lay(pp.zl[c]); dR += N[c] * B.risk(c); }
+  return { shock, census, st, clades: cl.size, cEff: q2 > 0 ? 1 / q2 : 0, lay: lay / Math.max(all, 1), dR: dR / Math.max(all, 1), t: pp.t, all, live: live.length, born: B.born, nEff: B.nEff, folk: B.folkShare, mixed: all > 0 ? mixed / all : 0, top, regs };
 }
 
 function root(k) { let r = k, n = 0; while (B.list[r].parents.length && n++ < 1e4) r = B.list[r].parents[0]; return r; }
@@ -116,14 +118,17 @@ const splitsSeen = [];
         }
       }
       const h = k => Math.atan2(acc[k][1], acc[k][0]) / tw, dh = Math.abs(((h(sp.k) - h(sp.k2)) % S + 1.5 * S) % S - S / 2);
-      splitsSeen.push({ ...sp, dh, lay: (acc[sp.k][2] + acc[sp.k2][2]) / Math.max(1, acc[sp.k][3] + acc[sp.k2][3]), at: regName(B.list[sp.k2].c0) });
+      splitsSeen.push({ ...sp, dh, c: B.list[sp.k].x[FC], lay: (acc[sp.k][2] + acc[sp.k2][2]) / Math.max(1, acc[sp.k][3] + acc[sp.k2][3]), at: regName(B.list[sp.k2].c0) });
     }
   };
 }
 const snaps = [];
 let tS = -Infinity, tW = null;
+let hyC = 0, hyD = 0;
 while (pp.t < (ev.industry ? ev.industry.t + TO : 3.5e5) && !ev.dial) {
-  pp.step(pp.nextDt());
+  const dtS = pp.nextDt();
+  pp.step(dtS);
+  for (const k of B.live) { const q = B.list[k]; if (q.x[FC] > 0) hyC += q.N * dtS; else hyD += q.N * dtS; }
   if (tW === null) for (let c = 0; c < pp.nL; c++) if (pp.zl[c] >= pp.P.Z_ID0) { tW = pp.t; break; }
   if ((B.live.length || B.born) && pp.t - tS >= 100) { tS = pp.t; snaps.push(summary()); }
 }
@@ -142,6 +147,7 @@ for (const y of [-2000, -1000, -500, 1, 500, 1000, 1500, 1760, 1760 + TO]) {
   console.log(`  shock: war ${s.shock[0].toFixed(4)} · plague ${s.shock[1].toFixed(4)} · people past 0.05 ${(100 * s.shock[2]).toFixed(1)}%, past 0.2 ${(100 * s.shock[3]).toFixed(1)}%`);
   console.log(`  forms by holders (−1 … +1, %): universal ${s.census[0].join('/')} · mission ${s.census[1].join('/')} · establishment ${s.census[2].join('/')}`);
   console.log(`                                  central ${s.census[3].join('/')} · canon ${s.census[4].join('/')} · end near ${s.census[5].join('/')}`);
+  if (s.census.length > 6) console.log(`                                  strict ${s.census[6].join('/')} · household ${s.census[7].join('/')} · faith ${s.census[8].join('/')} · deaths ${(1000 * s.dR).toFixed(1)}‰/yr`);
   for (const q of s.top) console.log(`  #${String(q.k).padEnd(5)} ${(q.N / 1e6).toFixed(1).padStart(7)} M  [${q.x.map(f2).join(' ')}]  born ${date(q.born).padStart(9)} in ${q.at.padEnd(16)} hues ${q.hues}  ` +
     `${q.par.length ? `of #${q.par.join(', #')} ` : ''}${q.root !== q.k ? `(clade #${q.root}) ` : ''}seat ${q.seat}${q.moves ? ` (moved ${q.moves})` : ''}${q.dates ? ` · ${q.dates} dates failed` : ''}${q.lead.length ? ` · leads ${q.lead.join(', ')}` : ''}`);
   console.log('  ' + s.regs.filter(r => r.N > 0.002 * s.all).map(r => `${r.name} ${(100 * r.folk).toFixed(0)}%${r.top >= 0 ? ` #${r.top} ${(100 * r.topS).toFixed(0)}%` : ''}`).join(' · '));
@@ -150,6 +156,14 @@ for (const y of [-2000, -1000, -500, 1, 500, 1000, 1500, 1760, 1760 + TO]) {
 const sz = splitsSeen.map(x => Math.min(x.kept, x.left) / (x.kept + x.left)).sort((a, b) => a - b), qq = p => sz.length ? sz[Math.min(sz.length - 1, Math.floor(p * sz.length))].toFixed(2) : '—';
 const era = [[-1e9, -500], [-500, 500], [500, 1450], [1450, 1760], [1760, 1e9]].map(([a, b]) => splitsSeen.filter(x => { const y = 1760 + x.t - ind; return y >= a && y < b; }).length);
 console.log(`\nschisms: ${splitsSeen.length} (before 500 BCE ${era[0]} · to 500 ${era[1]} · to 1450 ${era[2]} · to 1760 ${era[3]} · after ${era[4]}); the smaller side's share: median ${qq(0.5)}, 90th ${qq(0.9)}`);
+// Central against dispersed (the roadmap's sign: central beliefs split rarely and big, dispersed ones often and small):
+// the splits by the parent's central pole, a split's size its holders, against the beliefs' holder-years on each side.
+{
+  const side = [[], []];
+  for (const x of splitsSeen) side[x.c > 0 ? 0 : 1].push(x.kept + x.left);
+  const med = a => { const b = a.slice().sort((u, v) => u - v); return b.length ? (b[b.length >> 1] / 1e6).toFixed(1) : '—'; };
+  console.log(`  by the parent's seat: central (c > 0) ${side[0].length}, median ${med(side[0])} M holders · dispersed ${side[1].length}, median ${med(side[1])} M; holder-years central ${(hyC / 1e12).toFixed(2)} · dispersed ${(hyD / 1e12).toFixed(2)} T`);
+}
 for (const x of splitsSeen.slice().sort((a, b) => (b.kept + b.left) - (a.kept + a.left)).slice(0, 12))
   console.log(`  ${date(x.t).padStart(9)} #${x.k} → #${x.k2} in ${x.at.padEnd(16)} ${(x.kept / 1e6).toFixed(1)} M kept, ${(x.left / 1e6).toFixed(1)} M left, gap ${x.d.toFixed(2)}, hues ${x.dh.toFixed(2)} apart, reading ${(100 * x.lay).toFixed(0)}%`);
 // The four largest beliefs' versions now: their places' projections on the main axis, in ten bins by holders (%).

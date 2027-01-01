@@ -827,6 +827,19 @@ export const PEOPLE = {
   DT_VER: 50, V_SIG2: 2e-4, V_CAN: 0.8, R_VER: 0.02, D_VER: 0.1, A_ATT: 20, K_SEAT: 0.05, K_SVER: 0.05, Z_READ: 6, W_READ: 0.3,
   V_WHITE: 0.1, K_END: 0.1, Z_END: 1, R_DATE: 0.005, F_DATE: 0.3, D_DATE: 0.5, K_REV: 0.2, N_SCH: 1e5, F_SCH: 0.03, D_SCH: 0.25, D_EDGE: 0.15,
   B_K0: 0.5, B_C0: 0.5, R_DISP: 0.5,
+  // Leg 3's forms: strictness's retention of its own against a lax belief's appeal to converts R_STR; faith's insurance
+  // K_INS × the risk of death a person a year (its mean over T_RISK; DR0 where none is known) over its rites' cost K_RITE, × the strict pole
+  // (a crossover at K_RITE/K_INS = B_PRE, the agrarian births' rate: faith pays where life is as short as under the ceiling,
+  // and costs once the mortality transition lengthens it; at 2%/yr secularization barely moved by 1976, and at K_INS 0.3
+  // the agrarian pay, 0.004 a year, left the folk religion 2–7% by 1500); the household pole's births against its place's K_HH; the
+  // cloister's labour lightening mission's cost R_CLO; selection on a version's establishment and faith G_SEL (Price's
+  // equation: the versions' variance within a place, so ~0.1–1; at 10 an angle moved ~2.5 in 50 years and parted
+  // neighbours, 2,242 schisms in a draw).
+  R_STR: 0.2, K_INS: 0.3, K_RITE: 0.0105, DR0: 0.035, T_RISK: 30, K_HH: 0.004, R_CLO: 0.5, G_SEL: 1,
+  // Affinity (leg 3): the beliefs' weight in it W_AFF against identity's, a daughter's kin W_CLADE against one lineage,
+  // the versions' likeness over D_AFF (wider than contact's D_VER: co-believers who read a little apart are still
+  // co-believers); what it moves: trust's cut to balancing K_TRUST, a canon and cloister keeping learning K_KEEP.
+  W_AFF: 0.5, W_CLADE: 0.5, D_AFF: 0.3, K_TRUST: 1, K_KEEP: 1,
   BETA_CITY: 1.15, S_CITY_REF: 2e4, DT_PLACES: 25,   // cities' minds (synthesis on urban scaling, innovation ∝ N^β, β ~1.15–1.25: Bettencourt and others 2007, from memory): a city dweller's ideas × (its city's size/S_CITY_REF)^{β−1}, the world's minds kept (normalized over everyone), so the loop runs faster where cities are large; the cities placed again in the step every DT_PLACES years
   // Where ideas go (synthesis, a9; the size speculation): a place's new ideas are shared between the
   // domains, learning's share ½ − TILT among those who feed themselves (foragers, herders, fishers,
@@ -1010,6 +1023,7 @@ export function demography(N, K, yg, dt, P, sigma = 0, store = 0, bf = 1, real =
   const cityTerm = city > 0 ? P.D_CITY * city * ((m - P.M_MIN) / (1 - P.M_MIN)) ** 2 : 0;
   const age = (aging !== null ? ms * aging : (yp > 0 ? P.AGE * (1 - fastExpNeg(yp / P.Y_AGE)) : 0)) + cityTerm + heat + m * exPath;
   const floor = m * P.D_LO + age;
+  out.dK = m * P.B_PRE + age;   // the deaths of a people fed at capacity (d at N = K): a lifetime's risk without famine's excess
   if (!(K > 1e-9)) { out.N = N * fastExpNeg(dt / 20); out.b = b; out.d = 0.05; out.famine = 0; out.m = ms; out.floor = floor; out.dis = dis; return out; }
   let r, a;
   if (N <= K) { r = b - floor; a = m * (P.B_PRE - P.D_LO) / K; }
@@ -1549,7 +1563,7 @@ export class People {
     this.pyr = new Float64Array(KC * nL); for (let c = 0; c < nL; c++) this.pyr.set(ref, KC * c);
     let refMig = 0; for (let k = 0; k < KC; k++) refMig += ref[k] * MIG[k];
     this.migW = new Float64Array(nL).fill(refMig);
-    this.bR = new Float64Array(nL).fill(this.P.B_PRE); this.gR = new Float64Array(nL);   // each cell's births and growth a year, the last step's (3d's hump reads the stable pyramid at them)
+    this.bR = new Float64Array(nL).fill(this.P.B_PRE); this.gR = new Float64Array(nL); this.dR = new Float64Array(nL);   // each cell's births, growth and deaths a year, the last step's (3d's hump reads the stable pyramid at them; faith's insurance the deaths, famine's excess over the capacity's left out: far above K the logistic's rate read 888‰ a year while the world grew)
     this.senRef = reference(this.P).sen; this.sen = new Float64Array(nL).fill(this.senRef); this.aging = new Float64Array(nL); this.lfp = new Float64Array(nL).fill(this.P.LFP);
     this.works = new Float64Array(nL);   // learning's works a cell (person-years, `stocks`)
     this.wk = { T: new Float64Array(nL), C: new Float64Array(nL), P: new Float64Array(nL), G: new Float64Array(nL), R: new Float64Array(nL) };   // the land's works by kind (terraces, canals, paddies, granaries, roads; person-years)
@@ -2901,7 +2915,7 @@ export class People {
       if (this.debug && !Number.isFinite(famine)) throw new Error(`growth: famine at ${c} = ${famine} (N ${Nt}, K ${Kh}, goods ${this.goods[c]}, σ ${sg}, store ${st}, years ${real ? `φ ${real.phi} m ${real.m} s ${real.s}` : 'none'}, the years' moments ${this.yr ? this.yr.map(a => a[c]).join(' ') : '–'} over ${this.yrW}, pool ${tp ? `${tp.pool} τ ${tp.tau} market ${tp.k} mean ${this.yrM ? this.yrM[tp.k] : '–'}` : '–'}, harvest ${this.harvestCoef(c, fc).join(' ')}, sR ${this.H.sR[c]}) at t ${this.t.toFixed(1)}; not finite there: ${this.unfinite(c)}`);
       this.famine += famine * Nt;
       const gr = Nn > 0 ? Math.log(Nn / Nt) / dt : 0;
-      this.bR[c] = bc; this.gR[c] = gr;
+      this.bR[c] = bc; this.gR[c] = gr; this.dR[c] = dc < dm.dK ? dc : dm.dK;
       this.classes.accrue(c, Math.max(0, dc - floor), famine, dt);
       // The pyramid over the step: births, the deaths past senescence (the total's, less the pyramid's
       // own senescence under medicine), the step's growth.
@@ -2974,8 +2988,10 @@ export class People {
     this.pol.step(dt);
     if (this.debug) this.check('states');
     lap('states');
-    // Beliefs (src/engine/beliefs.js): faiths founded, spread, converted, ended; read back by nothing yet.
+    // Beliefs (src/engine/beliefs.js): faiths founded, spread, converted and parted, read back a step later through
+    // affinity (the states, the routes, learning).
     this.beliefs.step(dt);
+    if (this.debug) this.check('beliefs');
     lap('beliefs');
     // Farming and its soil, industry's spread, the record.
     this.farming(dt);
@@ -2991,6 +3007,11 @@ export class People {
 
   check(phase) {
     const bad = a => { for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) return i; return -1; };
+    if (phase === 'beliefs') {
+      const B = this.beliefs;
+      for (const k of ['s', 'x', 'eOv', 'eCan', 'keep', 'fk', 'sh']) { const a = B[k], i = a ? bad(a) : -1; if (i >= 0) throw new Error(`beliefs: ${k}[${i}] = ${a[i]} at t ${this.t.toFixed(1)}`); }
+      return;
+    }
     for (const k of ['Ntot', 'zc', 'zl', 'M', 'K', 'Out', 'goods', 'ind', 'lfp']) { const a = this[k]; if (!a) continue; const i = bad(a); if (i >= 0) throw new Error(`${phase}: ${k}[${i}] = ${a[i]} (N ${this.Ntot[i]}, z ${this.zc[i]}, zl ${this.zl[i]}, K ${this.K[i]}, M ${this.M[i]}, ind ${this.ind[i]}, out ${this.Out[i]}) at t ${this.t.toFixed(1)}, ${this.people.toPrecision(3)} people; not finite there: ${this.unfinite(i)}`); }
     for (const k of ['Kf', 'Kc', 'Kq', 'Kr', 'Y', 'S', 'z', 'sA', 'Ef', 'Er']) if (!Number.isFinite(this.econ[k])) throw new Error(`${phase}: econ.${k} = ${this.econ[k]} at t ${this.t.toFixed(1)} (Lh ${this.econ.Lh}, z ${this.econ.z})`);
     // The states', which the rest read a step later: their places' arrays and each live state's numbers, after the
@@ -4665,14 +4686,16 @@ export class People {
     const invReach = reach > 0 ? 1 / reach : 0;
     const invWBase = 1 / P.W_BASE, invWAbs = 1 / P.W_ABS, zAbs = P.Z_ABS, zId0 = P.Z_ID0, idCopy = P.ID_COPY;
     const zLuck0 = P.Z_LUCK0, dBase = P.D_BASE, copyP = P.COPY, zSat = P.Z_SAT, lamP = P.LAMBDA, invDt = 1 / dt;
+    const bel = this.beliefs && this.beliefs.fk ? this.beliefs : null, belKeep = bel && P.K_KEEP > 0 ? bel.keep : null, kKeep = P.K_KEEP, belCan = bel && P.W_AFF > 0 ? bel.canon() : null;
     for (const [Z, zo, mZ, mMax, luckC, wW, cT, base] of [[ZP, oP, rt && rt.mZ, mMaxP, this.luckC, P.W_WORK_P, P.C_TRADE, true], [ZL, oL, rt && rt.mZL, mMaxL, this.luckL, P.W_WORK, P.C_TRADE_L, false]]) {
       const invWW = 1 / wW;
       for (let c = 0; c < nL; c++) {
         const nc = N[c];
         if (!(nc > 0)) continue;
         const z0 = zo[c];
-        // Forgetting, less where works keep what's known (a person's share of the cell's works).
-        const lam = Wk[c] > 0 ? lamP / (1 + Wk[c] / (nc > 1e-9 ? nc : 1e-9) * invWW) : lamP;
+        // Forgetting, less where works keep what's known (a person's share of the cell's works), and where a canon
+        // and a cloister do (K_KEEP × the share holding a canonical, cloistered belief: src/engine/beliefs.js `keep`).
+        const lam0 = Wk[c] > 0 ? lamP / (1 + Wk[c] / (nc > 1e-9 ? nc : 1e-9) * invWW) : lamP, lam = belKeep ? lam0 / (1 + kKeep * belKeep[c]) : lam0;
         const eL = fastExpNeg(lam * dt), fL = lam * dt > 1e-9 ? (1 - eL) / lam : dt;
         let wsum = 0, up = 0;
         const oc = base ? fastSig((oL[c] - zAbs) * invWAbs) : 0;
@@ -4697,6 +4720,9 @@ export class People {
               if (ddy > halfTor) ddy -= TOR; else if (ddy < -halfTor) ddy += TOR;
               sm = 1 / (1 + (ddx * ddx + ddy * ddy) * invDsim2);
             }
+            // (Learning copies among those who share a canon as among those who share a tongue: the larger of the two,
+            // src/engine/beliefs.js `eCan`: Latin's, Arabic's, Sanskrit's and Classical Chinese's bridge.)
+            if (belCan && belCan[o] > sm) sm = belCan[o];
             fac = 1 - kc * (1 - sm);
           }
           up += e * densArr[d] * (zd - z0) * fac; wsum += e;

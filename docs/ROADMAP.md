@@ -2,7 +2,7 @@
 
 The work ahead, the work outside it, the ideas, and a short record of what landed (the commits keep its detail, `docs/MODEL.md` the current values). Where the model departs from Earth and what's been tried is `docs/CALIBRATION.md`.
 
-In flight (2026-12-31): faiths' leg 1 on the `faiths` branch, held until a9 merges it. The order ahead (a9, 2026-12-31): faiths, then the estates and the ideologies, then the climate round, then the game.
+In flight (2027-01-01): faiths' three legs on the `faiths` branch, held until a9 merges it. The order ahead (a9, 2026-12-31): faiths, then the estates and the ideologies, then the climate round, then the game.
 
 ## Faiths
 
@@ -29,7 +29,7 @@ a9's (2026-12-30; the forms and secularization 12-31): faiths, creeds and ideolo
 Three legs, the people recalibrated after the third:
 
 1. The lineages and each place's shares in their final layout (the few largest, forms in [−1, 1]), births gated on writing, conversion and spread with the spread forms' own pay on both poles (otherwise every survivor piles into universal, mission and establishment), the map and the Muller plot, read back by nothing else. By eye (neon's list): founded faiths only from writing; by ~1500 universal faiths bridging Culture's hues along the corridors, ethnic ones hugging one, folk religion holding the stateless interiors; mixed zones lasting centuries in cities and marches, neither every place solid at once nor grey confetti; a few great Old World trunks (~3–8) lasting millennia, the New World's and Oceania's apart until the voyages; a census of the live forms by holders at 1500, no axis collapsed to a pole.
-2. Versions, schism by bimodality, attribution and dates, with the seat's (its reach by the routes), the canon's and the end's forms, and literacy outside the clergy moving versions' contact to the vernacular.
+2. Versions, schism (built by regions along the land: a bimodality test found none, the versions varying as a cline), attribution and dates, with the seat's (its reach by the routes), the canon's and the end's forms, and literacy outside the clergy moving versions' contact to the vernacular.
 3. The faith levers read back one at a time (the frontier and the core, kin and resistance, births by differential fertility, schooling, co-religionists' trade, affinity and the learned language, trust in balancing), with strictness, household ↔ cloister and secularization's faith side (the secular pole paying by shedding faith's costs); then the people recalibrated on a sketch with faiths in it. History's sanity range (from memory): founded faiths only after writing, a handful holding most people by ~1500, the largest lasting millennia.
 
 ## Then: the estates and the ideologies

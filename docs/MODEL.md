@@ -106,21 +106,21 @@ Each layer's form, grid, step and constants, and the calibration targets. Each s
 
 ## Calibration targets
 
-Climate: today's Earth, level 6, tuned by `tools/earth/tune.mjs`, scored by `climate-score.mjs`. People: the `earth` seed, `tools/people/earth-score.mjs`. Other tools named; SS is `states-survey.mjs`; 32 means medians of thirty-two draws after the Culture map's drift field (2026-11-29, cache v26), 4 of four draws after the archaics' trickle (2026-11-30), S the states batch's release (four draws, 2026-12-01: states at the economy's pace, supply, machines as arms, Z_AI 10.2), N its fixes' (four draws, 2026-12-01: rivalry's lift a whole share at most, war's refugees and captives yearly, Z_AI 9.7), R2 the people's round 2 (eight draws). The people's score is a guide, not a target.
+Climate: today's Earth, level 6, tuned by `tools/earth/tune.mjs`, scored by `climate-score.mjs` (2026-12-31). People: the `earth` seed, `tools/people/earth-score.mjs`. Other tools named; SS is `states-survey.mjs`; 32 means medians of thirty-two draws after the Culture map's drift field (2026-11-29, cache v26), 4 of four draws after the archaics' trickle (2026-11-30), S the states batch's release (four draws, 2026-12-01: states at the economy's pace, supply, machines as arms, Z_AI 10.2), N its fixes' (four draws, 2026-12-01: rivalry's lift a whole share at most, war's refugees and captives yearly, Z_AI 9.7), R2 the people's round 2 (eight draws). The people's score is a guide, not a target.
 
 | Target | Model | Observed |
 |---|---|---|
-| Land temperature rms: year, January, July | 3.3, 4.8, 5.5 K | UDel |
+| Land temperature rms: year, January, July | 3.3, 4.8, 5.6 K | UDel |
 | Seasons' shape rms (each month's departure from its year): land, open sea; their peak's lag | 4.6, 1.23 K; 21, 17 days | UDel, OISST |
-| The rain's trough by 10° sector and point of the year | 6.0° rms (land 6.1, sea 6.2) | GPCP |
-| July: Sahara, Middle East, US West | 26.7, 28.4, 12.7 °C | 32.5, 30.0, 21.3 |
+| The rain's trough by 10° sector and point of the year | 5.9° rms (land 5.9, sea 6.1) | GPCP |
+| July: Sahara, Middle East, US West | 26.7, 28.5, 12.6 °C | 32.5, 30.0, 21.3 |
 | SST by latitude rms; sea ice | 1.18 K; 0.038 | OISST |
-| Cold tongue (3° S–3° N, 140–90° W); west Pacific (5° S–5° N, 140–170° E) | 25.5; 27.9 °C | 25.2; 29.6 (OISST) |
-| Land rain; log-ratio rms | 781 mm/yr; 0.66 | 718 (UDel) |
-| Rain: India, Sahel, eastern Africa, Southeast Asia | 806, 1,007, 2,008, 2,006 mm/yr | 1,063, 508, 917, 2,162 (UDel) |
-| Köppen classes; groups agreeing | 49%; 72% of land | |
-| Reflected SW, clear; OLR, clear; cloud forcing SW, LW | 100.1, 53.8; 240.2, 268.2; −46.2, +28.1 W/m² | 99.0, 53.3; 240.4, 268.3; −45.7, +27.9 (CERES EBAF) |
-| Overturning; heat across 26° N | 9.4 Sv; 1.04 PW | |
+| Cold tongue (3° S–3° N, 140–90° W); west Pacific (5° S–5° N, 140–170° E) | 25.6; 27.9 °C | 25.2; 29.6 (OISST) |
+| Land rain; log-ratio rms | 774 mm/yr; 0.66 | 718 (UDel) |
+| Rain: India, Sahel, eastern Africa, Southeast Asia | 782, 996, 2,002, 2,035 mm/yr | 1,063, 508, 917, 2,162 (UDel) |
+| Köppen classes; groups agreeing | 48%; 73% of land | |
+| Reflected SW, clear; OLR, clear; cloud forcing SW, LW | 100.0, 53.9; 240.3, 268.2; −46.1, +28.0 W/m² | 99.0, 53.3; 240.4, 268.3; −45.7, +27.9 (CERES EBAF) |
+| Overturning; heat across 26° N | 9.4 Sv; 1.05 PW | |
 | Cycles to settle (today's Earth, level 6) | 16 | |
 | 2×CO₂, ice sheets held | 3.2 K | |
 | CO₂ +1%/yr from 280 ppm (`tools/climate-ramp.mjs`): warming at doubling (yr 70) against the balance; uptake κ | 1.92 against 3.08 K (0.62); 0.51 W m⁻² K⁻¹ | Geoffroy's two layers at this λ: 0.67, 0.59; CMIP5's κ 0.83 ± 0.41 (Forster and others 2013) |

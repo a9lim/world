@@ -2,11 +2,7 @@
 
 The work ahead, the work outside it, the ideas, and a short record of what landed (the commits keep its detail, `docs/MODEL.md` the current values). Where the model departs from Earth and what's been tried is `docs/CALIBRATION.md`.
 
-Nothing is in flight (2026-12-31): main holds all of it, and what comes next is a9's pick among the three below.
-
-## The climate round (parked)
-
-The climate's next calibration round (AGENTS.md's first stage): CALIBRATION.md's *Climate: the next round*. Parked as it stands (a9, 2026-12-30). A round would start from a moisture budget by region (what the winds import, the eddies mix in, the land recycles) to say which mechanism keeps the drylands wet. A score now takes ~10 s at level 6, so a tune round over 15 constants is about a minute.
+Nothing is in flight (2026-12-31): main holds all of it. The order ahead (a9, 2026-12-31): faiths, then the estates and the ideologies, then the climate round, then the game.
 
 ## Faiths
 
@@ -30,14 +26,25 @@ a9's (2026-12-30; the forms and secularization 12-31): faiths, creeds and ideolo
 - **The Faiths map** (a9): a mosaic of tesserae, each one belief by the place's shares (the Zones map's), so a mixture reads as a mixture (a blend of two hues would read as a third belief) and an edge is as sharp as the shares make it. The folk religion the Culture map's hue, faint; a founded belief solid in its look at the faith pole and ruled in it at the secular pole, so the land turns from solid to ruled through the industrial era and back where a crisis hits; "none" bare paper. The looks drawn by chance as states' are (a9, 2026-12-31), so descent reads in the Muller plot rather than on the map; the States map's four bands carry them. In the People tab, a Muller plot: each belief's share of the world over time, a daughter emerging within its parent's band. Readouts: the largest beliefs' shares and the effective number (a Hill number, the game's score's unit).
 - **What would show it works**, none of it written in: a Reformation along language lines when print arrives; central beliefs splitting rarely and big at the edge of their seat's reach, dispersed ones often and small (the spread of schism sizes: the plates' stick-slip, in beliefs); establishment ↔ dissent swinging with the secular cycle (a persecuted sect a state church within a century); universal beliefs at crossroads and ethnic ones in diasporas; a seat's city becoming a state of its own, or a caesaropapist capital; liberal and orthodox wings where security rises unevenly.
 
-Four legs, the people recalibrated after the third:
+Three legs, the people recalibrated after the third:
 
 1. The table, its spread and the map, on the spread forms, read back by nothing: by eye, universal faiths span peoples, ethnic ones track identity, conquest and missions carry them.
 2. Versions, schism, attribution and dates, with the seat's, the canon's and the end's forms.
-3. The faith levers read back one at a time (the frontier and the core, kin and resistance, births, schooling, trade between co-religionists, the clergy's tithes, learning, literacy, sanction, stores and ψ, the pen and the sword, affinity and the learned language, trust in balancing), with strictness, household ↔ cloister and secularization; then the people recalibrated on a sketch with faiths in it. History's sanity range (from memory): founded faiths only after writing, a handful holding most people by ~1500, the largest lasting millennia.
-4. Ideologies: their births, their content and its leverage, and the academy as AI's researchers. The race's levers come in here, so this leg opens the game.
+3. The faith levers read back one at a time (the frontier and the core, kin and resistance, births, schooling, trade between co-religionists, affinity and the learned language, trust in balancing), with strictness, household ↔ cloister and secularization's faith side (the secular pole paying by shedding faith's costs); then the people recalibrated on a sketch with faiths in it. History's sanity range (from memory): founded faiths only after writing, a handful holding most people by ~1500, the largest lasting millennia.
 
-## Then: the game (batch 5)
+## Then: the estates and the ideologies
+
+The second batch on the beliefs (a9, 2026-12-31), its design in *Faiths* (the clergy, the pen and the sword, secularization's secular pole). Each leg moves the people's calibration, so each ends recalibrated.
+
+1. The clergy: tithes, learning in place of `R_ELITE`'s lean, literacy, sanction, stores, the valve for surplus elites.
+2. The pen and the sword: office as the sword, κ on the clerks a state can hire, the budget's split, military orders; balancing, fiscal strain and the states' calibration move with it.
+3. The ideologies: their births, their content and its leverage, and the academy as AI's researchers. The race's levers come in here, so this leg opens the game.
+
+## Then: the climate round
+
+The climate's next calibration round (AGENTS.md's first stage): CALIBRATION.md's *Climate: the next round*. Just before the game (a9, 2026-12-31): the easy levers are taken and the error is tolerable meanwhile, so the people are recalibrated on today's climate and once more after the round. A round would start from a moisture budget by region (what the winds import, the eddies mix in, the land recycles) to say which mechanism keeps the drylands wet. A score now takes ~10 s at level 6, so a tune round over 15 constants is about a minute.
+
+## Then: the game
 
 After faiths, whose beliefs carry the world's rules (the player's are one more lineage among them). Its last act takes the race's coordination, safety and claims (a9, 2026-11-28); the race's economics landed with batch 4.5. The endings' draw reads a state (seam rule 4).
 

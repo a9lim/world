@@ -726,6 +726,7 @@ export class Polities {
     }
     for (const k of live) { const q = list[k]; q.f = 0; q.N = 0; q.A = 0; q.coh = 0; }
     const invD2 = 1 / (P.D_META * P.D_META), fr = this.fr, wRiv = P.W_RIVAL, psiArr = pp.classes ? pp.classes.psi : null, bel = P.W_AFF > 0 && pp.beliefs && pp.beliefs.eOv ? pp.beliefs : null;
+    const sanc = P.K_SANC > 0 && pp.beliefs && pp.beliefs.sanc ? pp.beliefs.sanc : null, kSanc = P.K_SANC;
     for (let c = 0; c < nL; c++) {
       fr[c] = 0;
       const mc0 = main[c];
@@ -752,7 +753,9 @@ export class Polities {
       fr[c] = deg ? f / deg : 0;
       const floor = P.A_MIN + (P.A_NAT - P.A_MIN) * nat[c];
       const psi = psiArr ? psiArr[c] : 0;
-      Sc[c] = Math.max(floor, asabiya(Sc[c], P.R_ASA * fr[c], P.D_ASA * (1 - fr[c]) + P.D_PSI * psi, dt));
+      // (The clergy's sanction, the estates' leg 1: where its rulers' founded faith is held and established, a place's
+      // cohesion wears away the slower, behind a frontier or under stress: the mandate a church confers.)
+      Sc[c] = Math.max(floor, asabiya(Sc[c], P.R_ASA * fr[c], (P.D_ASA * (1 - fr[c]) + P.D_PSI * psi) * (sanc ? 1 - kSanc * sanc[c] : 1), dt));
     }
     // A state's cohesion is its people's, each by how alike they are to its rulers: the ruling
     // people's asabiya, not its subjects' (Turchin's core; an empire's colonies, subjects decaying

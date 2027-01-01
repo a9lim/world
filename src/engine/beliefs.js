@@ -50,11 +50,17 @@
 //               carry their shares and versions (`carry`, `send`: Peoples'), so settlers bring their faith.
 //   states      a state pulls what it holds toward its rulers' belief (`rulers`: a new state's is its capital's
 //               largest founded one if that outweighs the folk religion there; a written faith at court wins it at
-//               B_CONV × its share at the capital a year while few hold it): each other belief's holders take it at
+//               B_CONV × its share at the capital a year while few hold it, or at B_CONV × the sanction its clergy
+//               could give them, the share of their people holding it by its established pole: the estates' leg 1,
+//               conquerors taking their subjects' faith): each other belief's holders take it at
 //               P_STATE × κ × the share held × the rulers' e⁺ m⁺ A × the holders' resistance (1 − R_ETH e⁻ a)
 //               (1 − R_QUIET q⁻)(1 − R_DISP d⁻) (the ethnic pole's retention, a quiet belief left alone, a dispersed
 //               one with no hierarchy to capture; the folk religion's 1 − R_FOLK), exact (Ashoka, Vladimir, cuius
 //               regio). Converts take the court's version.
+//   the clergy  (the estates' leg 1, `clergy`, read by src/engine/classes.js) each place's tithe rate, TITHE × (1 + K_TS
+//               x_s) by each belief's share (the folk religion's at its own forms), its clergy's cloistered share
+//               ((1 − household)/2 by the tithe), and the sanction its main state's rulers draw there (the share holding
+//               their founded faith × its established pole).
 //   versions    (leg 2) every DT_VER years, each place's version of each belief (`versions`), its pulls exact together:
 //               contact among its holders (R_VER × the land neighbours' shares × g(d) × the channel × attribution),
 //               g(d) = e^{−d²/2D_VER²} over the forms' rms distance, so the pull d·g(d) falls past D_VER and a steep
@@ -285,28 +291,51 @@ export class Beliefs {
 
   /**
    * Each state's rulers' belief (−1 the folk religion), kept across steps: a new state's is its capital's largest;
-   * over dt its rulers take a founded belief the capital holds at a hazard B_CONV × its share there (× 1 − their own's,
-   * where theirs is founded), so a written faith at court can win it while few hold it (Constantine's, Vladimir's)
-   * and one firmly held keeps it; a belief gone from the capital leaves its rulers the capital's largest.
+   * over dt its rulers take a founded belief at a hazard B_CONV × its weight (× 1 − their own's, where theirs is
+   * founded), its weight the larger of its share at the capital (a written faith at court can win it while few hold
+   * it: Constantine's, Vladimir's) and the sanction its clergy could give them, the share of their people holding it
+   * by its established pole (the estates' leg 1: conquerors take their subjects' faith, the Ilkhans', from memory); one
+   * firmly held keeps it, and a belief gone from the capital leaves its rulers the capital's largest.
    */
   rulers(dt) {
-    const pol = this.pp.pol, P = this.pp.P, rb = this.rb || (this.rb = new Map()), r = this.rng, id = this.id, s = this.s;
+    const pp = this.pp, pol = pp.pol, P = pp.P, rb = this.rb || (this.rb = new Map()), r = this.rng, id = this.id, s = this.s, x = this.x;
     if (!pol || !pol.live) return rb;
     const alive = new Set(pol.live);
     for (const k of [...rb.keys()]) if (!alive.has(k)) rb.delete(k);
+    // Each state's people (its main places') holding each founded belief, × its established pole there.
+    const sw = new Map(), nS = new Map();
+    if (dt > 0) for (let c = 0, N = pp.Ntot; c < pp.nL; c++) {
+      if (!(N[c] > 0)) continue;
+      const k = pol.owner(c);
+      if (k < 0) continue;
+      nS.set(k, (nS.get(k) || 0) + N[c]);
+      const o = KB * c;
+      if (id[o] < 0) continue;
+      let m = sw.get(k);
+      if (!m) sw.set(k, m = new Map());
+      for (let j = 0; j < KB && id[o + j] >= 0; j++) m.set(id[o + j], (m.get(id[o + j]) || 0) + N[c] * s[o + j] * (1 + x[NF * (o + j) + FE]) / 2);
+    }
     for (const k of pol.live) {
       const c = pol.list[k].cap, o = KB * c, fk = this.folk(c);
       let cur = rb.has(k) ? rb.get(k) : null;
       const sCur = cur === null ? -1 : cur < 0 ? fk : (this.slot(c, cur) >= 0 ? s[o + this.slot(c, cur)] : -1);
-      if (cur === null || !(sCur > 0)) { cur = id[o] >= 0 && s[o] > fk ? id[o] : -1; rb.set(k, cur); continue; }
+      const m = sw.get(k), n = nS.get(k) || 0, wOf = b => (m && n > 0 ? (m.get(b) || 0) / n : 0);
+      // (A founded faith gone from the capital but sanctioned by the state's people is kept, as a camp's rulers keep theirs.)
+      if (cur === null || !(sCur > 0 || (cur >= 0 && wOf(cur) > 0))) { cur = id[o] >= 0 && s[o] > fk ? id[o] : -1; rb.set(k, cur); continue; }
       if (!(dt > 0)) continue;
-      // Each other founded belief at the capital: the first whose hazard fires (from the folk religion, its share alone).
-      for (let j = 0; j < KB; j++) {
+      const hold = cur < 0 ? 0 : Math.max(sCur, wOf(cur));
+      // Each other founded belief at the capital, then the state's most sanctioning one: the first whose hazard fires.
+      let fired = false;
+      for (let j = 0; j < KB && !fired; j++) {
         const b = id[o + j];
         if (b < 0) break;
         if (b === cur) continue;
-        if (r.uniform() < 1 - Math.exp(-P.B_CONV * s[o + j] * (cur < 0 ? 1 : 1 - sCur) * dt)) { rb.set(k, b); break; }
+        if (r.uniform() < 1 - Math.exp(-P.B_CONV * Math.max(s[o + j], wOf(b)) * (1 - hold) * dt)) { rb.set(k, b); fired = true; }
       }
+      if (fired || !m) continue;
+      let bs = -1, ws = 0;
+      for (const [b, v] of m) if (b !== cur && v > ws && this.slot(c, b) < 0) { ws = v; bs = b; }
+      if (bs >= 0 && r.uniform() < 1 - Math.exp(-P.B_CONV * ws / n * (1 - hold) * dt)) rb.set(k, bs);
     }
     return rb;
   }
@@ -932,6 +961,36 @@ export class Beliefs {
       }
     }
     return ov;
+  }
+  /**
+   * The clergy's books by place (the estates' leg 1; src/engine/classes.js reads them each states' step): the tithe's
+   * rate `tau`, each belief's TITHE (1 + K_TS × its version's strictness) by its share, the folk religion's at its own
+   * forms (the temples' and the druids'); the cloister's share of the clergy `clo`, each belief's (1 − household)/2 by
+   * its tithe; and the sanction `sanc` its main state's rulers draw there, the share holding their founded belief × its
+   * version's established pole (a folk religion's priests serve their own lords, not a state's).
+   */
+  clergy() {
+    const pp = this.pp, P = pp.P, nL = pp.nL, id = this.id, s = this.s, x = this.x, pol = pp.pol, rb = this.rb;
+    if (!this.tau || this.tau.length !== nL) { this.tau = new Float64Array(nL); this.clo = new Float64Array(nL); this.sanc = new Float64Array(nL); }
+    const tau = this.tau, clo = this.clo, sanc = this.sanc, tF = P.TITHE * (1 + P.K_TS * FOLK[FS]), cF = (1 - FOLK[FH]) / 2;
+    for (let c = 0; c < nL; c++) {
+      const o = KB * c;
+      let t = 0, cl = 0, f = 1;
+      for (let j = 0; j < KB; j++) {
+        if (id[o + j] < 0) break;
+        const p = NF * (o + j), tj = s[o + j] * P.TITHE * (1 + P.K_TS * x[p + FS]);
+        t += tj; cl += tj * (1 - x[p + FH]) / 2; f -= s[o + j];
+      }
+      if (f > 0) { t += f * tF; cl += f * tF * cF; }
+      tau[c] = t; clo[c] = t > 0 ? cl / t : cF;
+      let sn = 0;
+      if (rb && pol && id[o] >= 0) {
+        const k = pol.owner(c), b = k >= 0 ? rb.get(k) : undefined;
+        if (b !== undefined && b >= 0) { const j = this.slot(c, b); if (j >= 0) sn = s[o + j] * (1 + x[NF * (o + j) + FE]) / 2; }
+      }
+      sanc[c] = sn;
+    }
+    this.tauF = tF;
   }
   /**
    * Place c's affinity with state k's rulers, identity's likeness sm mixed with the share of c holding their belief by

@@ -2,7 +2,7 @@
 
 The work ahead, the work outside it, the ideas, and a short record of what landed (the commits keep its detail, `docs/MODEL.md` the current values). Where the model departs from Earth and what's been tried is `docs/CALIBRATION.md`.
 
-In flight (2027-01-01): faiths' three legs on the `faiths` branch, held until a9 merges it. The order ahead (a9, 2026-12-31): faiths, then the estates and the ideologies, then the climate round, then the game.
+In flight (2027-01-01): faiths' three legs on the `faiths` branch, held until a9 merges it, and the estates' first leg on `estates`, cut from it. The order ahead (a9, 2026-12-31): faiths, then the estates and the ideologies, then the climate round, then the game.
 
 ## Faiths
 
@@ -36,7 +36,7 @@ Three legs, the people recalibrated after the third:
 
 The second batch on the beliefs (a9, 2026-12-31), its design in *Faiths* (the clergy, the pen and the sword, secularization's secular pole). Each leg moves the people's calibration, so each ends recalibrated.
 
-1. The clergy: tithes as a cost, learning in place of `R_ELITE`'s lean, literacy, sanction in place of establishment's lift, stores beside the state's granaries, the valve for surplus elites. ψ runs flat now (positions cancel the harvest: CALIBRATION, *States and classes*), so the secular cycle's fix belongs here too; the clergy's overproduction when tithes fall may help.
+1. The clergy (built 2027-01-01 on `estates`): the tithe as a cost out of every claim and what the people keep, the clergy's minds leaning to learning where the lay elites' now lean to their work, sanction slowing cohesion's decay, stores beside the state's granaries, the cloister as the valve for surplus elites, rulers drifting toward the faith whose clergy can sanction them, and positions against the income a place is used to (ψ's swing from 5.5% to 9.2%: CALIBRATION, *States and classes*). Left for later: literacy (to leg 2, where the pen's clerks read it), the seat's drain of the tithe, a state in fiscal strain seizing the clergy's works, and the stores in place of faith's insurance in the replicator (both stand, one the material side of the other).
 2. The pen and the sword: office as the sword, κ on the clerks a state can hire, the budget's split; balancing, fiscal strain and the states' calibration move with it.
 3. The ideologies: their births, their content and its leverage, the academy as AI's researchers, and the AI's leakage and closure on affinity. The race's levers come in here, so this leg opens the game.
 

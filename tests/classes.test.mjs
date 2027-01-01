@@ -54,3 +54,34 @@ test("coordination's output is at its best where the elite's share is μ, fallin
   // No elite: the people's own organizing, at s0 μ; and nothing to organize, whole.
   assert.ok(Math.abs(coord(0, mu, s0) - coord(s0 * mu, mu, s0)) < 1e-15 && coord(0.1, 0, s0) === 1);
 });
+
+test('the clergy: the tithe comes out of every claim, and a cloister takes in the lay elites past their positions first', () => {
+  // One place of farmers at subsistence tithing τ (the folk religion's own rate, so no immiseration): the farmers'
+  // elite's claim is (1 − τ) of its untithed one and the clergy's positions τ × the harvest over C_CL × the income.
+  const N = 1e5, tau = 0.08, P = { ...PEOPLE, Y_COMF: 1 };
+  const mk = clo => {
+    const W = new Float64Array(5); W[3] = N;
+    const wol = new Float32Array(5); wol[3] = N;
+    const pol = { live: [], list: [], id: new Int32Array(KP).fill(-1), s: new Float64Array(KP), d: new Float64Array([1]), ex: new Float64Array(1), held: () => 0 };
+    const beliefs = { clergy() {}, tau: new Float64Array([tau]), clo: new Float64Array([clo]), tauF: tau };
+    return { P, nL: 1, pol, ids: { W, T: new Float64Array([N]) }, Ntot: new Float64Array([N]), K: new Float64Array([N]), goods: new Float64Array(1), wol, imp: null,
+      uSent: null, dlvP: null, kP: null, Kown: new Float64Array([N]), econ: { on: false }, works: new Float64Array(1), wk: { T: new Float64Array(1) }, wi: {},
+      H: { irrQ: [0], terrPot: [0] }, built: () => 0, ind: [0], beliefs };
+  };
+  const mu = P.MU[3], p = (mu + P.TH_W[3] * (1 - mu)) * (1 - tau) / P.C_E, pC = tau / P.C_CL, mU = 1 / P.T_UP, mD = 1 / P.T_DOWN;
+  // A married clergy settles at its positions as the lay elites do at theirs.
+  const a = new Classes(mk(0));
+  for (let k = 0; k < 200; k++) { a.tAcc += 10; a.advance(10); }
+  assert.ok(Math.abs(a.e[3] / p - 1) < 1e-6 && Math.abs(a.z[0] / pC - 1) < 1e-6, `lay ${a.e[3]} against ${p}, clergy ${a.z[0]} against ${pC}`);
+  assert.equal(a.psi[0], 0, 'a folk tithe costs no stress');
+  // Lay elites at four times their places and no clergy: a cloister (clo 1) first takes in min(surplus, vacancy) ×
+  // (1 − e^{−dt/T_UP}) of them, then each steps; the people are kept and none is stressed.
+  const b = new Classes(mk(1)), e0 = 4 * p;
+  b.e[3] = e0; b.tAcc = 10; b.advance(10);
+  const m = Math.min(e0 - p, pC) * (1 - Math.exp(-10 * mU));
+  const wantL = eliteStep(e0 - m, p, 0, mU, mD, 10), wantC = eliteStep(m, pC, 0, mU, mD, 10);
+  assert.ok(Math.abs(b.e[3] - wantL) < 1e-12 && Math.abs(b.z[0] - wantC) < 1e-12, `lay ${b.e[3]} against ${wantL}, clergy ${b.z[0]} against ${wantC}`);
+  const c = new Classes(mk(0));
+  c.e[3] = e0; c.tAcc = 10; c.advance(10);
+  assert.ok(b.e[3] < c.e[3] && b.emp[0] <= c.emp[0], 'the valve leaves fewer lay elites past their places than a married clergy would');
+});

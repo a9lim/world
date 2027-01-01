@@ -8,7 +8,8 @@
 // bourgeoisie on capital's share of the place's goods (later the owners of compute and robots).
 // Foragers hold no storable surplus, so no elite (Boehm's reverse dominance; Mattison and others on
 // inequality's origins). Office is each state's own elite (a9): a stock in the polity table, spread
-// across its places by where its take is gathered.
+// across its places by where its take is gathered. The clergy is the one elite named by a belief (the estates'
+// leg 1), one per place.
 //
 // The agrarian economy is a capacity (People.capAt: the people its food keeps), and its people settle
 // where food a person is one, so a claim sets how many elite livelihoods it supports. The economy reads
@@ -35,8 +36,10 @@
 //               control), so below μ labour is under-organized and past it the elite doesn't work; its claim is
 //               the functional μ of the output beside the rent's θ of the rest. War's toll culls it with the
 //               works (src/engine/polities.js).
-//   positions   the livelihoods a claim keeps: claim/(C_E ȳ), an elite living at C_E times the place's
-//               mean income ȳ (status is relative, so the elite's share holds as incomes grow). Office's
+//   positions   the livelihoods a claim keeps: claim/(C_E ȳ), an elite living at C_E times the income ȳ a person
+//               its place is used to, the mean over T_STD years (status is relative, so the elite's share holds as
+//               incomes grow, and remembered, so a bad era leaves more elites than places and a good one fewer:
+//               relative deprivation, the estates' leg 1). Office's
 //               are its state's revenue over C_E × the state's mean: the food its places deliver to its
 //               capitals (People.foodshed's national share: tax where it administers, its vassals'
 //               tribute where it doesn't), with industry N_TAX of their goods, and a herders' state's
@@ -49,6 +52,17 @@
 //               deaths, which the well-fed escape: Clark's survival of the richest, ~2%/yr at the
 //               Malthusian ceiling), so famine falls on the commoners and raises the elite's share
 //               (Sen's entitlements). Office the same, in people, its δ and ψ its places'.
+//   the clergy  (the estates' leg 1; a9's estate) one per place, reading the beliefs held there (src/engine/beliefs.js
+//               `clergy`): a tithe τ of the ways' own output (TITHE × (1 + K_TS × each belief's strictness) by its
+//               share, the folk religion's at its own forms), paid out of every claim (each × 1 − τ) and what the
+//               people keep (immiseration reads y (1 − τ) against Y_COMF net of the folk religion's tithe); its
+//               positions τ × the output over C_CL × the income the place is used to. A married clergy (the household
+//               pole) grows as the lay elites do, a caste; a celibate one (the cloister) has no births of its own and
+//               fills its empty places first from the lay elites past theirs (younger sons), at the rate positions
+//               fill, so it takes in their surplus until it is full, and past its places its own overproduction adds
+//               to stress (the elites pooled: EMP counts lay, office and clergy over their positions together).
+//               Its minds lean to learning (People.step, R_CL), its stores past the folk religion's widen the
+//               place's (People.reserve, G_CL), its sanction slows its state's loss of cohesion (Polities, K_SANC).
 //   stress      ψ = (1 − e^{−MMP/M0}) (1 − e^{−EMP/E0}) (1 + K_SFD SFD), soft in each: immiseration MMP
 //               = ln⁺(Y_COMF/y) + K_FAM × famine, y the place's food and goods a person and famine its
 //               deaths' rate; the elites' overproduction EMP = ln⁺ of the place's elite (its ways' and its
@@ -107,6 +121,10 @@ export class Classes {
     this.fC = new Float64Array(WAYS * nL).fill(1);   // coordination: each way's output as its elite organizes it (People.capAt, People.regional)
     this.mmp = new Float64Array(nL); this.emp = new Float64Array(nL);
     this.rev = new Float64Array(nL);          // what the place's states take from it (sy/yr)
+    this.z = new Float64Array(nL);            // the clergy's share of the place's people (the estates' leg 1)
+    this.posC = new Float64Array(nL);         // its positions (people)
+    this.tithe = new Float64Array(nL);        // its claim, the tithe (sy/yr)
+    this.yR = new Float64Array(nL);           // the income a person the place is used to (its mean over T_STD years: what positions are measured against)
     this.dAcc = new Float64Array(nL); this.fAcc = new Float64Array(nL); this.tAcc = 0;   // the elites' growth past the commoners' and famine's rate, time-summed since the last step (People.step)
   }
 
@@ -130,6 +148,11 @@ export class Classes {
     const pp = this.pp, P = pp.P, nL = pp.nL, pol = pp.pol, ids = pp.ids, W = ids.W, T = ids.T, N = pp.Ntot;
     const K = pp.K, goods = pp.goods, wol = pp.wol, imp = pp.imp, e = this.e, pos = this.pos, claim = this.claim, list = pol.list;
     const tA = Math.max(this.tAcc, 1e-9), TH = P.TH_W;
+    // The clergy's books (src/engine/beliefs.js `clergy`): the tithe's rate by place, the cloister's share, the sanction.
+    const bel = pp.beliefs;
+    if (bel) bel.clergy();
+    const tau = bel ? bel.tau : null, clo = bel ? bel.clo : null, tauF = bel ? bel.tauF : 0;
+    const z = this.z, posC = this.posC, tithe = this.tithe, yR = this.yR, kStd = 1 - fastExpNeg(dt / P.T_STD);
     // Office's revenue: each place's food sent to its states' capitals (People.foodshed: the national
     // share of its cities' food, by the share each holds, less the way's loss), and N_TAX of its goods.
     for (const k of pol.live) { const q = list[k]; q.rev = 0; q.yN = 0; q.yY = 0; q.dN = 0; q.dD = 0; q.pN = 0; q.pS = 0; }
@@ -159,8 +182,11 @@ export class Classes {
     const invM0 = 1 / P.M0, invE0 = 1 / P.E0;
     for (let c = 0; c < nL; c++) {
       const n = N[c], t = T[c], o = WAYS * c;
-      if (!(n > 0) || !(t > 0)) { psi[c] = 0; mmp[c] = 0; emp[c] = 0; this.take[c] = 0; this.eP[c] = 0; for (let w = 0; w < WAYS; w++) { e[o + w] = 0; pos[o + w] = 0; claim[o + w] = 0; } continue; }
+      if (!(n > 0) || !(t > 0)) { psi[c] = 0; mmp[c] = 0; emp[c] = 0; this.take[c] = 0; this.eP[c] = 0; z[c] = 0; posC[c] = 0; tithe[c] = 0; yR[c] = 0; for (let w = 0; w < WAYS; w++) { e[o + w] = 0; pos[o + w] = 0; claim[o + w] = 0; } continue; }
       const y = (Kr[c] + goods[c]) / n, g3 = gF ? gF[c] : 1;
+      // The income its people are used to, and the tithe's rate: every claim pays it, as do the people.
+      const yr = yR[c] > 0 ? yR[c] + (y - yR[c]) * kStd : y, yp = Math.max(yr, 1e-6), tc = tau ? tau[c] : 0, kept = 1 - tc;
+      yR[c] = yr;
       const dc = polD[c], invDc = dc > 0 ? 1 / dc : 0, pc = KP * c;
       let h = 0, dr = 0, chNat = 0;
       if (dc > 0) {
@@ -183,12 +209,16 @@ export class Classes {
       this.take[c] = food > 0 ? TH[3] * tk * wol[o + 3] * g3 / food : 0;
       for (let w = 1; w < WAYS; w++) {
         const out = w === CITY ? (imp ? imp[c] : 0) : w === 3 ? wol[o + 3] * g3 : wol[o + w], mu = this.mu(c, w);
-        const cl = (mu + TH[w] * tk * (w === CITY ? 1 : rent) * (1 - mu)) * out + (w === CITY && pp.econ.on ? (pp.kCap ? pp.kCap[c] : P.ALPHA) * goods[c] : 0);
-        claim[o + w] = cl; pos[o + w] = cl / (P.C_E * Math.max(y, 1e-6));
+        const cl = ((mu + TH[w] * tk * (w === CITY ? 1 : rent) * (1 - mu)) * out + (w === CITY && pp.econ.on ? (pp.kCap ? pp.kCap[c] : P.ALPHA) * goods[c] : 0)) * kept;
+        claim[o + w] = cl; pos[o + w] = cl / (P.C_E * yp);
         const nw = n * W[o + w] / t;
         E += e[o + w] * nw; Pw += pos[o + w];
       }
       // Its share of its states' office, by the revenue it sends each.
+      // The clergy: the tithe of the ways' own output (the herds', the catch, the fields' as worked, the goods; foragers
+      // store nothing), its positions at C_CL × the income the place is used to.
+      const tcl = tc * (wol[o + 1] + wol[o + 2] + wol[o + 3] * g3 + (pp.econ.on ? goods[c] : 0));
+      tithe[c] = tcl; posC[c] = tcl / (P.C_CL * yp);
       let Eo = 0, Po = 0, sfd = 0;
       for (let j = 0; j < KP; j++) {
         const k = polId[pc + j];
@@ -202,8 +232,11 @@ export class Classes {
       }
       this.eP[c] = E / n;
       const fam = this.fAcc[c] / tA;
-      mmp[c] = Math.max(0, Math.log(P.Y_COMF / Math.max(y, 1e-6))) + P.K_FAM * fam;
-      emp[c] = Pw + Po > 0 ? Math.max(0, Math.log((E + Eo) / (Pw + Po))) : 0;
+      // (Immiseration reads what the people keep past the tithe, against Y_COMF net of the folk religion's: a place
+      // tithing as its folk priests did reads as before, a strict church's costs more.)
+      mmp[c] = Math.max(0, Math.log(P.Y_COMF * (1 - tauF) / Math.max(y * kept, 1e-6))) + P.K_FAM * fam;
+      const Ec = z[c] * n, Pc = posC[c];
+      emp[c] = Pw + Po + Pc > 0 ? Math.max(0, Math.log((E + Eo + Ec) / (Pw + Po + Pc))) : 0;
       psi[c] = (1 - fastExpNeg(mmp[c] * invM0)) * (1 - fastExpNeg(emp[c] * invE0)) * (1 + P.K_SFD * sfd);
       // The states' means over the people they hold: income, the elites' growth, stress.
       const dEx = this.dAcc[c] / tA;
@@ -211,17 +244,31 @@ export class Classes {
         const k = polId[pc + j];
         if (k < 0) break;
         const q = list[k], m = polS[pc + j] * n;
-        q.yN += m; q.yY += m * y; q.dN += m; q.dD += m * dEx; q.pN += m; q.pS += m * psi[c];
+        q.yN += m; q.yY += m * yr; q.dN += m; q.dD += m * dEx; q.pN += m; q.pS += m * psi[c];
       }
     }
     // The elites' numbers, each way's share stepped exactly over the step (in steps of at most H_CLS years).
     const nsub = Math.max(1, Math.ceil(dt / P.H_CLS)), hh = dt / nsub, mU = 1 / P.T_UP, mD = 1 / P.T_DOWN;
     const cZero1 = coord(0, P.MU[1], P.S0_MU), cZero2 = coord(0, P.MU[2], P.S0_MU);
-    const fC = this.fC, s0mu = P.S0_MU;
+    const fC = this.fC, s0mu = P.S0_MU, sur = [0, 0, 0, 0, 0];
     for (let c = 0; c < nL; c++) {
       const n = N[c], t = T[c], o = WAYS * c;
       if (!(n > 0) || !(t > 0)) continue;
-      const g = this.dAcc[c] / tA - P.K_CULL * psi[c], invT = n / t;
+      const dEx = this.dAcc[c] / tA, g = dEx - P.K_CULL * psi[c], invT = n / t;
+      // The valve: a cloistered clergy fills its empty places first from the lay elites past theirs (younger sons), at
+      // the rate positions fill, so the lay surplus it takes in leaves their overproduction; then each steps.
+      const pC = Math.min(0.5, posC[c] / n), cc = clo ? clo[c] : 0;
+      let S = 0;
+      for (let w = 1; w < WAYS; w++) {
+        const nw = W[o + w] * invT;
+        sur[w] = nw > 1e-9 ? Math.max(0, e[o + w] - Math.min(0.5, pos[o + w] / nw)) * nw : 0; S += sur[w];
+      }
+      const V = Math.max(0, pC - z[c]) * n;
+      if (cc > 0 && S > 0 && V > 0) {
+        const m = cc * Math.min(S, V) * (1 - fastExpNeg(dt * mU));
+        for (let w = 1; w < WAYS; w++) if (sur[w] > 0) e[o + w] -= m * sur[w] / S / (W[o + w] * invT);
+        z[c] += m / n;
+      }
       for (let w = 1; w < WAYS; w++) {
         const nw = W[o + w] * invT;
         if (!(nw > 1e-9)) { e[o + w] = 0; continue; }
@@ -230,6 +277,8 @@ export class Classes {
         for (let s = 0; s < nsub; s++) x = eliteStep(x, p, g, mU, mD, hh);
         e[o + w] = x;
       }
+      // The clergy: a married one's own births past the commoners' as the lay elites' (a caste), a celibate one's none.
+      { const gc = (1 - cc) * dEx - P.K_CULL * psi[c]; let x = z[c]; for (let s = 0; s < nsub; s++) x = eliteStep(x, pC, gc, mU, mD, hh); z[c] = x; }
       fC[o + 1] = e[o + 1] <= s0mu * P.MU[1] ? cZero1 : coord(e[o + 1], P.MU[1], s0mu);
       fC[o + 2] = e[o + 2] <= s0mu * P.MU[2] ? cZero2 : coord(e[o + 2], P.MU[2], s0mu);
       fC[o + 3] = coord(e[o + 3], this.mu(c, 3), s0mu);

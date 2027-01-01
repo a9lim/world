@@ -840,6 +840,16 @@ export const PEOPLE = {
   // the versions' likeness over D_AFF (wider than contact's D_VER: co-believers who read a little apart are still
   // co-believers); what it moves: trust's cut to balancing K_TRUST, a canon and cloister keeping learning K_KEEP.
   W_AFF: 0.5, W_CLADE: 0.5, D_AFF: 0.3, K_TRUST: 1, K_KEEP: 1,
+  // The clergy (the estates' leg 1, src/engine/classes.js; synthesis, the values speculation): a tithe of TITHE
+  // × (1 + K_TS × strictness) of the ways' output, by each belief's share (the folk religion's at its lax forms, 6%:
+  // the temples' and the druids'; a tenth the medieval Church's nominal rate, from memory), paid out of every claim
+  // and what the people keep; a cleric lives at C_CL × the place's mean income (a parish priest nearer his flock
+  // than a lord, so ~2% of the people: medieval Europe's ~1–2%, from memory); its minds R_CL a commoner's, leaning to
+  // learning; a state's cohesion decays × (1 − K_SANC × its clergy's sanction); a faith's stores past the folk
+  // religion's widen a place's store × G_CL per TITHE. Positions are a claim over C_E × the income its holders are
+  // used to, the place's mean over T_STD years (relative deprivation: status against a remembered standard, so a
+  // bad era's elites outnumber their places and a good era's fall short).
+  TITHE: 0.1, K_TS: 0.5, C_CL: 5, R_CL: 8, K_SANC: 0.3, G_CL: 0.5, T_STD: 30,
   BETA_CITY: 1.15, S_CITY_REF: 2e4, DT_PLACES: 25,   // cities' minds (synthesis on urban scaling, innovation ∝ N^β, β ~1.15–1.25: Bettencourt and others 2007, from memory): a city dweller's ideas × (its city's size/S_CITY_REF)^{β−1}, the world's minds kept (normalized over everyone), so the loop runs faster where cities are large; the cities placed again in the step every DT_PLACES years
   // Where ideas go (synthesis, a9; the size speculation): a place's new ideas are shared between the
   // domains, learning's share ½ − TILT among those who feed themselves (foragers, herders, fishers,
@@ -847,7 +857,7 @@ export const PEOPLE = {
   // cell's by its city dwellers' share of its minds; each domain gains 2 × its share of the ideas, so
   // the world's ideas are kept and an even split is one number's.
   TILT: 0.15,
-  R_ELITE: 4,                      // an elite's minds against a commoner's (ideas by class, batch 3f: agrarian elites mostly lettered against a few in a hundred of their commoners, the leisure besides; from memory), fed by others as city dwellers are, so their ideas lean to learning
+  R_ELITE: 4,                      // a lay elite's minds against a commoner's (ideas by class, batch 3f: agrarian elites mostly lettered against a few in a hundred of their commoners, the leisure besides; from memory), leaning to its work's production as the self-fed's do (the estates' leg 1: learning's lean is the clergy's, R_CL)
   G_CITY: 1.25, S0_CITY: 1,       // agglomeration's exponent on a city's density (>1: the largest win, Zipf's way); the density (per km²) every site starts from
   K_CITY: 1.5, K_LOSS: 10, C_CITY0: 3000, C_NAT0: 15000,   // a city's pull on a cell's food falls e-fold over C_CITY0 + K_CITY × the trade's reach of route cost (src/engine/routes.js: ~100 km by road at farming's start, ~200 km and ~6,000 by sea at the Iron Age's knowledge; the country's scale over C_NAT0 + K_NAT × it, ~500 km by road: at the trade's reach alone, farming's largest city was a tenth of history's, ~25,000 at 65 million people), and e^{−cost/(K_LOSS reach)} of it arrives (the carriers eat the rest: grain hauled ~100 km by cart lost ~15%, from memory)
   T_URB: 40,                       // years the cities' share of a cell's food takes to follow its urban share (people move to the towns as fast as the work does, over about a generation: the nineteenth century's urbanization ran at ~0.5–1 point a year, from memory); moved at once, the countryside starved faster than it could walk to the cities
@@ -2790,7 +2800,7 @@ export class People {
   /** The animals kept here against a full herd of a full set of domesticates: their availability × the herd's share × what the tropics' trypanosomes leave. */
   animHere(c) { return this.anim[c] > 0 ? this.anim[c] * this.herdM[c] * this.H.habA[c] : 0; }
   /** The years of food kept against bad years (`demography`'s store): the granary's room past the season's need, S_MAX + 1 − G of a year (G the fields' gap: a single harvest's S_MAX), as knowledge builds it. */
-  reserve(c, fc, z) { const P = this.P; return fc * Math.max(0, P.S_MAX + 1 - this.H.gapY[c]) * (1 - fastExpNeg(Math.max(0, z - P.Z_FARM) / P.Z_STORE)) * (1 + P.G_X * this.built(c, 'G')) * (1 + P.G_STATE * this.pol.held(c)); }
+  reserve(c, fc, z) { const P = this.P; return fc * Math.max(0, P.S_MAX + 1 - this.H.gapY[c]) * (1 - fastExpNeg(Math.max(0, z - P.Z_FARM) / P.Z_STORE)) * (1 + P.G_X * this.built(c, 'G')) * (1 + P.G_STATE * this.pol.held(c) + (this.beliefs && this.beliefs.tau ? P.G_CL * Math.max(0, this.beliefs.tau[c] - this.beliefs.tauF) / P.TITHE : 0)); }
   /** The share of the cell under crops this year (the rest of the farmed share fallow). */
   cropped(c) { const f = this.f[c], s = this.H.sfp[c], w = Math.min(Math.max(0, f - s), this.watered(c)), p = Math.min(Math.max(0, f - s - w), this.paddied(c)); return (Math.min(f, s) + w) * this.fertility(c, this.H.phiFP[c]) + p * this.fertility(c, this.H.phiPad[c]) + Math.max(0, f - s - w - p) * this.fertility(c); }
   /**
@@ -2954,25 +2964,26 @@ export class People {
     // Minds within reach, and knowledge; research's intensity by the cell's output a person.
     const sR = this.sR || (this.sR = new Float64Array(nL)), sL = this.sL || (this.sL = new Float64Array(nL));
     for (let c = 0; c < nL; c++) { sR[c] = Ntot[c] > 0 ? softMin(Math.pow(Math.max(this.Out[c] / Ntot[c], 1e-3), P.RHO_R), P.S_R_MAX, 4) : 0; sL[c] = 0.5 - P.TILT; }
-    // Cities' minds: a cell's city people's by their city's size, and its elite's R_ELITE-fold (ideas by
-    // class: Mokyr's upper tail; Squicciarini and Voigtländer, from memory), normalized so the world's are
-    // kept (`places`, every DT_PLACES years once anyone farms); and learning's share of the cell's ideas,
-    // by the share of its minds fed by others, its city dwellers' and its elite's (TILT).
+    // Cities' minds: a cell's city people's by their city's size, its lay elite's R_ELITE-fold and its clergy's
+    // R_CL-fold (ideas by class: Mokyr's upper tail; Squicciarini and Voigtländer, from memory), normalized so the
+    // world's are kept (`places`, every DT_PLACES years once anyone farms); and learning's share of the cell's ideas,
+    // by the share of its minds leaning to it (TILT): its city dwellers' and its clergy's, where the lay elites'
+    // lean to their work's production as the self-fed's do (the estates' leg 1: Mokyr's savants and fabricants).
     if (this.packages.length) {
       const dtPlaces = this.econ.on ? P.DT_PLACES : Math.max(P.DT_PLACES, 100);
       if (this.tPlaces == null || this.t - this.tPlaces >= dtPlaces) this.places();
-      const u = this.cityShare, S = this.city, sc = this.uScale || (this.uScale = new Float64Array(nL)), eP = this.classes.eP;
+      const u = this.cityShare, S = this.city, sc = this.uScale || (this.uScale = new Float64Array(nL)), eP = this.classes.eP, zC = this.classes.z, rE = P.R_ELITE, rC = P.R_CL;
       let wN = 0, nN = 0;
       for (let c = 0; c < nL; c++) {
         if (!(Ntot[c] > 0)) continue;
         const uc = u[c];
         sc[c] = uc > 0 ? uc * Math.pow(Math.max(S[c], 1) / P.S_CITY_REF, P.BETA_CITY - 1) : 0;
-        wN += ((1 - eP[c]) * ((1 - uc) + sc[c]) + eP[c] * P.R_ELITE) * sR[c] * Ntot[c]; nN += sR[c] * Ntot[c];
+        wN += ((1 - eP[c] - zC[c]) * ((1 - uc) + sc[c]) + eP[c] * rE + zC[c] * rC) * sR[c] * Ntot[c]; nN += sR[c] * Ntot[c];
       }
       const k = wN > 0 ? nN / wN : 1;
       for (let c = 0; c < nL; c++) {
         if (!(Ntot[c] > 0)) continue;
-        const fed = (1 - eP[c]) * sc[c] + eP[c] * P.R_ELITE, w = (1 - eP[c]) * (1 - u[c]) + fed;
+        const lay = 1 - eP[c] - zC[c], fed = lay * sc[c] + zC[c] * rC, w = lay * (1 - u[c]) + eP[c] * rE + fed;
         sR[c] *= k * w; sL[c] = 0.5 - P.TILT + 2 * P.TILT * fed / w;
       }
     }

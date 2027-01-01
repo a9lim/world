@@ -139,9 +139,11 @@ async function one(ov, run) {
   // Each way's elites at a moment: their share of its people and their two-class Gini.
   const classes = () => {
     const cl = pp.classes, W = pp.ids.W, T = pp.ids.T, N = pp.Ntot, P = pp.P;
-    const eN = new Float64Array(5), wN = new Float64Array(5), inc = new Float64Array(5), out = new Float64Array(5);
+    const eN = new Float64Array(5), wN = new Float64Array(5), inc = new Float64Array(5), out = new Float64Array(5), bel = pp.beliefs;
+    let zN = 0, tN = 0, cN = 0, nA = 0;
     for (let c = 0; c < nL; c++) {
       const n = N[c]; if (!(n > 0) || !(T[c] > 0)) continue;
+      if (cl.z) { zN += n * cl.z[c]; nA += n; if (bel.tau) { tN += n * bel.tau[c]; cN += n * cl.z[c] * bel.clo[c]; } }
       const y = (pp.K[c] + pp.goods[c]) / n;
       for (let w = 1; w < 5; w++) {
         const nw = n * W[5 * c + w] / T[c], E = cl.e[5 * c + w] * nw;
@@ -149,7 +151,7 @@ async function one(ov, run) {
         inc[w] += Math.min(cl.claim[5 * c + w], E * P.C_E * y); out[w] += nw * y;
       }
     }
-    return Array.from({ length: 5 }, (_, w) => w === 0 ? null : { share: wN[w] > 0 ? eN[w] / wN[w] : 0, gini: wN[w] > 0 && out[w] > 0 ? inc[w] / out[w] - eN[w] / wN[w] : 0, people: wN[w] });
+    return Array.from({ length: 5 }, (_, w) => w === 0 ? { clergy: nA > 0 ? zN / nA : 0, tithe: nA > 0 ? tN / nA : 0, cloister: zN > 0 ? cN / zN : 0 } : { share: wN[w] > 0 ? eN[w] / wN[w] : 0, gini: wN[w] > 0 && out[w] > 0 ? inc[w] / out[w] - eN[w] / wN[w] : 0, people: wN[w] });
   };
   // The classes every 250 years until industry, the last ten kept (the one nearest 1 kyr before it is read).
   const cls = [];
@@ -274,7 +276,7 @@ if (process.argv[1] !== fileURLToPath(import.meta.url)) {
   console.log(`great states (≥${100 * GREAT}% of the world at their peak): ${md(runs.map(r => r.great))} a draw, median life ${f0(md(lives))} yr (history ~200–500), peak area ${f0(md(runs.flatMap(r => r.peakA)) / 1e6)} M km²; the lead's changes in the last 5 kyr before industry ${md(runs.map(r => r.changes))} (~15–20)`);
   console.log(`secular cycles: the regions' period ${f0(md(periods))} yr (${periods.filter(p => p != null).length} of ${periods.length} with a peak; Turchin and Nefedov ~200–300), swing ${pc(md(rms))} rms`);
   const WN = ['', 'herders', 'fishers', 'farmers', 'city'], cr = runs.filter(r => r.classes);
-  if (cr.length) console.log(`classes 1 kyr before industry, each way's elite share of its people · its two-class Gini (Borgerhoff Mulder and others: pastoralists ~0.42, farmers ~0.48, wealth): ${[1, 2, 3, 4].map(w => `${WN[w]} ${pc(md(cr.map(r => r.classes[w].share)))} · ${f2(md(cr.map(r => r.classes[w].gini)))}`).join(', ')}`);
+  if (cr.length) console.log(`classes 1 kyr before industry, each way's elite share of its people · its two-class Gini (Borgerhoff Mulder and others: pastoralists ~0.42, farmers ~0.48, wealth): ${[1, 2, 3, 4].map(w => `${WN[w]} ${pc(md(cr.map(r => r.classes[w].share)))} · ${f2(md(cr.map(r => r.classes[w].gini)))}`).join(', ')}; the clergy ${pc(md(cr.map(r => r.classes[0] ? r.classes[0].clergy : 0)))} of the people (${pc(md(cr.map(r => r.classes[0] ? r.classes[0].cloister : 0)))} cloistered), the tithe ${pc(md(cr.map(r => r.classes[0] ? r.classes[0].tithe : 0)))} (medieval Europe's clergy ~1–2%)`);
   console.log(`stress (ψ · past 0.3) at 3 kyr and 1 kyr before industry, at industry, at early takeoff: ${[0, 1, 2, 3].map(i => `${f2(md(runs.map(r => r.stress[i][0])))} · ${pc(md(runs.map(r => r.stress[i][1])))}`).join('  ')}`);
   const st = runs.map(r => r.steppe);
   console.log(`the steppe: ${md(st.map(x => x.n))} herders' states a draw (median life ${f0(md(st.flatMap(x => x.life)))} yr), ${md(st.map(x => x.big))} of 100k people at their peak (median life ${f0(md(st.flatMap(x => x.bigLife)))} yr), the largest's peak area ${f2(md(st.map(x => x.peakA)) / 1e6)} M km² (the Mongols' ~24, the Xiongnu's ~9); conquest dynasties ${md(st.map(x => x.dyn))} a draw before industry, median ${f0(md(st.map(x => x.dynAt)))}, ${pc(md(st.map(x => x.dynUnlike)))} unlike the city they took`);

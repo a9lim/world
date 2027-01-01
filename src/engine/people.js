@@ -1996,8 +1996,9 @@ export class People {
       own[k] += q * (a * this.H.sR[c] * yr[0][c] / W + b * yr[2][c] / W); wt[k] += q;
     }
     for (let k = 0; k < nm; k++) if (wt[k] > 0) own[k] /= wt[k];
-    const act = rt.active || [], Wm = rt.W;
-    for (const i of act) { let x = 0; for (const j of act) x += Wm[i * nm + j] * own[j]; M[i] = x; }
+    // Before the first trade since the years began arriving there are no weights: each market its own.
+    const act = rt.active || [], Wm = rt.W && rt.W.length === nm * nm ? rt.W : null;
+    for (const i of act) { let x = 0; if (Wm) for (const j of act) x += Wm[i * nm + j] * own[j]; else x = own[i]; M[i] = x; }
   }
   /**
    * The routes (built the first time anyone farms: before, nobody trades food), and the trade's

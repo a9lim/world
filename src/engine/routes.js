@@ -689,7 +689,9 @@ export class Routes {
     const na = act.length;
     const V = sized(this, 'V', Float64Array, nm), Cv = sized(this, 'Cv', Float64Array, nm);
     V.fill(1); Cv.fill(1);
-    const wantW = !!(force || (pp.yrW > 0));
+    // The weights only the pooled years read (`People.pooledYears`): kept once the planet's years have begun
+    // to arrive (only on the page), since they can arrive between two trades.
+    const wantW = !!(force || pp.yrW > 0 || pp.yrT);
     const W = wantW ? sized(this, 'W', Float32Array, nm * nm) : null;
     this.flows = [];
     if (!na) return;

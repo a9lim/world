@@ -23,7 +23,9 @@
 //                   Mongols' ~24 M km², the Xiongnu's ~9: from memory), the conquest dynasties (a camp taking a
 //                   tributary's city), their median date and the share unlike the city they took; fiscal
 //                   capacity κ (people-weighted) and tribute against the states' tax at 3 and 1 kyr before
-//                   industry and at industry
+//                   industry and at industry; at the same three, the pen and the sword (the estates' leg 2): the
+//                   sword's share of the revenue, the sword per thousand people, the literate share the states can
+//                   hire and the sword's fiscal strain
 //   migration and heat (3d, 3e)  the people at 1 CE, 1870, 1950 and 2000; refugees a kyr before industry and a
 //                   year after it; the people-weighted weight of those of an age to migrate against their
 //                   stable pyramid's (the emigration hump) at 1870, 1913, 1950 and its most; at industry and early
@@ -98,11 +100,12 @@ async function one(ov, run) {
       coer: cn > 0 ? cw / cn : 1, capt: { ...pp.capt }, drain: pp.capY > 0 ? pp.drainY / pp.capY : 0, bal: bn > 0 ? bw / bn : 1 });
     series.push({ t: pp.t, r: Array.from(r) });
     let kw = 0, kn = 0, trib = 0, tax = 0;
-    for (const k of pp.pol.live) { const q = pp.pol.list[k]; kw += q.N * q.kap; kn += q.N; }
+    let sw = 0, so = 0, sl = 0, sf = 0;
+    for (const k of pp.pol.live) { const q = pp.pol.list[k]; kw += q.N * q.kap; kn += q.N; sw += q.N * (q.sw ?? 1); so += q.O || 0; sl += q.N * (q.lit || 0); if (q.pos > 0 && q.O > q.pos) sf += q.N * Math.log(q.O / q.pos); }
     if (pp.tribP && pp.uSent) for (let c = 0; c < nL; c++) { const q = pp.uSent[c] * pp.Kown[c]; trib += q * pp.tribP[c]; for (let j = 0; j < 3; j++) tax += q * pp.dlvP[3 * c + j]; }
     let tw = 0, hot = 0, dh = 0, mw = 0, mx = 0;
     for (let c = 0; c < nL; c++) { const n = N[c]; if (!(n > 0)) continue; tw += n * pp.tw[c]; if (pp.tw[c] > 28) hot += n; dh += n * pp.dHeat[c]; const m = pp.migA ? pp.migA[c] : 1; mw += n * m; if (m > mx && n > 1e5) mx = m; }
-    stress.push({ t: pp.t, psi: all > 0 ? ps / all : 0, hi: all > 0 ? hi / all : 0, kap: kn > 0 ? kw / kn : 0, trib: tax > 0 ? trib / tax : 0,
+    stress.push({ t: pp.t, psi: all > 0 ? ps / all : 0, hi: all > 0 ? hi / all : 0, kap: kn > 0 ? kw / kn : 0, trib: tax > 0 ? trib / tax : 0, sw: kn > 0 ? sw / kn : 0, sword: kn > 0 ? so / kn : 0, lit: kn > 0 ? sl / kn : 0, sfd: kn > 0 ? sf / kn : 0,
       N: all, tw: all > 0 ? tw / all : 0, hot: all > 0 ? hot / all : 0, dh: all > 0 ? dh / all : 0, cool: pp.Ecool || 0, hE: pp.hE, mig: all > 0 ? mw / all : 1, migMax: mx, fled: pp.fled || 0 });
     unlike.push({ t: pp.t, s: all > 0 ? un / all : 0 });
     const hh = pp.history.at(-1);
@@ -196,7 +199,7 @@ async function one(ov, run) {
       cycles.push({ region: REGIONS[g][0], period, rms: Math.sqrt(v0) });
     }
   }
-  const at = t => stress.reduce((b, s) => (Math.abs(s.t - t) < Math.abs(b.t - t) ? s : b), stress[0] || { psi: 0, hi: 0, kap: 0, trib: 0 });
+  const at = t => stress.reduce((b, s) => (Math.abs(s.t - t) < Math.abs(b.t - t) ? s : b), stress[0] || { psi: 0, hi: 0, kap: 0, trib: 0, sw: 0, sword: 0, lit: 0, sfd: 0 });
   const camps = list.filter(q => q.steppe), dy = pol.dyns.filter(x => x.t < tI);
   const un = t => unlike.reduce((b, s) => (Math.abs(s.t - t) < Math.abs(b.t - t) ? s : b), unlike[0] || { s: 0 }).s;
   const secs = pol.secs, agr = secs.filter(x => x.t < tI), ind = secs.filter(x => x.t >= tI);
@@ -245,7 +248,7 @@ async function one(ov, run) {
     great: great.length, life: lives.sort((a, b) => a - b), standing: standing.length, peakA: great.map(q => q.peakA).sort((a, b) => a - b),
     changes, cycles, stress: [tI - 3000, tI - 1000, tI, tP].map(t => { const s = at(t); return [s.psi, s.hi]; }),
     steppe: { n: camps.length, big: camps.filter(q => q.peakN >= 1e5).length, bigLife: camps.filter(q => q.peakN >= 1e5 && q.died !== null).map(q => q.died - q.born), life: camps.filter(q => q.died !== null).map(q => q.died - q.born).sort((a, b) => a - b), peakA: camps.reduce((m, q) => Math.max(m, q.peakA), 0), dyn: dy.length, dynAt: dy.length ? dy.map(x => 1760 + x.t - tI).sort((a, b) => a - b)[dy.length >> 1] : null, dynUnlike: dy.length ? dy.filter(x => x.alike < 0.5).length / dy.length : null },
-    fiscal: [tI - 3000, tI - 1000, tI].map(t => { const s = at(t); return [s.kap, s.trib]; }),
+    fiscal: [tI - 3000, tI - 1000, tI].map(t => { const s = at(t); return [s.kap, s.trib, s.sw, s.sword, s.lit, s.sfd]; }),
     mig: 'industry' in ev ? { N: [-1760, 110, 190, 240].map(d => at(tI + d).N), hump: [110, 153, 190].map(d => at(tI + d).mig), humpMax: Math.max(...stress.filter(s => s.t >= tI).map(s => s.migMax)),
       fledAgr: 1000 * (at(tI).fled || 0) / span, fledInd: Math.max(0, (at(tP).fled || 0) - (at(tI).fled || 0)) / Math.max(1, tP - tI) } : null,
     heat: [tI, tP].map(t => { const s = at(t); return { tw: s.tw, hot: s.hot, dh: s.dh, cool: s.cool, hE: s.hE }; }),
@@ -281,6 +284,7 @@ if (process.argv[1] !== fileURLToPath(import.meta.url)) {
   const st = runs.map(r => r.steppe);
   console.log(`the steppe: ${md(st.map(x => x.n))} herders' states a draw (median life ${f0(md(st.flatMap(x => x.life)))} yr), ${md(st.map(x => x.big))} of 100k people at their peak (median life ${f0(md(st.flatMap(x => x.bigLife)))} yr), the largest's peak area ${f2(md(st.map(x => x.peakA)) / 1e6)} M km² (the Mongols' ~24, the Xiongnu's ~9); conquest dynasties ${md(st.map(x => x.dyn))} a draw before industry, median ${f0(md(st.map(x => x.dynAt)))}, ${pc(md(st.map(x => x.dynUnlike)))} unlike the city they took`);
   console.log(`fiscal capacity κ · tribute against the states' tax, at 3 and 1 kyr before industry and at industry: ${[0, 1, 2].map(i => `${f2(md(runs.map(r => r.fiscal[i][0])))} · ${pc(md(runs.map(r => r.fiscal[i][1])))}`).join('  ')}`);
+  console.log(`the pen and the sword (people-weighted over the states), at the same three: the sword's share of the revenue · the sword per thousand people · the literate share the states can hire · fiscal strain ln⁺(sword/its positions): ${[0, 1, 2].map(i => `${pc(md(runs.map(r => r.fiscal[i][2] ?? 0)))} · ${f2(1000 * md(runs.map(r => r.fiscal[i][3] ?? 0)))} · ${pc(md(runs.map(r => r.fiscal[i][4] ?? 0)))} · ${f2(md(runs.map(r => r.fiscal[i][5] ?? 0)))}`).join('  ')}`);
   const mr = runs.filter(r => r.mig), gB = x => (Number.isFinite(x) ? (x / 1e9).toFixed(2) : '–');
   if (mr.length) {
     console.log(`migration: people at 1 CE, 1870, 1950, 2000 ${[0, 1, 2, 3].map(i => gB(md(mr.map(r => r.mig.N[i])))).join(', ')} B (0.17–0.26, 1.27, 2.52, 6.07); refugees ${f0(md(mr.map(r => r.mig.fledAgr)))} a kyr before industry, ${f0(md(mr.map(r => r.mig.fledInd)))} a year after it; the hump (those of an age to migrate against the stable pyramid's, people-weighted) at 1870, 1913, 1950 ${[0, 1, 2].map(i => f2(md(mr.map(r => r.mig.hump[i])))).join(', ')}, its most ${f2(md(mr.map(r => r.mig.humpMax)))}`);

@@ -2,11 +2,11 @@
 // step is its exact relaxation, the replicator exact, a state's pull exact and resisted by the ethnic pole, births
 // only past writing; versions' contact exact; a schism only where versions part into two (a cline doesn't); a failed
 // date's cost; a seat leaving a city whose rulers hold another faith; faith's insurance changing sign at K_RITE/K_INS;
-// affinity's overlap by clade and version, identity's alone before any founded faith and while the graph is stale; and
-// a seeded run repeats.
+// affinity's overlap by clade and version, identity's alone before any founded faith and while the graph is stale; who
+// reads (print's L0, a canonical, dispersed faith's holders besides, everyone once schooled); and a seeded run repeats.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Beliefs, KB, NF, FOLK, FU, FN, FS, FY } from '../src/engine/beliefs.js';
+import { Beliefs, KB, NF, FOLK, FU, FN, FS, FY, FC, FK } from '../src/engine/beliefs.js';
 import { Peoples } from '../src/engine/peoples.js';
 import { PEOPLE } from '../src/engine/people.js';
 
@@ -183,4 +183,17 @@ test('a seat leaves a city whose rulers hold another faith, for its holders\' la
   B.holders(B.index()); B.seats();
   assert.equal(B.list[k].seat, 5);
   assert.equal(B.list[j].seat, 0, 'a seat its rulers hold stays');
+});
+
+test('who reads: after print L0 of the lay and a canonical, dispersed faith\'s holders besides; before it none; once schooled everyone', () => {
+  const P = { ...QUIET, L0: 0.3, Z_READ: 6, W_READ: 0.3 }, pp = line({ n: 3, zl: 20, params: P }), B = pp.beliefs;
+  const folkRd = (1 + FOLK[FK]) / 2 * (1 - FOLK[FC]) / 2;
+  assert.ok(Math.abs(B.lay(0) - (P.L0 + (1 - P.L0) * folkRd)) < 1e-9, 'the folk religion reads little');
+  const x = []; x[FK] = 1; x[FC] = -1;   // a canon, no seat: every believer reads the book
+  hold(B, x, [[1, 1]]);
+  assert.ok(Math.abs(B.lay(1) - 1) < 1e-9, 'a canonical, dispersed faith held by all: everyone reads');
+  pp.zl[1] = 0;
+  assert.ok(B.lay(1) < 1e-6, 'before print, no one');
+  pp.pol = { nat: new Float64Array([0, 0.8, 0]) };
+  assert.equal(B.lay(1), 0.8, 'schooling, whatever the faith');
 });

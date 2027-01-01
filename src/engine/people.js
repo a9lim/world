@@ -820,8 +820,8 @@ export const PEOPLE = {
   // Versions (leg 2), every DT_VER years: the angle's drift V_SIG2 a year (V_WHITE of it each place's own, the rest
   // a field), the canon's steadying V_CAN; contact among holders R_VER a year, its reach D_VER (rms over the forms:
   // at 0.3 no front formed, since neighbours never differ by it), attribution A_ATT a unit of shock; the seat's pull
-  // K_SEAT a year, a state church's K_SVER; reading for themselves σ((z_L − Z_READ)/W_READ) (print at ~6, as the
-  // ocean's 6.2); crises toward the end K_END a unit of shock, the end's zeal Z_END on spread; dates failing R_DATE a
+  // K_SEAT a year, a state church's K_SVER; print σ((z_L − Z_READ)/W_READ) (at ~6, as the ocean's 6.2), who reads
+  // then L0's and a canonical, dispersed faith's (Beliefs.lay); crises toward the end K_END a unit of shock, the end's zeal Z_END on spread; dates failing R_DATE a
   // year, costing F_DATE n⁺² of the holders and moving D_DATE n⁺ toward the world long. Schisms: N_SCH holders, the
   // second region F_SCH of them, its mean version D_SCH from the first; neighbours joined within D_EDGE.
   DT_VER: 50, V_SIG2: 2e-4, V_CAN: 0.8, R_VER: 0.02, D_VER: 0.1, A_ATT: 20, K_SEAT: 0.05, K_SVER: 0.05, Z_READ: 6, W_READ: 0.3,
@@ -850,6 +850,12 @@ export const PEOPLE = {
   // used to, the place's mean over T_STD years (relative deprivation: status against a remembered standard, so a
   // bad era's elites outnumber their places and a good era's fall short).
   TITHE: 0.1, K_TS: 0.5, C_CL: 5, R_CL: 8, K_SANC: 0.3, G_CL: 0.5, T_STD: 30,
+  // The pen and the sword (the estates' leg 2; synthesis, the values speculation): office is the sword, taking SW0 of
+  // its state's revenue in peace and all of it under war's full pressure over T_SW (Tilly), the rest the pen's; what a state
+  // fields is × O/(O + SW_H N), its sword against its people; κ's floor in peace is held by the literate it can hire,
+  // whole at PEN_K of its people, its rulers' clergy wholly and other faiths' at F_PEN; once print comes L0 of the lay
+  // read, and those holding a canonical, dispersed faith besides.
+  SW0: 0.5, SW_H: 0.001, PEN_K: 0.3, F_PEN: 0.5, L0: 0.3, T_SW: 50,
   BETA_CITY: 1.15, S_CITY_REF: 2e4, DT_PLACES: 25,   // cities' minds (synthesis on urban scaling, innovation ∝ N^β, β ~1.15–1.25: Bettencourt and others 2007, from memory): a city dweller's ideas × (its city's size/S_CITY_REF)^{β−1}, the world's minds kept (normalized over everyone), so the loop runs faster where cities are large; the cities placed again in the step every DT_PLACES years
   // Where ideas go (synthesis, a9; the size speculation): a place's new ideas are shared between the
   // domains, learning's share ½ − TILT among those who feed themselves (foragers, herders, fishers,

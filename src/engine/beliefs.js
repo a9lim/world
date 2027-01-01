@@ -65,8 +65,8 @@
 //               contact among its holders (R_VER × the land neighbours' shares × g(d) × the channel × attribution),
 //               g(d) = e^{−d²/2D_VER²} over the forms' rms distance, so the pull d·g(d) falls past D_VER and a steep
 //               gradient steepens into a front (Perona–Malik's instability: the stick-slip); the channel the learned's
-//               until people read for themselves (`lay`: print, then schooling), then the vernacular's, identity's
-//               likeness (who speak alike read alike; an ethnic belief's always); attribution after a shock toward
+//               until people read for themselves (`lay`: print, a share of the lay and a canon's dispersed holders,
+//               then schooling), then the vernacular's, identity's likeness (who speak alike read alike; an ethnic belief's always); attribution after a shock toward
 //               what the spared held (A_ATT × the revelation pole × how much worse this place was hit: The Sacred
 //               Text's). The seat (K_SEAT × c⁺ × its reach by the routes, as a state's hold from there, never by the
 //               media's × the learned channel × g: it runs through the clergy, so print breaks it along languages); a
@@ -357,8 +357,20 @@ export class Beliefs {
     }
   }
 
-  /** The share of place c's people reading for themselves at learning z (print, then schooling): σ((z − Z_READ)/W_READ). */
-  lay(z) { const P = this.pp.P; return 1 / (1 + Math.exp(-(z - P.Z_READ) / P.W_READ)); }
+  /**
+   * The share of place c's lay people reading for themselves (the estates' leg 2): once print comes, σ((z_L − Z_READ)/
+   * W_READ), L0 of them, and of the rest those holding a canonical, dispersed belief (Σ s k⁺ d⁻: every believer reads
+   * the book, with no hierarchy to read it for them; Becker and Woessmann's Protestant literacy, from memory); once
+   * schooled (Polities.nat), all of them.
+   */
+  lay(c) {
+    const pp = this.pp, P = pp.P, id = this.id, s = this.s, x = this.x, o = KB * c, pr = 1 / (1 + Math.exp(-(pp.zl[c] - P.Z_READ) / P.W_READ));
+    let rd = 0, f = 1;
+    for (let j = 0; j < KB && id[o + j] >= 0; j++) { const p = NF * (o + j); rd += s[o + j] * (1 + x[p + FK]) / 2 * (1 - x[p + FC]) / 2; f -= s[o + j]; }
+    if (f > 0) rd += f * (1 + FOLK[FK]) / 2 * (1 - FOLK[FC]) / 2;
+    const m = pr * (P.L0 + (1 - P.L0) * Math.min(1, rd)), nt = pp.pol && pp.pol.nat ? pp.pol.nat[c] || 0 : 0;
+    return m > nt ? m : nt;
+  }
 
   /**
    * A seat's reach at place c, e^{−cost/L}: the routes' cost from the seat (its catchment's near it, else the seat to
@@ -420,7 +432,7 @@ export class Beliefs {
     const inv2D2 = 1 / (2 * P.D_VER * P.D_VER), invNF = 1 / NF, inv2A2 = 1 / (2 * P.D_AFF * P.D_AFF);
     for (let c = 0; c < nL; c++) {
       if (!(T[c] > 0) || id[KB * c] < 0) continue;
-      const o = KB * c, ell = this.lay(zl[c]), lrn = 1 - ell;
+      const o = KB * c, ell = this.lay(c), lrn = 1 - ell;
       const sk = pol && rb ? pol.owner(c) : -1, Rk = sk >= 0 ? (rb.get(sk) ?? -1) : -1;
       let kh = 0, cap = -1;
       if (sk >= 0) { kh = Math.min(1, (pol.list[sk].kap ?? 1) * pol.s[KP * c] / Math.max(pol.d[c], 1e-12)); cap = pol.list[sk].cap; }
@@ -971,8 +983,8 @@ export class Beliefs {
    */
   clergy() {
     const pp = this.pp, P = pp.P, nL = pp.nL, id = this.id, s = this.s, x = this.x, pol = pp.pol, rb = this.rb;
-    if (!this.tau || this.tau.length !== nL) { this.tau = new Float64Array(nL); this.clo = new Float64Array(nL); this.sanc = new Float64Array(nL); }
-    const tau = this.tau, clo = this.clo, sanc = this.sanc, tF = P.TITHE * (1 + P.K_TS * FOLK[FS]), cF = (1 - FOLK[FH]) / 2;
+    if (!this.tau || this.tau.length !== nL) { this.tau = new Float64Array(nL); this.clo = new Float64Array(nL); this.sanc = new Float64Array(nL); this.read = new Float64Array(nL); this.own = new Float64Array(nL); }
+    const tau = this.tau, clo = this.clo, sanc = this.sanc, read = this.read, own = this.own, tF = P.TITHE * (1 + P.K_TS * FOLK[FS]), cF = (1 - FOLK[FH]) / 2;
     for (let c = 0; c < nL; c++) {
       const o = KB * c;
       let t = 0, cl = 0, f = 1;
@@ -983,12 +995,16 @@ export class Beliefs {
       }
       if (f > 0) { t += f * tF; cl += f * tF * cF; }
       tau[c] = t; clo[c] = t > 0 ? cl / t : cF;
-      let sn = 0;
-      if (rb && pol && id[o] >= 0) {
-        const k = pol.owner(c), b = k >= 0 ? rb.get(k) : undefined;
-        if (b !== undefined && b >= 0) { const j = this.slot(c, b); if (j >= 0) sn = s[o + j] * (1 + x[NF * (o + j) + FE]) / 2; }
-      }
-      sanc[c] = sn;
+      // The sanction, and the share of the clergy serving the rulers' faith (the folk priests a folk court's: the
+      // scribes of the temples), the pen the state hires at its own rate and the rest at F_PEN (Polities, κ).
+      let sn = 0, ow = 0;
+      const k = rb && pol ? pol.owner(c) : -1, b = k >= 0 ? rb.get(k) : undefined;
+      if (b !== undefined && b >= 0) {
+        const j = id[o] >= 0 ? this.slot(c, b) : -1;
+        if (j >= 0) { const p = NF * (o + j); sn = s[o + j] * (1 + x[p + FE]) / 2; ow = t > 0 ? s[o + j] * P.TITHE * (1 + P.K_TS * x[p + FS]) / t : 0; }
+      } else if (k >= 0) ow = t > 0 ? Math.max(0, f) * tF / t : 1;
+      sanc[c] = sn; own[c] = ow;
+      read[c] = this.lay(c);
     }
     this.tauF = tF;
   }

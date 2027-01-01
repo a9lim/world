@@ -93,7 +93,7 @@ function summary() {
   let q2 = 0;
   for (const v of cl.values()) q2 += (v / Math.max(hN, 1)) ** 2;
   let lay = 0, dR = 0;
-  for (let c = 0; c < nL; c++) if (N[c] > 0) { lay += N[c] * B.lay(pp.zl[c]); dR += N[c] * B.risk(c); }
+  for (let c = 0; c < nL; c++) if (N[c] > 0) { lay += N[c] * B.lay(c); dR += N[c] * B.risk(c); }
   return { shock, census, st, clades: cl.size, cEff: q2 > 0 ? 1 / q2 : 0, lay: lay / Math.max(all, 1), dR: dR / Math.max(all, 1), t: pp.t, all, live: live.length, born: B.born, nEff: B.nEff, folk: B.folkShare, mixed: all > 0 ? mixed / all : 0, top, regs };
 }
 
@@ -114,7 +114,7 @@ const splitsSeen = [];
           if (j < 0) continue;
           const w = B.s[KB * c + j] * B.T[c], a = B.lead(c);
           if (a >= 0) { acc[k][0] += w * Math.cos(tw * ids.X[2 * a + 1]); acc[k][1] += w * Math.sin(tw * ids.X[2 * a + 1]); }
-          acc[k][2] += w * B.lay(pp.zl[c]); acc[k][3] += w;
+          acc[k][2] += w * B.lay(c); acc[k][3] += w;
         }
       }
       const h = k => Math.atan2(acc[k][1], acc[k][0]) / tw, dh = Math.abs(((h(sp.k) - h(sp.k2)) % S + 1.5 * S) % S - S / 2);

@@ -39,11 +39,15 @@
 //   positions   the livelihoods a claim keeps: claim/(C_E ȳ), an elite living at C_E times the income ȳ a person
 //               its place is used to, the mean over T_STD years (status is relative, so the elite's share holds as
 //               incomes grow, and remembered, so a bad era leaves more elites than places and a good one fewer:
-//               relative deprivation, the estates' leg 1). Office's
-//               are its state's revenue over C_E × the state's mean: the food its places deliver to its
-//               capitals (People.foodshed's national share: tax where it administers, its vassals'
-//               tribute where it doesn't), with industry N_TAX of their goods, and a herders' state's
-//               tribute from the settled.
+//               relative deprivation, the estates' leg 1). Office is the sword (the estates' leg 2), the
+//               military establishment: its positions its share of the state's revenue over C_E × the state's
+//               mean, the revenue the food its places deliver to its capitals (People.foodshed's national
+//               share: tax where it administers, its vassals' tribute where it doesn't), with industry N_TAX of
+//               their goods, and a herders' state's tribute from the settled; its share SW0 in peace and all
+//               of it under war's full pressure (its borders' parity, as κ's: Tilly), the rest the pen's, its
+//               clerks counted at their positions. The pen's pool is the literate the state can hire (its
+//               `lit`, κ's floor in Polities): its places' clergy, its rulers' faith's wholly and the rest's
+//               at F_PEN (a conqueror borrows its subjects' pen), and the lay who read (Beliefs.lay).
 //   numbers     each way's elite share ε of its people, d ε/dt = (δ − K_CULL ψ) ε − μ (ε − p), p the
 //               positions' share of the way's people, μ = 1/T_DOWN above it (elites past their positions
 //               fall back over a generation and more) and 1/T_UP below (positions empty fill fast),
@@ -66,8 +70,9 @@
 //   stress      ψ = (1 − e^{−MMP/M0}) (1 − e^{−EMP/E0}) (1 + K_SFD SFD), soft in each: immiseration MMP
 //               = ln⁺(Y_COMF/y) + K_FAM × famine, y the place's food and goods a person and famine its
 //               deaths' rate; the elites' overproduction EMP = ln⁺ of the place's elite (its ways' and its
-//               share of its state's office) over their positions; the state's fiscal strain SFD = ln⁺ of
-//               its office over office's positions (Goldstone's political stress indicator; Turchin and
+//               share of its state's sword and pen) over their positions; the state's fiscal strain SFD = ln⁺
+//               of its sword over the sword's positions, an unpaid army (a peace after a long war, a revenue
+//               lost: Flanders' mutinies, the janissaries') (Goldstone's political stress indicator; Turchin and
 //               Nefedov's secular cycles). It speeds the place's loss of cohesion (Polities, D_PSI ψ),
 //               and internal war kills W_IW ψ of its people a year and breaks W_IWW ψ of its works, where
 //               no border moves, and culls the elites (K_CULL ψ), which resets the cycle. Where the dial
@@ -151,11 +156,16 @@ export class Classes {
     // The clergy's books (src/engine/beliefs.js `clergy`): the tithe's rate by place, the cloister's share, the sanction.
     const bel = pp.beliefs;
     if (bel) bel.clergy();
-    const tau = bel ? bel.tau : null, clo = bel ? bel.clo : null, tauF = bel ? bel.tauF : 0;
+    const tau = bel ? bel.tau : null, clo = bel ? bel.clo : null, tauF = bel ? bel.tauF : 0, read = bel ? bel.read : null, own = bel ? bel.own : null;
+    // The sword's share of each state's revenue (the estates' leg 2; Tilly): SW0 in peace, all of it under war's full
+    // pressure (its borders' parity, as κ's, last step's), the rest the pen's. The pressure is its mean over a
+    // generation of wars, T_SW: step to step it swings, and a sword paid by it lagged into strain.
+    const kSw = 1 - fastExpNeg(dt / P.T_SW);
+    for (const k of pol.live) { const q = list[k], w = q.ra > 0 ? Math.min(1, q.rb / q.ra) : 0; q.wm = q.wm === undefined ? w : q.wm + (w - q.wm) * kSw; q.sw = P.SW0 + (1 - P.SW0) * q.wm; }
     const z = this.z, posC = this.posC, tithe = this.tithe, yR = this.yR, kStd = 1 - fastExpNeg(dt / P.T_STD);
     // Office's revenue: each place's food sent to its states' capitals (People.foodshed: the national
     // share of its cities' food, by the share each holds, less the way's loss), and N_TAX of its goods.
-    for (const k of pol.live) { const q = list[k]; q.rev = 0; q.yN = 0; q.yY = 0; q.dN = 0; q.dD = 0; q.pN = 0; q.pS = 0; }
+    for (const k of pol.live) { const q = list[k]; q.rev = 0; q.yN = 0; q.yY = 0; q.dN = 0; q.dD = 0; q.pN = 0; q.pS = 0; q.lL = 0; }
     // The fields as their people work them (People.feed): the food sent and the claims on the fields are the worked output's.
     const rev = this.rev, u = pp.uSent, dP = pp.dlvP, kP = pp.kP, Kown = pp.Kown, fed = pp.fedR, work = fed ? pp.work : null, gF = fed ? pp.gF : null, Kr = fed ? pp.Kr : K;
     rev.fill(0);
@@ -224,7 +234,7 @@ export class Classes {
         const k = polId[pc + j];
         if (k < 0) break;
         const q = list[k], f = q.rev > 0 ? take[pc + j] / q.rev : 0;
-        Eo += f * (q.O || 0); Po += f * (q.pos || 0);
+        Eo += f * ((q.O || 0) + (q.posQ || 0)); Po += f * ((q.pos || 0) + (q.posQ || 0));
         const sh = dc > 0 ? polS[pc + j] * invDc : 0;
         // (Positions held at least a millionth of the office: a state whose revenue had all but gone, its
         // positions a denormal, overflowed the ratio, and the infinite stress made its places' cohesion NaN.)
@@ -238,13 +248,15 @@ export class Classes {
       const Ec = z[c] * n, Pc = posC[c];
       emp[c] = Pw + Po + Pc > 0 ? Math.max(0, Math.log((E + Eo + Ec) / (Pw + Po + Pc))) : 0;
       psi[c] = (1 - fastExpNeg(mmp[c] * invM0)) * (1 - fastExpNeg(emp[c] * invE0)) * (1 + P.K_SFD * sfd);
-      // The states' means over the people they hold: income, the elites' growth, stress.
-      const dEx = this.dAcc[c] / tA;
+      // The states' means over the people they hold: income, the elites' growth, stress, and the pen: the literate a
+      // state can hire, its clergy (its rulers' faith's wholly, the rest's at F_PEN) and the lay who read.
+      const dEx = this.dAcc[c] / tA, zc = z[c], oc = own ? own[c] : 1, pen = zc * (oc + P.F_PEN * (1 - oc)) + (1 - zc) * (read ? read[c] : 0);
       for (let j = 0; j < KP; j++) {
         const k = polId[pc + j];
         if (k < 0) break;
         const q = list[k], m = polS[pc + j] * n;
         q.yN += m; q.yY += m * yr; q.dN += m; q.dD += m * dEx; q.pN += m; q.pS += m * psi[c];
+        q.lL += m * pen;
       }
     }
     // The elites' numbers, each way's share stepped exactly over the step (in steps of at most H_CLS years).
@@ -284,10 +296,13 @@ export class Classes {
       fC[o + 3] = coord(e[o + 3], this.mu(c, 3), s0mu);
       fC[o + 4] = coord(e[o + 4], this.mu(c, 4), s0mu);
     }
-    // Office: each state's, in people, by the same law at its places' means; filled at its positions when founded.
+    // The sword (office, the estates' leg 2): each state's, in people, by the same law at its places' means, its
+    // positions its share of the revenue over C_E × the income its people are used to; filled at them when founded.
+    // The pen's positions the rest, counted filled. The pen's literate share of the state's people (κ's floor).
     for (const k of pol.live) {
-      const q = list[k], ym = q.yN > 0 ? q.yY / q.yN : 1;
-      q.pos = q.rev / (P.C_E * Math.max(ym, 1e-6));
+      const q = list[k], ym = q.yN > 0 ? q.yY / q.yN : 1, sw = q.sw ?? 1;
+      q.pos = sw * q.rev / (P.C_E * Math.max(ym, 1e-6)); q.posQ = (1 - sw) * q.rev / (P.C_E * Math.max(ym, 1e-6));
+      q.lit = q.yN > 0 ? q.lL / q.yN : 0;
       if (q.O === undefined) { q.O = q.pos; continue; }
       const g = (q.dN > 0 ? q.dD / q.dN : 0) - P.K_CULL * (q.pN > 0 ? q.pS / q.pN : 0);
       const n = Math.max(q.N, 1);

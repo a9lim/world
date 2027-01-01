@@ -59,7 +59,8 @@
 //               power's is its wealth against the others' (Kennedy), the gap widest while industry is young.
 //   settlers    carry their allegiance across the sea (`carry`), so a colony of settlers holds to their
 //               state; a conquered one holds by projection.
-//   balancing   (batch 4b; Waltz, from memory; speculation as a flux) what each state can field, G = κ × cohesion
+//   balancing   (batch 4b; Waltz, from memory; speculation as a flux) what each state can field, G = its sword
+//               (the estates' leg 2: O/(O + SW_H N), its military establishment against its people) × cohesion
 //               × arms × e^{z/Z_MIL}, against its rivals' (those it borders), each × φ(G/G_r), φ(x) = x²/(1 + x²),
 //               by how far it outweighs them: its power at places another state holds × 1/(1 + K_BAL Σ G_r φ/G)
 //               (`balance`). Rivals with nothing to field don't stop a unification, and a state projecting over
@@ -100,8 +101,9 @@
 //   capacity    κ, a state's: of what it holds, the share it administers. From KAP0 at founding, war's
 //               pressure (its borders' parity with peer states, as rivalry's) raises it over T_KUP toward a
 //               ceiling rising with its capital's production, KAP0 + (1 − KAP0) σ((z − Z_KAP)/W_KAP); peace lets it
-//               fall over T_KDN toward KAP0, or once its people are schooled toward the ceiling (a written,
-//               schooled bureaucracy holds: Weber's). Tilly's war made the state; Besley and Persson's capacity
+//               fall over T_KDN toward a floor its clerks hold, KAP0 + (ceiling − KAP0) × min(1, lit/PEN_K), lit the
+//               literate share of its people it can hire (the pen, the estates' leg 2, src/engine/classes.js: a
+//               written bureaucracy holds, Weber's). Tilly's war made the state; Besley and Persson's capacity
 //               as an investment (from memory). A successor keeps its parent's.
 //   tribute     one flow (a9): a place sends its states' capitals what direct rule takes where they
 //               administer it (κ) and F_TRIB of it where they don't (`take`: vassals keep their rent and pay
@@ -651,7 +653,7 @@ export class Polities {
     const g = P.POL_G, a = 1 - Math.exp(-dt / P.T_WAR), aN = 1 - Math.exp(-dt / (P.T_WAR * (1 + P.K_NORM * this.norm))), flux = this.flux, fleeQ = this.fleeQ;
     let GW = 0;
     for (const k of live) GW += list[k].G > 0 ? list[k].G : 0;
-    for (const k of live) { const q = list[k], D = q.G > 0 ? (GW - q.G) / q.G : Infinity, ph = D === Infinity ? 1 : D * D / (1 + D * D); q.aN = 1 - Math.exp(-dt / (P.T_WAR * (1 + P.K_NORM * this.norm * ph))); }
+    for (const k of live) { const q = list[k], D = q.G > 0 ? (GW - q.G) / q.G : Infinity, ph = D === Infinity ? 1 : 1 / (1 + 1 / (D * D)); q.aN = 1 - Math.exp(-dt / (P.T_WAR * (1 + P.K_NORM * this.norm * ph))); }
     const uk = new Int32Array(KP + KC), us = new Float64Array(KP + KC), up = new Float64Array(KP + KC), upg = new Float64Array(KP + KC), un = new Float64Array(KP + KC);
     const wkVals = Object.values(pp.wk), wiVals = Object.values(pp.wi);
     for (let c = 0; c < nL; c++) {
@@ -811,12 +813,14 @@ export class Polities {
       }
     }
     // Balancing (realism's balance of power: Waltz, from memory; speculation as a flux): what each state can
-    // field, G = κ × cohesion × arms × e^{z/Z_MIL} at its capital's production, and its rivals' against it,
+    // field, G = its sword × cohesion × arms × e^{z/Z_MIL} at its capital's production (the sword, the estates' leg 2:
+    // its military establishment O over O + SW_H of its people, organizing what its arms can bring to bear; κ before
+    // its classes have stepped), and its rivals' against it,
     // each × φ(G/G_r) = x²/(1 + x²) by how far it outweighs them (a peer fights it straight, the weak combine
     // against the strong, one far stronger needn't); its power at places another state holds × 1/(1 + K_BAL ×
     // Σ G_r φ/G), read at the next step's candidates. Rivals with nothing to field don't stop a unification,
     // and a state projecting over the sea where no rival weighs anything against it has no balancer.
-    for (const k of live) { const q = list[k]; q.G = (q.kap ?? 1) * q.P * Math.exp(Math.min(zc[q.cap] / P.Z_MIL, 600)); }
+    for (const k of live) { const q = list[k], sw = q.O > 0 ? q.O / (q.O + P.SW_H * Math.max(q.N, 1)) : (q.kap ?? 1); q.G = sw * q.P * Math.exp(Math.min(zc[q.cap] / P.Z_MIL, 600)); }
     const belT = P.K_TRUST > 0 && pp.beliefs && pp.beliefs.fk ? pp.beliefs : null;
     for (const k of live) {
       const q = list[k], Gq = q.G;
@@ -824,7 +828,8 @@ export class Polities {
       let f = 0;
       // (Trust, computed: co-believers at court combine less against one another, the unlike more: Walt's balance
       // of threat, from memory; their capitals' founded overlap, src/engine/beliefs.js `ovPlaces`.)
-      for (const r of q.riv) { const gr = list[r].G; if (!(gr > 0)) continue; const x = Gq / gr; f += gr * x * x / (1 + x * x) * (belT ? 1 - P.K_TRUST * belT.ovPlaces(q.cap, list[r].cap) : 1); }
+      // (gr φ(Gq/gr) as gr/(1 + (gr/Gq)²): a rival whose sword had decayed to a denormal overflowed x and made it NaN.)
+      for (const r of q.riv) { const gr = list[r].G; if (!(gr > 0)) continue; const u = gr / Gq; f += gr / (1 + u * u) * (belT ? 1 - P.K_TRUST * belT.ovPlaces(q.cap, list[r].cap) : 1); }
       q.bal = 1 / (1 + P.K_BAL * f / Gq);
     }
     const rv = this.rv;
@@ -836,11 +841,12 @@ export class Polities {
     // Fiscal capacity, each state's (Tilly's war made the state; Besley and Persson's investment in it,
     // from memory): war's pressure on its borders, w their parity's share (as rivalry's), raises it over
     // T_KUP toward a ceiling rising with its capital's production, KAP0 + (1 − KAP0) σ((z − Z_KAP)/W_KAP);
-    // peace lets it fall over T_KDN toward a floor, KAP0 until its people are schooled and then the
-    // ceiling's (a written, schooled bureaucracy holds: Weber's). Stepped exactly (linear in κ).
+    // peace lets it fall over T_KDN toward a floor the clerks it can hire hold (the pen, the estates' leg 2:
+    // KAP0 + (ceiling − KAP0) × min(1, lit/PEN_K), lit the literate share of its people, src/engine/classes.js;
+    // a written bureaucracy holds: Weber's; schooling before its classes step). Stepped exactly (linear in κ).
     for (const k of live) {
       const q = list[k], w = q.ra > 0 ? q.rb / q.ra : 0, zk = zc[q.cap];
-      const top = P.KAP0 + (1 - P.KAP0) / (1 + Math.exp(-(zk - P.Z_KAP) / P.W_KAP)), lo = P.KAP0 + (top - P.KAP0) * nat[q.cap];
+      const top = P.KAP0 + (1 - P.KAP0) / (1 + Math.exp(-(zk - P.Z_KAP) / P.W_KAP)), lo = P.KAP0 + (top - P.KAP0) * (q.lit !== undefined ? Math.min(1, q.lit / P.PEN_K) : nat[q.cap]);
       const ru = w / P.T_KUP, rd = (1 - w) / P.T_KDN, r = ru + rd, tg = r > 0 ? (ru * top + rd * lo) / r : q.kap;
       q.kap = tg + (q.kap - tg) * Math.exp(-r * dt);
     }

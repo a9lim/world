@@ -802,21 +802,31 @@ export const PEOPLE = {
   // oldest half is thinned to every other.
   DT_HIST: 50, DT_HIST_IND: 5, HIST_MIN: 1e-3, HIST_K: 48, HIST_MAX: 600,
   // Beliefs (src/engine/beliefs.js; the values speculation): the step and its substep (yr); births only past
-  // writing, ramping up over B_WWR (1 − e^{−(z_L − Z_ID0)/B_WWR}), B_H0 a million people a year × (1 + B_CRIS shock + B_MEET meeting) × (1 +
-  // B_URB × the city's share), each B_N0 founders or B_FC of its city's people (at most B_SHARE of its place), its forms drawn B_SIG (an angle)
-  // about its place's, its parents the founded beliefs holding B_PAR there; a share below B_SMIN let go, a lineage
-  // below N_DEAD gone. Contact: R_SPR a year, the outside's weight W_OUT against a place's own, the market's W_MKT
-  // and the trade partners' W_RT within it, mission's floor B_M0. A state's pull P_STATE × κ × its share × its rulers' forms'; the ethnic
-  // and quiet poles' resistance R_ETH, R_QUIET, the folk religion's R_FOLK; rulers take a founded faith at their capital
-  // at B_CONV × its share there (× 1 − their own's, if founded) a year. A belief is given a look at N_LOOK holders. Fitness a year: mission's cost K_MIS, the ethnic pole among its own
-  // K_ETH, shocks' discredit K_SH (a shock S_WAR × the share changing hands a year + S_PLG × the excess dead a person
-  // a year; K_SH = K_EST/0.05, so a crisis place's pay to dissent matches a held state's to its church: at 0.05 the
-  // dissent pole held no one in four draws), a state's rule K_EST for its own established belief and K_SUP against dissenters and proselytizers of
-  // another.
+  // writing, ramping up over B_WWR, B_H0 a million people a year × (1 + B_CRIS shock + B_MEET meeting) × (1 + B_URB ×
+  // the city's share), each B_N0 founders or B_FC of its city's people (at most B_SHARE of its place), its forms drawn
+  // B_SIG (an angle) about its place's, its parents the founded beliefs holding B_PAR there; a share below B_SMIN let
+  // go, a lineage below N_DEAD gone; a look at N_LOOK holders. Contact: R_SPR a year, the outside's weight W_OUT, the
+  // market's W_MKT and the trade partners' W_RT within it; the floors of mission B_M0, canon on the routes B_K0, the
+  // seat's organization B_C0. A state's pull P_STATE × κ × its share × its rulers' forms'; the ethnic, quiet and
+  // dispersed poles' resistance R_ETH, R_QUIET, R_DISP, the folk religion's R_FOLK; rulers take a founded faith at their
+  // capital at B_CONV × its share there a year. Fitness a year: mission's cost K_MIS, the ethnic pole among its own
+  // K_ETH, a shock past the world's mean discrediting the established K_SH and the canon K_REV (a shock S_WAR × the
+  // share changing hands a year + S_PLG × the excess dead a person a year; at K_SH 0.05 the dissent pole held no one
+  // in four draws), a state's rule K_EST for its own established belief and K_SUP against another's.
   DT_BEL: 10, H_BEL: 10, B_WWR: 0.1, B_H0: 0.005, B_CRIS: 5, B_MEET: 2, B_URB: 4, B_N0: 1000, B_FC: 0.01, B_SHARE: 0.1, B_SIG: 1.2,
   B_PAR: 0.1, B_SMIN: 1e-3, N_DEAD: 300, R_SPR: 0.05, W_OUT: 0.5, W_MKT: 0.5, W_RT: 0.5, B_M0: 0.5,
   P_STATE: 0.03, R_ETH: 0.8, R_QUIET: 0.6, K_MIS: 0.006, K_ETH: 0.004, K_SH: 0.2, K_EST: 0.01, K_SUP: 0.01,
   S_WAR: 5, S_PLG: 5, R_FOLK: 0.3, B_CONV: 0.3, N_LOOK: 1e5,
+  // Versions (leg 2), every DT_VER years: the angle's drift V_SIG2 a year (V_WHITE of it each place's own, the rest
+  // a field), the canon's steadying V_CAN; contact among holders R_VER a year, its reach D_VER (rms over the forms:
+  // at 0.3 no front formed, since neighbours never differ by it), attribution A_ATT a unit of shock; the seat's pull
+  // K_SEAT a year, a state church's K_SVER; reading for themselves σ((z_L − Z_READ)/W_READ) (print at ~6, as the
+  // ocean's 6.2); crises toward the end K_END a unit of shock, the end's zeal Z_END on spread; dates failing R_DATE a
+  // year, costing F_DATE n⁺² of the holders and moving D_DATE n⁺ toward the world long. Schisms: N_SCH holders, the
+  // second region F_SCH of them, its mean version D_SCH from the first; neighbours joined within D_EDGE.
+  DT_VER: 50, V_SIG2: 2e-4, V_CAN: 0.8, R_VER: 0.02, D_VER: 0.1, A_ATT: 20, K_SEAT: 0.05, K_SVER: 0.05, Z_READ: 6, W_READ: 0.3,
+  V_WHITE: 0.1, K_END: 0.1, Z_END: 1, R_DATE: 0.005, F_DATE: 0.3, D_DATE: 0.5, K_REV: 0.2, N_SCH: 1e5, F_SCH: 0.03, D_SCH: 0.25, D_EDGE: 0.15,
+  B_K0: 0.5, B_C0: 0.5, R_DISP: 0.5,
   BETA_CITY: 1.15, S_CITY_REF: 2e4, DT_PLACES: 25,   // cities' minds (synthesis on urban scaling, innovation ∝ N^β, β ~1.15–1.25: Bettencourt and others 2007, from memory): a city dweller's ideas × (its city's size/S_CITY_REF)^{β−1}, the world's minds kept (normalized over everyone), so the loop runs faster where cities are large; the cities placed again in the step every DT_PLACES years
   // Where ideas go (synthesis, a9; the size speculation): a place's new ideas are shared between the
   // domains, learning's share ½ − TILT among those who feed themselves (foragers, herders, fishers,

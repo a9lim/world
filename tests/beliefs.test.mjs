@@ -1,13 +1,14 @@
 // Beliefs (src/engine/beliefs.js) on a line of places: migrants carry them and conserve their holders, contact's
 // step is its exact relaxation, the replicator exact, a state's pull exact and resisted by the ethnic pole, births
-// only past writing, and a seeded run repeats.
+// only past writing; versions' contact exact; a schism only where versions part into two (a cline doesn't); a failed
+// date's cost; a seat leaving a city whose rulers hold another faith; and a seeded run repeats.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Beliefs, KB, NF, FOLK } from '../src/engine/beliefs.js';
+import { Beliefs, KB, NF, FOLK, FU, FN } from '../src/engine/beliefs.js';
 import { Peoples } from '../src/engine/peoples.js';
 import { PEOPLE } from '../src/engine/people.js';
 
-const QUIET = { R_SPR: 0, K_MIS: 0, K_ETH: 0, K_SH: 0, K_EST: 0, K_SUP: 0, P_STATE: 0, B_H0: 0 };
+const QUIET = { R_SPR: 0, K_MIS: 0, K_ETH: 0, K_SH: 0, K_EST: 0, K_SUP: 0, P_STATE: 0, B_H0: 0, K_REV: 0, Z_END: 0, R_DATE: 0, V_SIG2: 0, R_VER: 0, K_SEAT: 0, K_SVER: 0, K_END: 0 };
 
 /** A stand-in People: n places on a line, N people each, learning zl, one way of life each; no states unless given. */
 function line({ n = 6, N = 1e5, zl = 0, params = {}, seed = 'beliefs' } = {}) {
@@ -23,14 +24,15 @@ function line({ n = 6, N = 1e5, zl = 0, params = {}, seed = 'beliefs' } = {}) {
   pp.beliefs.T.set(pp.Ntot);
   return pp;
 }
-/** A lineage with forms x, held at share v in each of the places given. */
+/** A lineage with forms x (the rest 0), held at share v in each of the places given (a version of its own where given). */
 function hold(B, x, at) {
-  const k = B.list.length;
-  B.list.push({ born: 0, c0: 0, parents: [], x: Float64Array.from(x), N: 0, peak: 0, peakT: 0, died: null, hue: null, tone: 0, lon0: 0, X: null });
+  const k = B.list.length, X = Float64Array.from({ length: NF }, (_, f) => x[f] || 0);
+  B.list.push({ born: 0, c0: 0, parents: [], x: X, N: 0, peak: 0, peakT: 0, died: null, hue: null, tone: 0, lon0: 0, X: null });
   B.live.push(k);
-  for (const [c, v] of at) B.admit(c, k, v, Float64Array.from(x), 0);
+  for (const [c, v, xv] of at) B.admit(c, k, v, xv ? Float64Array.from({ length: NF }, (_, f) => xv[f] || 0) : X, 0);
   return k;
 }
+const ver = (B, c, k, f) => B.x[NF * (KB * c + B.slot(c, k)) + f];
 const share = (B, c, k) => { const j = B.slot(c, k); return j >= 0 ? B.s[KB * c + j] : 0; };
 
 test('migrants carry their beliefs, and the holders are conserved', () => {
@@ -52,7 +54,7 @@ test('migrants carry their beliefs, and the holders are conserved', () => {
 test("contact's step is its exact relaxation toward λ/Λ", () => {
   const P = { ...QUIET, R_SPR: 0.05, W_OUT: 0.5, B_M0: 0.5 };
   const pp = line({ params: P }), B = pp.beliefs;
-  const x = [1, 0.4, 0];   // universal: taken by anyone
+  const x = [1, 0.4, 0, 1];   // universal: taken by anyone; central: its missions at full organization
   const k = hold(B, x, [[2, 0.3], [1, 0.8], [3, 0.5]]);
   const s0 = 0.3, o = (0.8 + 0.5) / 2, m = P.B_M0 + (1 - P.B_M0) * (1 + x[1]) / 2, mF = P.B_M0 + (1 - P.B_M0) * (1 + FOLK[1]) / 2;
   const fo = (0.2 + 0.5) / 2;   // the neighbours' folk religion
@@ -72,14 +74,14 @@ test('the replicator is exact: a belief a year K_MIS fitter gains e^{K_MIS h} on
 });
 
 test("a state pulls its people toward its rulers' faith, exactly, and the ethnic pole resists among its own", () => {
-  const P = { ...QUIET, P_STATE: 0.03, R_ETH: 0.8, R_QUIET: 0 };
+  const P = { ...QUIET, P_STATE: 0.03, R_ETH: 0.8, R_QUIET: 0, R_DISP: 0 };
   const pp = line({ params: P }), B = pp.beliefs, n = pp.nL;
-  const R = hold(B, [1, 1, 1], [[0, 0.6], [1, 0.2]]);   // universal, missionary, established: the rulers'
+  const R = hold(B, [1, 1, 1, 1], [[0, 0.6], [1, 0.2]]);   // universal, missionary, established, central: the rulers'
   const e = hold(B, [-1, 0, 0], [[1, 0.4]]), u = hold(B, [1, 0, 0], [[2, 0.4]]);
   pp.pol = { live: [0], list: [{ cap: 0, kap: 0.5 }], owner: c => (c <= 2 ? 0 : -1), s: new Float64Array(3 * n).fill(1), d: new Float64Array(n).fill(1), flux: null };
   B.rulers(0);
   assert.equal(B.rb.get(0), R, "the capital's largest founded");
-  const h = 20, p = P.P_STATE * 0.5;   // κ × held, the rulers' e⁺ m_R A_R all 1
+  const h = 20, p = P.P_STATE * 0.5;   // κ × held, the rulers' e⁺ m_R A_R c_R all 1
   const e0 = share(B, 1, e), u0 = share(B, 2, u);
   B.substep(h, B.index());
   assert.ok(Math.abs(share(B, 1, e) - e0 * Math.exp(-p * (1 - 0.8) * h)) < 1e-12, 'the ethnic pole among its own keeps 1 − R_ETH');
@@ -105,4 +107,51 @@ test('a seeded run repeats', () => {
     return [Array.from(pp.beliefs.id), Array.from(pp.beliefs.s), pp.beliefs.born];
   };
   assert.deepEqual(run(), run());
+});
+
+test("versions' contact among holders is its exact relaxation", () => {
+  const P = { ...QUIET, R_VER: 0.02, D_VER: 1e9 };
+  const pp = line({ n: 3, params: P }), B = pp.beliefs;
+  const k = hold(B, [], [[0, 1], [1, 1, [0.5]], [2, 1]]), h = 30;
+  B.versions(h, B.index());
+  assert.ok(Math.abs(ver(B, 1, k, FU) - 0.5 * Math.exp(-P.R_VER * h)) < 1e-12, 'toward the neighbours at R_VER × their shares');
+  assert.ok(Math.abs(ver(B, 0, k, FU) - 0.5 * (1 - Math.exp(-P.R_VER * h))) < 1e-12, 'and they toward it');
+});
+
+test('a schism parts regions, not a cline: two parted halves split, the seat keeping the name, and a cline does not', () => {
+  const P = { ...QUIET, N_SCH: 1e5, F_SCH: 0.15, D_SCH: 0.45, D_EDGE: 0.2 };
+  const two = line({ n: 20, N: 1e6, params: P }), B = two.beliefs;
+  const k = hold(B, [], Array.from({ length: 20 }, (_, c) => [c, 0.5, c < 10 ? [-0.8, -0.8] : [0.8, 0.8]]));
+  B.list[k].seat = 15; B.list[k].N = 1e7;
+  B.schisms();
+  assert.equal(B.live.length, 2, 'split in two');
+  const k2 = B.live[1];
+  assert.deepEqual(B.list[k2].parents, [k]);
+  assert.equal(B.slot(15, k) >= 0 && B.slot(3, k2) >= 0, true, "the seat's side keeps the lineage");
+  const cl = line({ n: 20, N: 1e6, params: P }), C = cl.beliefs;
+  const j = hold(C, [], Array.from({ length: 20 }, (_, c) => { const v = -0.9 + 1.8 * c / 19; return [c, 0.5, [v, v, v, v]]; }));
+  C.list[j].N = 1e7;
+  C.schisms();
+  assert.equal(C.live.length, 1, 'a cline holds');
+});
+
+test('a failed date costs its holders F_DATE n⁺² and moves its survivors toward the world long', () => {
+  const P = { ...QUIET, R_DATE: 1e6, F_DATE: 0.3, D_DATE: 0.5 };
+  const pp = line({ params: P }), B = pp.beliefs, x = []; x[FN] = 1;
+  const k = hold(B, x, [[0, 0.5], [1, 0.4]]);
+  B.dates(10, B.index());
+  assert.ok(Math.abs(share(B, 0, k) - 0.5 * 0.7) < 1e-12 && Math.abs(share(B, 1, k) - 0.4 * 0.7) < 1e-12);
+  assert.ok(Math.abs(ver(B, 0, k, FN)) < 1e-12, 'moved D_DATE × n⁺ of the way toward −1');
+});
+
+test('a seat leaves a city whose rulers hold another faith, for its holders\' largest place', () => {
+  const pp = line({ params: QUIET }), B = pp.beliefs, n = pp.nL;
+  const k = hold(B, [], [[1, 0.3], [5, 0.9]]), j = hold(B, [], [[0, 0.9], [1, 0.6]]);
+  B.list[k].c0 = 1;
+  pp.pol = { live: [0], list: [{ cap: 0, kap: 1 }], owner: c => (c <= 2 ? 0 : -1), s: new Float64Array(3 * n).fill(1), d: new Float64Array(n).fill(1), flux: null };
+  B.rulers(0);
+  assert.equal(B.rb.get(0), j);
+  B.holders(B.index()); B.seats();
+  assert.equal(B.list[k].seat, 5);
+  assert.equal(B.list[j].seat, 0, 'a seat its rulers hold stays');
 });

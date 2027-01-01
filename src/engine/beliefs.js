@@ -1,49 +1,71 @@
-// Beliefs (Faiths, leg 1; docs/MODEL.md, docs/ROADMAP.md *Faiths*): faiths and, later, ideologies, as shares of
+// Beliefs (Faiths, legs 1–2; docs/MODEL.md, docs/ROADMAP.md *Faiths*): faiths and, later, ideologies, as shares of
 // each place's people, the discrete counterpart to identity (src/engine/peoples.js), which drifts smoothly. Marks:
 // the whole is synthesis and its values speculation; the sources from memory.
 //
-// Leg 1 reads nothing back: the beliefs spread, convert and die among themselves, and the map and the Muller plot
-// draw them, but no other layer reads them yet.
+// Nothing else reads the beliefs yet (leg 3): they spread, convert, part and die among themselves, and the map and the
+// Muller plot draw them.
 //
 //   shares      each place keeps its KB largest founded beliefs (id, share, and its own version of their forms:
 //               `polities.js`'s shape, neon's), the rest its folk religion, which is the culture itself: religion
 //               begins as culture and breaks off from it. Lineages are an unbounded list, each with its parents,
 //               so descent is a DAG (Sikhism's kind); a fixed table like the pathogens' would fill and starve them.
-//   forms       symmetric axes (a9), each a number x in [−1, 1] read at both poles: universal ↔ ethnic (x_u),
-//               mission ↔ quiet (x_m), establishment ↔ dissent (x_e), the three that spread reads (the roadmap's
-//               nine arrive by leg). An angle's random walk seen through cos θ (neon: the angle itself would
-//               cover each value twice), so a form drawn at birth about its place's is cos(θ̄ + σ N(0, 1)); the
-//               versions don't drift yet (leg 2). The folk religion sits at a corner (FOLK: ethnic, quiet, held
-//               with the local elites).
+//   forms       symmetric axes (a9), each a number x in [−1, 1] read at both poles, the first named +1: universal ↔
+//               ethnic, mission ↔ quiet, establishment ↔ dissent (what spread reads), central ↔ dispersed, canon ↔
+//               revelation, end near ↔ world long (what versions read); the roadmap's last three arrive with leg 3.
+//               An angle seen through cos θ (neon: the angle itself would cover each value twice). The folk religion
+//               sits at a corner (FOLK: ethnic, quiet, held with the local elites, dispersed, oral, cyclical).
 //   births      founded beliefs, only where learning is written (z_L ≥ Z_ID0), ramping up over B_WWR past it
-//               (1 − e^{−(z_L − Z_ID0)/B_WWR}: a soft gate's tail had founded the first ~600 yr early), at a
-//               hazard B_H0 a million people a year × (1 + B_CRIS shock + B_MEET meeting) × (1 + B_URB × the
-//               city's share): crisis (wars, a plague's excess dead), unlike peoples or beliefs meeting (cities,
-//               crossroads), the Axial Age's affluence as the cities' (Baumard and others 2015). Its founders are
-//               max(B_N0, B_FC × its city's people), at most B_SHARE of the place; its forms drawn about the
-//               place's (its folk corner and its beliefs by share), its parents the founded ones holding B_PAR of
-//               the place or more. Most die at once.
+//               (a soft gate's tail had founded the first ~600 yr early), at a hazard B_H0 a million people a year ×
+//               (1 + B_CRIS shock + B_MEET meeting) × (1 + B_URB × the city's share): crisis, unlike peoples or
+//               beliefs meeting, the Axial Age's affluence as the cities' (Baumard and others 2015). Its founders
+//               max(B_N0, B_FC × its city's people), at most B_SHARE of the place; its forms drawn B_SIG on the angle
+//               about the place's (the folk corner and its beliefs by share), its parents the founded ones holding
+//               B_PAR there or more. Most die at once.
 //   conversion  a replicator within each place (neon: a conformist mean would wall off a new faith), each belief's
-//               fitness a year f = −K_MIS m⁺ + K_ETH e⁻ (a − ½) − K_SH shock x_e + κh (K_EST [ruler's] e⁺
-//               − K_SUP [not the ruler's] (d⁻ + m⁺)/2), m⁺ = (1 + x_m)/2, e⁻ = (1 − x_u)/2, e⁺ = (1 + x_e)/2, d⁻ =
-//               (1 − x_e)/2, a its likeness to the place's people (its holders' mean identity against the place's,
-//               as `Peoples.sim`; the folk religion's is 1): mission costs a clergy's labour; the ethnic pole holds
-//               its own; shocks (wars, a plague's excess dead) discredit the established and favour dissent; a
-//               state's rule lifts its own established belief and presses dissenters and proselytizers of another. Exact over a step: s_j ∝ s_j e^{f_j h}.
-//   spread      contact: each person takes belief j at rate λ_j = R_SPR (s_j + W_OUT m_j A_j o_j), o_j its exposure
-//               from outside (its mean share among the land neighbours, W_MKT × its market's, W_RT × its trade
-//               partners', over their weights; the folk religion among the neighbours, taken as one: a written
-//               faith travels with merchants and missionaries, a culture's own cults with the people who keep them), m_j = B_M0 + (1 − B_M0)
-//               m⁺ (missionaries and merchants), A_j = u⁺ + (1 − u⁺) a (a universal belief is taken by anyone, an
-//               ethnic one by those like its holders), so s_j → λ_j/Λ + (s_j − λ_j/Λ) e^{−Λh}, Λ = Σ λ, exact.
-//               Migrants carry their shares (`carry`, `send`: Peoples'), so settlers bring their faith.
+//               fitness a year −K_MIS m⁺ + K_ETH e⁻ (a − ½) − (K_SH x_e + K_REV x_k)(shock − the world's mean, the
+//               canon's mean only where people write) + κh (K_EST e⁺ [the rulers'] − K_SUP (d⁻ + m⁺)/2 [another's]),
+//               with the poles p⁺ = (1 + x)/2, p⁻ = (1 − x)/2 and a the belief's likeness to the place's people (its
+//               holders' mean identity against the place's, as `Peoples.sim`): mission costs a clergy's labour, the
+//               ethnic pole holds its own, a shock past the usual discredits the established and the canonical
+//               (dissent and revelation renewed) and calm pays them back, a state's rule lifts its own established
+//               belief and presses dissenters and others' missionaries. Exact over a step: s ∝ s e^{f h}.
+//   spread      contact: each person takes belief j at rate λ_j = R_SPR (s_j + W_OUT o_j m_j A_j z_j c_j), o_j its
+//               exposure from outside (its mean share among the land neighbours, and × B_K0 + (1 − B_K0) k⁺ its
+//               market's at W_MKT and its trade partners' at W_RT: a written faith travels with merchants as far as it
+//               has a canon; the folk religion among the neighbours only), m_j = B_M0 + (1 − B_M0) m⁺ (missionaries),
+//               A_j = u⁺ + (1 − u⁺) a (a universal belief is taken by anyone, an ethnic one by those like its holders),
+//               z_j = 1 + Z_END n⁺ (the end near's zeal), c_j = B_C0 + (1 − B_C0) c⁺ (a seat sends its missions);
+//               exact, s_j → λ_j/Λ + (s_j − λ_j/Λ) e^{−Λh}. A newcomer arrives in its neighbours' version. Migrants
+//               carry their shares and versions (`carry`, `send`: Peoples'), so settlers bring their faith.
 //   states      a state pulls what it holds toward its rulers' belief (`rulers`: a new state's is its capital's
-//               largest founded one if that outweighs the folk religion there, and a written faith at court wins
-//               it at B_CONV × its share at the capital while few hold it): each other belief's holders take it at P_STATE × κ × the share held × the
-//               rulers' e⁺ m_R A_R (an established belief rides its state, a missionary one sends its clergy, a
-//               universal one takes anyone) × the holders' resistance (1 − R_ETH e⁻ a)(1 − R_QUIET q⁻) (the ethnic
-//               pole's retention, a quiet belief left alone; the folk religion's 1 − R_FOLK), exact (Ashoka,
-//               Vladimir, cuius regio).
+//               largest founded one if that outweighs the folk religion there; a written faith at court wins it at
+//               B_CONV × its share at the capital a year while few hold it): each other belief's holders take it at
+//               P_STATE × κ × the share held × the rulers' e⁺ m⁺ A × the holders' resistance (1 − R_ETH e⁻ a)
+//               (1 − R_QUIET q⁻)(1 − R_DISP d⁻) (the ethnic pole's retention, a quiet belief left alone, a dispersed
+//               one with no hierarchy to capture; the folk religion's 1 − R_FOLK), exact (Ashoka, Vladimir, cuius
+//               regio). Converts take the court's version.
+//   versions    (leg 2) every DT_VER years, each place's version of each belief (`versions`), its pulls exact together:
+//               contact among its holders (R_VER × the land neighbours' shares × g(d) × the channel × attribution),
+//               g(d) = e^{−d²/2D_VER²} over the forms' rms distance, so the pull d·g(d) falls past D_VER and a steep
+//               gradient steepens into a front (Perona–Malik's instability: the stick-slip); the channel the learned's
+//               until people read for themselves (`lay`: print, then schooling), then the vernacular's, identity's
+//               likeness (who speak alike read alike; an ethnic belief's always); attribution after a shock toward
+//               what the spared held (A_ATT × the revelation pole × how much worse this place was hit: The Sacred
+//               Text's). The seat (K_SEAT × c⁺ × its reach by the routes, as a state's hold from there, never by the
+//               media's × the learned channel × g: it runs through the clergy, so print breaks it along languages); a
+//               state church (K_SVER × κh × e⁺ × g, toward the capital's, where the rulers hold the belief); crises
+//               toward the end (K_END × the shock). Then the drift, a field over the land (identity's octaves, a fresh
+//               field for each belief and form, V_WHITE of it each place's own), each form's angle walking V_SIG2 a
+//               year × (1 − V_CAN k⁺): a canon steadies its versions.
+//   the seat    each belief's, a place (its birthplace), moving to its holders' largest place where rulers of another
+//               founded belief take its city (`seats`); its own rulers holding it is caesaropapism, nothing typed.
+//   dates       (`dates`) a belief whose holders lean to the end near sets one, failing at R_DATE × (2n̄⁺ − 1) a year,
+//               the whole lineage at once (the Great Disappointment's kind): F_DATE n⁺² of each place's holders leave,
+//               the rest reinterpret, their end moved D_DATE n⁺ of the way toward the world long (Festinger's).
+//   schisms     (`schisms`) along the land: a belief's places joined where neighbours' versions lie within D_EDGE, so a
+//               cline stays one region and a front, a state's border or a gap in its range parts them; a second
+//               region of F_SCH of its holders whose mean version lies D_SCH from the first leaves as a daughter, the
+//               seat's region keeping the name. Schisms fall along languages and borders without being made to.
 //   the end     a lineage holding fewer than N_DEAD people is gone; its holders keep their place's others.
 //
 // Drawn: the Faiths map (`drawn`: each place's beliefs in four bands, as the States map's, a tessera each by its
@@ -55,8 +77,11 @@ import { WAYS, wrap } from './peoples.js';
 import { KP, ID, coastward } from './polities.js';
 
 export const KB = 5;                  // the founded beliefs a place keeps, largest first (the rest its folk religion)
-export const NF = 3;                  // the forms read: universal ↔ ethnic, mission ↔ quiet, establishment ↔ dissent
-export const FOLK = [-0.8, -0.8, 0.5]; // the folk religion's forms: ethnic, quiet, held with the local elites
+export const NF = 6;                  // the forms read: universal ↔ ethnic, mission ↔ quiet, establishment ↔ dissent,
+                                      // central ↔ dispersed, canon ↔ revelation, end near ↔ world long
+export const FU = 0, FM = 1, FE = 2, FC = 3, FK = 4, FN = 5;
+// The folk religion's forms: ethnic, quiet, held with the local elites, dispersed, oral, cyclical.
+export const FOLK = [-0.8, -0.8, 0.5, -0.8, -0.8, -0.8];
 
 const HUE_N = 240, TONES = [-1, 0, 1], HUE_SIG = 0.09, TONE_SIG = 0.8, LOOK_T = 0.1, HUE_NEAR = 0.3, HUE_L = 0.25, HUE_ALL = 0.3, BANDS = 4;
 const HUE = u => 2 * Math.PI * (u - Math.floor(u) - 0.5);
@@ -161,13 +186,26 @@ export class Beliefs {
     if (!wr && !this.live.length) return;
     this.ver++;
     const li = this.index();
+    this.shocks();
     this.holders(li);
     const n = Math.max(1, Math.ceil(dt / P.H_BEL)), h = dt / n;
     this.rulers(dt);
+    this.seats();
     for (let k = 0; k < n; k++) this.substep(h, li);
+    // Versions, dates and schisms every DT_VER years (they move over generations, and the drift's field is dear).
+    this.vOwed = (this.vOwed || 0) + dt;
+    if (this.vOwed >= P.DT_VER) { const dv = this.vOwed; this.vOwed = 0; this.versions(dv, li); this.dates(dv, li); this.schisms(); }
     this.births(dt);
     this.tally();
     this.snapshot();
+  }
+
+  /** Each place's shock a year (`shock`), and the world's mean by people (what the canon ↔ revelation pay reads). */
+  shocks() {
+    const pp = this.pp, nL = pp.nL, N = pp.Ntot, sh = this.sh && this.sh.length === nL ? this.sh : (this.sh = new Float64Array(nL));
+    let a = 0, b = 0;
+    for (let c = 0; c < nL; c++) { sh[c] = N[c] > 0 ? this.shock(c) : 0; a += N[c] * sh[c]; b += N[c] > 0 ? N[c] : 0; }
+    this.shBar = b > 0 ? a / b : 0;
   }
 
   /** The live lineages' positions (id → row), rebuilt each step. */
@@ -177,25 +215,35 @@ export class Beliefs {
     return li;
   }
 
-  /** Each live lineage's holders and their mean identity (circular, on identity's torus): what `a` reads. */
+  /**
+   * Each live lineage's holders, their mean identity (circular, on identity's torus: what `like` reads), their mean
+   * version (`x`: what spread and a state's pull read), and the place holding most of them where rulers of another
+   * founded belief don't (`top`: where a displaced seat goes).
+   */
   holders(li) {
-    const pp = this.pp, ids = pp.ids, S = pp.P.TOR, tw = 2 * Math.PI / S, nL = pp.nL, R = this.live.length;
-    const acc = new Float64Array(5 * R), id = this.id, s = this.s, T = this.T;
+    const pp = this.pp, ids = pp.ids, S = pp.P.TOR, tw = 2 * Math.PI / S, nL = pp.nL, R = this.live.length, A = 5 + NF;
+    const acc = new Float64Array(A * R), vw = new Float64Array(R), id = this.id, s = this.s, T = this.T, x = this.x, top = new Int32Array(R).fill(-1), topW = new Float64Array(R);
+    const pol = pp.pol, rb = this.rb;
     for (let c = 0; c < nL; c++) {
       if (!(T[c] > 0) || id[KB * c] < 0) continue;
       const a = this.lead(c);
-      if (a < 0) continue;
-      const cx = Math.cos(tw * ids.X[2 * a]), sx = Math.sin(tw * ids.X[2 * a]), cy = Math.cos(tw * ids.X[2 * a + 1]), sy = Math.sin(tw * ids.X[2 * a + 1]);
+      const cx = a >= 0 ? Math.cos(tw * ids.X[2 * a]) : 0, sx = a >= 0 ? Math.sin(tw * ids.X[2 * a]) : 0, cy = a >= 0 ? Math.cos(tw * ids.X[2 * a + 1]) : 0, sy = a >= 0 ? Math.sin(tw * ids.X[2 * a + 1]) : 0;
+      const sk = pol && rb ? pol.owner(c) : -1, Rk = sk >= 0 ? (rb.get(sk) ?? -1) : -1;
       for (let j = 0; j < KB; j++) {
         const k = id[KB * c + j];
         if (k < 0) break;
-        const r = li.get(k), w = s[KB * c + j] * T[c];
-        acc[5 * r] += w; acc[5 * r + 1] += w * cx; acc[5 * r + 2] += w * sx; acc[5 * r + 3] += w * cy; acc[5 * r + 4] += w * sy;
+        const r = li.get(k), w = s[KB * c + j] * T[c], o = A * r;
+        if (a >= 0) { acc[o] += w; acc[o + 1] += w * cx; acc[o + 2] += w * sx; acc[o + 3] += w * cy; acc[o + 4] += w * sy; }
+        vw[r] += w;
+        for (let f = 0; f < NF; f++) acc[o + 5 + f] += w * x[NF * (KB * c + j) + f];
+        if ((Rk < 0 || Rk === k) && w > topW[r]) { topW[r] = w; top[r] = c; }
       }
     }
     for (let r = 0; r < R; r++) {
-      const q = this.list[this.live[r]];
-      if (acc[5 * r] > 0) q.X = [(Math.atan2(acc[5 * r + 2], acc[5 * r + 1]) / tw + S) % S, (Math.atan2(acc[5 * r + 4], acc[5 * r + 3]) / tw + S) % S];
+      const q = this.list[this.live[r]], o = A * r;
+      if (acc[o] > 0) q.X = [(Math.atan2(acc[o + 2], acc[o + 1]) / tw + S) % S, (Math.atan2(acc[o + 4], acc[o + 3]) / tw + S) % S];
+      if (vw[r] > 0) for (let f = 0; f < NF; f++) q.x[f] = Math.max(-1, Math.min(1, acc[o + 5 + f] / vw[r]));
+      q.top = top[r];
     }
   }
   /** Place c's learned identity's slot in Peoples (its city's, else its largest way's), or −1. */
@@ -245,11 +293,263 @@ export class Beliefs {
     return rb;
   }
 
-  /** One substep of h years: contact's exposure, the state's pull, the replicator, each exact. */
-  substep(h, li) {
-    const pp = this.pp, P = pp.P, nL = pp.nL, E = pp.E, T = this.T, id = this.id, s = this.s, x = this.x, list = this.list;
+  /**
+   * Each belief's seat (a place: its birthplace to begin with), kept across steps: a seat whose place no longer holds
+   * its belief, or whose rulers hold another founded one, moves to its holders' largest place that rulers of another
+   * don't hold (`top`; the Avignon kind and the Caliphate's moves, from memory). Its own rulers holding it is
+   * caesaropapism, nothing typed: their state's pull on the seat's version is then the orthodoxy (`versions`).
+   */
+  seats() {
+    const pol = this.pp.pol, rb = this.rb, list = this.list;
+    for (const k of this.live) {
+      const q = list[k];
+      if (q.seat === undefined || q.seat === null) q.seat = q.c0;
+      const c = q.seat, sk = pol && rb ? pol.owner(c) : -1, Rk = sk >= 0 ? (rb.get(sk) ?? -1) : -1;
+      if (this.slot(c, k) >= 0 && (Rk < 0 || Rk === k)) continue;
+      if (q.top >= 0 && q.top !== c) { q.seat = q.top; q.moves = (q.moves || 0) + 1; q.seatCost = null; }
+    }
+  }
+
+  /** The share of place c's people reading for themselves at learning z (print, then schooling): σ((z − Z_READ)/W_READ). */
+  lay(z) { const P = this.pp.P; return 1 / (1 + Math.exp(-(z - P.Z_READ) / P.W_READ)); }
+
+  /**
+   * A seat's reach at place c, e^{−cost/L}: the routes' cost from the seat (its catchment's near it, else the seat to
+   * its market, the markets' route, the market to the place: a state's, `Polities.capCost`), L a state's reach at the
+   * seat's production (`Polities.reachAt`), so a seat's pull reaches as far as a state's hold would from there and
+   * never by the media's. 1 without routes (a stand-in's).
+   */
+  reach(q, c) {
+    const pp = this.pp, rt = pp.routes, pol = pp.pol;
+    if (!rt || !rt.catch || !pol || !rt.marketOf) return 1;
+    const a = q.seat;
+    if (!q.seatCost || q.seatCost.ver !== this.ver) {
+      const z = pp.zc[a], L = pol.reachAt(z), nu = pp.nav(z), sI = pp.ind[a], near = new Map(), { off, idx, cS, cI } = rt.catch;
+      for (let e = off[a]; e < off[a + 1]; e++) near.set(idx[e], (1 - sI) * cS[e] + sI * cI[e]);
+      q.seatCost = { ver: this.ver, L, nu, sI, near, m0: rt.marketOf[a], o0: rt.ownCost[rt.nodeOf[a]], xm: new Map() };
+    }
+    const sc = q.seatCost, nx = sc.near.get(c);
+    let cost = nx;
+    if (nx === undefined) {
+      const m = rt.marketOf[c];
+      let v = sc.xm.get(m);
+      if (v === undefined) sc.xm.set(m, v = rt.between(sc.m0, m, sc.nu, sc.sI, sc.L));
+      cost = sc.o0 + v + rt.ownCost[rt.nodeOf[c]];
+    }
+    return Math.exp(-cost / sc.L);
+  }
+
+  /**
+   * Each place's versions over dt (leg 2), the pulls exact together, then the drift: each form relaxes toward the
+   * weighted mean of what pulls it, at the pulls' summed rate. Contact among its holders (R_VER, the land neighbours
+   * holding it, each by its share × g(d) × the channel × attribution): g(d) = e^{−d²/2D_VER²}, d the versions' distance
+   * over the forms (rms), so the pull d·g(d) peaks at D_VER and a region parting past it parts whole (the stick-slip);
+   * the channel the learned's (1) until its people read for themselves (`lay`), then the vernacular's, identity's
+   * likeness (who speak alike read alike), an ethnic belief's always the vernacular's (its versions held close by one
+   * tongue); attribution after a shock, 1 + A_ATT × the revelation pole × how much worse this place was hit than the
+   * neighbour (toward what the spared held: The Sacred Text's). The seat (K_SEAT × the central pole × the seat's reach
+   * × the learned channel: its pull runs through the clergy, so print breaks it along languages). A state church
+   * (K_SVER × κh × the established pole, toward the capital's, where its rulers hold the belief). Crises toward the
+   * end (K_END × the shock, on the end's form). Then the drift, a field over the land (identity's octaves, a fresh
+   * field per belief and form): each form's angle walks V_SIG2 a year × (1 − V_CAN × the canon pole), read through cos.
+   */
+  versions(dt, li) {
+    const pp = this.pp, P = pp.P, nL = pp.nL, E = pp.E, T = this.T, id = this.id, s = this.s, x = this.x, list = this.list, zl = pp.zl, ids = pp.ids, sh = this.sh;
     const R = this.live.length;
     if (!R) return;
+    if (!sh || sh.length !== nL) { this.shocks(); return this.versions(dt, li); }
+    const pol = pp.pol, rb = this.rb, x0 = this.x0 || (this.x0 = new Float64Array(x.length));
+    x0.set(x);
+    const seatAt = new Int32Array(R).fill(-1);
+    for (let r = 0; r < R; r++) { const k = this.live[r], q = list[k]; if (q.seat >= 0) { const j = this.slot(q.seat, k); if (j >= 0) seatAt[r] = NF * (KB * q.seat + j); } }
+    const oct = ids && ids.octaves ? ids.octaves() : null, gen = this.ver, rng = this.rng;
+    if (oct) for (const o of oct) {
+      if (!o.bst || o.bst.length < R * o.need) { o.bst = new Int32Array(R * o.need).fill(-1); o.beta = new Float64Array(R * o.need * NF); }
+    }
+    const wW = Math.sqrt(P.V_WHITE), wF = Math.sqrt(1 - P.V_WHITE), fo = oct ? 1 / Math.sqrt(oct.length) : 1, nz = new Float64Array(NF), acc = new Float64Array(NF);
+    const inv2D2 = 1 / (2 * P.D_VER * P.D_VER), invNF = 1 / NF;
+    for (let c = 0; c < nL; c++) {
+      if (!(T[c] > 0) || id[KB * c] < 0) continue;
+      const o = KB * c, ell = this.lay(zl[c]), lrn = 1 - ell;
+      const sk = pol && rb ? pol.owner(c) : -1, Rk = sk >= 0 ? (rb.get(sk) ?? -1) : -1;
+      let kh = 0, cap = -1;
+      if (Rk >= 0) { kh = Math.min(1, (pol.list[sk].kap ?? 1) * pol.s[KP * c] / Math.max(pol.d[c], 1e-12)); cap = pol.list[sk].cap; }
+      for (let j = 0; j < KB; j++) {
+        const k = id[o + j];
+        if (k < 0) break;
+        const p = NF * (o + j), r = li.get(k), q = list[k], up = (1 + x0[p + FU]) / 2, rev = (1 - x0[p + FK]) / 2;
+        // Contact among its holders.
+        acc.fill(0);
+        let wS = 0, nn = 0;
+        for (let e = E.off[c]; e < E.off[c + 1]; e++) {
+          if (E.hop[e]) continue;
+          const d = E.nb[e];
+          if (!(T[d] > 0)) continue;
+          nn++;
+          const jd = this.slot(d, k);
+          if (jd < 0) continue;
+          const pd = NF * (KB * d + jd);
+          let d2 = 0;
+          for (let f = 0; f < NF; f++) { const u = x0[p + f] - x0[pd + f]; d2 += u * u; }
+          const sim = ids ? ids.sim(c, d) : 1, chan = up * (lrn + ell * sim) + (1 - up) * sim;
+          const w = s[KB * d + jd] * Math.exp(-d2 * invNF * inv2D2) * chan * (1 + P.A_ATT * rev * Math.max(0, sh[c] - sh[d]));
+          wS += w;
+          for (let f = 0; f < NF; f++) acc[f] += w * x0[pd + f];
+        }
+        const rC = nn && wS > 0 ? P.R_VER * wS / nn : 0;
+        // The seat, through the clergy.
+        const ps = q.seat !== c ? seatAt[r] : -1, rS = ps >= 0 ? P.K_SEAT * (1 + x0[p + FC]) / 2 * this.reach(q, c) * lrn * this.gOf(x0, p, ps, inv2D2) : 0;
+        // A state church.
+        let pc = -1, rT = 0;
+        if (Rk === k && cap !== c) { const jc = this.slot(cap, k); if (jc >= 0) { pc = NF * (KB * cap + jc); rT = P.K_SVER * kh * (1 + x0[p + FE]) / 2 * this.gOf(x0, p, pc, inv2D2); } }
+        const rE = P.K_END * sh[c];
+        for (let f = 0; f < NF; f++) {
+          const re = f === FN ? rE : 0, rf = rC + rS + rT + re;
+          if (!(rf > 0)) continue;
+          const tg = ((rC > 0 ? rC * acc[f] / wS : 0) + (rS > 0 ? rS * x0[ps + f] : 0) + (rT > 0 ? rT * x0[pc + f] : 0) + re) / rf;
+          x[p + f] = tg + (x0[p + f] - tg) * Math.exp(-rf * dt);
+        }
+        // The drift: the field at c for this belief (each octave's noise drawn where first needed), each form's angle.
+        nz.fill(0);
+        if (oct) {
+          for (const ov of oct) {
+            const bst = ov.bst, beta = ov.beta, base = r * ov.need;
+            for (let t = ov.off[c]; t < ov.off[c + 1]; t++) {
+              const cell = base + ov.idx[t], wq = ov.w[t];
+              if (bst[cell] !== gen) { bst[cell] = gen; for (let f = 0; f < NF; f++) beta[NF * cell + f] = rng.normal(); }
+              for (let f = 0; f < NF; f++) nz[f] += wq * beta[NF * cell + f];
+            }
+          }
+          for (let f = 0; f < NF; f++) nz[f] *= fo;
+          for (let f = 0; f < NF; f++) nz[f] = wF * nz[f] + wW * rng.normal();
+        } else for (let f = 0; f < NF; f++) nz[f] = rng.normal();
+        const amp = Math.sqrt(P.V_SIG2 * (1 - P.V_CAN * (1 + x[p + FK]) / 2) * dt);
+        for (let f = 0; f < NF; f++) x[p + f] = Math.cos(Math.acos(Math.max(-1, Math.min(1, x[p + f]))) + amp * nz[f]);
+      }
+    }
+  }
+
+  /** Contact's kernel between two versions at x[p] and x[q]: g(d) = e^{−d²/2D_VER²}, d their rms distance over the forms. */
+  gOf(x, p, q, inv2D2) { let d2 = 0; for (let f = 0; f < NF; f++) { const u = x[p + f] - x[q + f]; d2 += u * u; } return Math.exp(-d2 / NF * inv2D2); }
+
+  /**
+   * Dates over dt: a belief whose holders lean toward the end near sets one, failing at a hazard R_DATE × (2n̄⁺ − 1)
+   * a year (n̄⁺ its holders' mean end pole, none below a half), the whole lineage at once (the Great Disappointment's
+   * kind, from memory): each place's holders lose F_DATE × n⁺² of their share to the rest, and its survivors reinterpret,
+   * their end form moved toward the world long by D_DATE × n⁺ of the way (Festinger's, from memory).
+   */
+  dates(dt, li) {
+    const P = this.pp.P, nL = this.pp.nL, T = this.T, id = this.id, s = this.s, x = this.x, R = this.live.length;
+    if (!R || !(P.R_DATE > 0)) return;
+    const w = new Float64Array(R), wn = new Float64Array(R);
+    for (let c = 0; c < nL; c++) { if (!(T[c] > 0)) continue; for (let j = 0; j < KB; j++) { const k = id[KB * c + j]; if (k < 0) break; const r = li.get(k), v = s[KB * c + j] * T[c]; w[r] += v; wn[r] += v * (1 + x[NF * (KB * c + j) + FN]) / 2; } }
+    const fail = new Set();
+    for (let r = 0; r < R; r++) {
+      if (!(w[r] > 0)) continue;
+      const rate = P.R_DATE * Math.max(0, 2 * wn[r] / w[r] - 1);
+      if (rate > 0 && this.rng.uniform() < 1 - Math.exp(-rate * dt)) fail.add(this.live[r]);
+    }
+    if (!fail.size) return;
+    const lost = new Map();
+    for (let c = 0; c < nL; c++) {
+      if (!(T[c] > 0)) continue;
+      for (let j = 0; j < KB; j++) {
+        const k = id[KB * c + j];
+        if (k < 0) break;
+        if (!fail.has(k)) continue;
+        const p = NF * (KB * c + j) + FN, n = (1 + x[p]) / 2, l = P.F_DATE * n * n;
+        lost.set(k, (lost.get(k) || 0) + l * s[KB * c + j] * T[c]);
+        s[KB * c + j] *= 1 - l;
+        x[p] -= P.D_DATE * n * (x[p] + 1);
+      }
+    }
+    for (const k of fail) { const q = this.list[k]; q.dates = (q.dates || 0) + 1; (this.failed || (this.failed = [])).push({ t: this.pp.t, k, lost: lost.get(k) || 0 }); }
+  }
+
+  /**
+   * Schisms, along the land: each belief holding N_SCH people or more, its places joined where neighbours' versions
+   * lie within D_EDGE (rms over the forms), so its holders fall into regions (a smooth cline stays one, a version's jump
+   * at a state's border or the seat's reach, or a gap in its range, parts them: neon's bimodality read on the land);
+   * where its second region holds F_SCH of its people or more and the two regions' mean versions lie D_SCH apart or
+   * more (past contact's D_VER, so what contact still holds doesn't split), that region leaves as a new lineage, its
+   * parent the old, its seat its largest place; the region holding the seat keeps the lineage. One a step at most
+   * for each. Recorded (`splits`) for the survey's sizes.
+   */
+  schisms() {
+    const pp = this.pp, P = pp.P, nL = pp.nL, E = pp.E, T = this.T, id = this.id, s = this.s, x = this.x, list = this.list;
+    const live = this.live.slice(), R = live.length;
+    if (!R) return;
+    const li = new Map(); live.forEach((k, r) => li.set(k, r));
+    const cnt = new Int32Array(R + 1);
+    for (let c = 0; c < nL; c++) { if (!(T[c] > 0)) continue; for (let j = 0; j < KB; j++) { const k = id[KB * c + j]; if (k < 0) break; cnt[li.get(k) + 1]++; } }
+    for (let r = 0; r < R; r++) cnt[r + 1] += cnt[r];
+    const at = new Int32Array(cnt[R]), fill = cnt.slice(0, R);
+    for (let c = 0; c < nL; c++) { if (!(T[c] > 0)) continue; for (let j = 0; j < KB; j++) { const k = id[KB * c + j]; if (k < 0) break; at[fill[li.get(k)]++] = KB * c + j; } }
+    const slotAt = this.slotAt && this.slotAt.length === nL ? this.slotAt : (this.slotAt = new Int32Array(nL).fill(-1));
+    const par = new Int32Array(cnt[R]), D2 = P.D_EDGE * P.D_EDGE * NF;
+    const find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+    for (let r = 0; r < R; r++) {
+      const k = live[r], q = list[k], a0 = cnt[r], m = cnt[r + 1] - a0;
+      if (m < 2 || !(q.N >= P.N_SCH)) continue;
+      for (let i = 0; i < m; i++) { par[a0 + i] = a0 + i; slotAt[(at[a0 + i] / KB) | 0] = a0 + i; }
+      // Join land neighbours whose versions lie within D_EDGE.
+      for (let i = 0; i < m; i++) {
+        const sl = at[a0 + i], c = (sl / KB) | 0;
+        for (let e = E.off[c]; e < E.off[c + 1]; e++) {
+          if (E.hop[e]) continue;
+          const d = E.nb[e], ii = slotAt[d];
+          if (!(ii >= a0 && ii < a0 + m) || d < c) continue;
+          const sd = at[ii];
+          let d2 = 0;
+          for (let f = 0; f < NF; f++) { const u = x[NF * sl + f] - x[NF * sd + f]; d2 += u * u; }
+          if (d2 < D2) { const ra = find(a0 + i), rb2 = find(ii); if (ra !== rb2) par[ra] = rb2; }
+        }
+      }
+      // The regions by holders, and their mean versions.
+      const reg = new Map();
+      let W = 0;
+      for (let i = 0; i < m; i++) {
+        const sl = at[a0 + i], w = s[sl] * T[(sl / KB) | 0], rt = find(a0 + i);
+        W += w;
+        let g = reg.get(rt);
+        if (!g) reg.set(rt, g = { w: 0, x: new Float64Array(NF) });
+        g.w += w;
+        for (let f = 0; f < NF; f++) g.x[f] += w * x[NF * sl + f];
+      }
+      for (let i = 0; i < m; i++) slotAt[(at[a0 + i] / KB) | 0] = -1;
+      if (reg.size < 2 || !(W > 0)) continue;
+      const rs = [...reg].sort((u, v) => v[1].w - u[1].w), [r1, g1] = rs[0], [r2, g2] = rs[1];
+      if (!(g2.w >= P.F_SCH * W)) continue;
+      let d2 = 0;
+      for (let f = 0; f < NF; f++) { const u = g1.x[f] / g1.w - g2.x[f] / g2.w; d2 += u * u; }
+      const gap = Math.sqrt(d2 / NF);
+      if (!(gap >= P.D_SCH)) continue;
+      // The region holding the seat keeps the lineage; the other of the two leaves.
+      const js = q.seat >= 0 ? this.slot(q.seat, k) : -1;
+      let seatR = -1;
+      if (js >= 0) for (let i = 0; i < m; i++) if (at[a0 + i] === KB * q.seat + js) { seatR = find(a0 + i); break; }
+      const go = seatR === r2 ? r1 : r2, gw = go === r1 ? g1 : g2;
+      const k2 = list.length, xs = Float64Array.from(gw.x, v => v / gw.w);
+      let big = -1, bw = 0;
+      for (let i = 0; i < m; i++) {
+        if (find(a0 + i) !== go) continue;
+        const sl = at[a0 + i], w = s[sl] * T[(sl / KB) | 0];
+        if (w > bw) { bw = w; big = (sl / KB) | 0; }
+        id[sl] = k2;
+      }
+      const H = pp.H;
+      list.push({ born: pp.t, c0: big, parents: [k], x: xs, N: gw.w, peak: 0, peakT: pp.t, died: null, hue: null, tone: 0, lon0: H && H.lon ? H.lon[big] : 0, X: q.X ? q.X.slice() : null, seat: big, schism: true });
+      this.live.push(k2); this.born++;
+      (this.splits || (this.splits = [])).push({ t: pp.t, k, k2, kept: W - gw.w, left: gw.w, d: gap });
+    }
+  }
+
+  /** One substep of h years: contact's exposure, the state's pull, the replicator, each exact. */
+  substep(h, li) {
+    const pp = this.pp, P = pp.P, nL = pp.nL, E = pp.E, T = this.T, id = this.id, s = this.s, x = this.x, list = this.list, zl = pp.zl;
+    const R = this.live.length;
+    if (!R) return;
+    if (!this.sh || this.sh.length !== nL) this.shocks();
     const rt = pp.routes, pol = pp.pol, rb = this.rb || this.rulers(0);
     // The shares as the substep found them, and each market's by its people (routes: the region's and its partners').
     const s0 = Float64Array.from(s), id0 = Int32Array.from(id);
@@ -280,35 +580,51 @@ export class Beliefs {
         mx.push(sp);
       }
     }
-    const cand = new Map(), xs = new Float64Array(NF), mF = P.B_M0 + (1 - P.B_M0) * (1 + FOLK[1]) / 2;
+    const cand = new Map(), candM = this.candM || (this.candM = new Map()), rowOf = this.rowOf || (this.rowOf = new Map()), xs = new Float64Array(NF), mF = P.B_M0 + (1 - P.B_M0) * (1 + FOLK[FM]) / 2, Z = P.Z_END;
+    const cx = this.cx || (this.cx = new Float64Array((NF + 1) * 8 * (KB + 1))), x0 = this.x0 || (this.x0 = new Float64Array(x.length));
+    x0.set(x);
     for (let c = 0; c < nL; c++) {
       if (!(T[c] > 0)) continue;
       const o = KB * c;
       // Exposure from outside: the land neighbours' mean shares, the folk religion among them (−1), and the founded
       // beliefs' in its market (W_MKT) and its trade partners' (W_RT, by contact, over at least all of it): a written
       // faith travels with merchants and missionaries, the culture's own cults with the people who keep them (`carry`).
-      cand.clear();
-      let nn = 0;
+      // A newcomer arrives in the version its neighbours hold (by their shares), else in its holders' mean.
+      cand.clear(); rowOf.clear();
+      let nn = 0, nc = 0;
       for (let e = E.off[c]; e < E.off[c + 1]; e++) {
         if (E.hop[e]) continue;
         const d = E.nb[e];
         if (!(T[d] > 0)) continue;
         nn++;
         cand.set(-1, (cand.get(-1) || 0) + folk0[d]);
-        for (let j = 0; j < KB; j++) { const k = id0[KB * d + j]; if (k < 0) break; cand.set(k, (cand.get(k) || 0) + s0[KB * d + j]); }
+        for (let j = 0; j < KB; j++) {
+          const k = id0[KB * d + j];
+          if (k < 0) break;
+          const v = s0[KB * d + j];
+          let e0 = cand.get(k);
+          if (e0 === undefined) { cand.set(k, v); if (nc < 8 * (KB + 1)) { cx.fill(0, (NF + 1) * nc, (NF + 1) * nc + NF + 1); rowOf.set(k, nc++); } }
+          else cand.set(k, e0 + v);
+          const r = rowOf.get(k);
+          if (r !== undefined) { for (let f = 0; f < NF; f++) cx[(NF + 1) * r + f] += v * x0[NF * (KB * d + j) + f]; cx[(NF + 1) * r + NF] += v; }
+        }
       }
       if (nn > 1) for (const [k, v] of cand) cand.set(k, v / nn);
+      // The routes' exposure apart: a written faith travels with merchants in proportion to its canon.
       const sp = mx ? mx[mo[c]] : null;
-      if (sp) for (let i = 0; i < sp.length; i += 2) cand.set(sp[i], (cand.get(sp[i]) || 0) + sp[i + 1]);
-      // Each one's rate: R_SPR × (its share here + W_OUT × its exposure, over the outside's weight, × its mission × its acceptance).
+      candM.clear();
+      if (sp) for (let i = 0; i < sp.length; i += 2) { candM.set(sp[i], sp[i + 1]); if (!cand.has(sp[i])) cand.set(sp[i], 0); }
+      // Each one's rate: R_SPR × (its share here + W_OUT × its exposure by land and by the routes × its canon, over
+      // the outside's weight, × its mission × its acceptance × its zeal, 1 + Z_END n⁺: the end near converts others,
+      // × its seat's organization, B_C0 + (1 − B_C0) c⁺: a central church sends its missions, a dispersed one resists).
       const wo = P.W_OUT / Math.max(1e-9, (nn ? 1 : 0) + (sp ? P.W_MKT + P.W_RT : 0));
       let Lam = P.R_SPR * folk0[c];
       const lam = [];
       for (let j = 0; j < KB; j++) { const k = id0[o + j]; if (k < 0) break; const l = P.R_SPR * s0[o + j]; lam.push([k, l]); Lam += l; }
       for (const [k, v] of cand) {
         if (k < 0) { Lam += P.R_SPR * wo * v * mF; continue; }
-        const q = list[k], mp = (1 + q.x[1]) / 2, up = (1 + q.x[0]) / 2;
-        const l = P.R_SPR * wo * v * (P.B_M0 + (1 - P.B_M0) * mp) * (up + (1 - up) * this.like(c, k));
+        const q = list[k], mp = (1 + q.x[FM]) / 2, up = (1 + q.x[FU]) / 2, ex = v + (candM.get(k) || 0) * (P.B_K0 + (1 - P.B_K0) * (1 + q.x[FK]) / 2);
+        const l = P.R_SPR * wo * ex * (P.B_M0 + (1 - P.B_M0) * mp) * (up + (1 - up) * this.like(c, k)) * (1 + Z * (1 + q.x[FN]) / 2) * (P.B_C0 + (1 - P.B_C0) * (1 + q.x[FC]) / 2);
         if (!(l > 0)) continue;
         const e = lam.find(z => z[0] === k);
         if (e) e[1] += l; else lam.push([k, l]);
@@ -321,7 +637,7 @@ export class Beliefs {
         for (const [k, l] of lam) {
           const add = (l / Lam) * (1 - ex), j = this.slot(c, k);
           if (j >= 0) s[o + j] += add;
-          else if (add > P.B_SMIN) { const q = list[k]; for (let f = 0; f < NF; f++) xs[f] = q.x[f]; this.admit(c, k, add, xs, 0); }
+          else if (add > P.B_SMIN) { this.arrival(k, rowOf, xs); this.admit(c, k, add, xs, 0); }
         }
       }
       // The state's pull toward its rulers' belief, exact: others' holders take it at p × their resistance.
@@ -331,26 +647,31 @@ export class Beliefs {
         R0 = rb.get(sk) ?? -1;
         kh = Math.min(1, (pol.list[sk].kap ?? 1) * pol.s[KP * c] / Math.max(pol.d[c], 1e-12));
         if (R0 >= 0) {
-          const xR = list[R0].x, p = P.P_STATE * kh * (1 + xR[2]) / 2 * (P.B_M0 + (1 - P.B_M0) * (1 + xR[1]) / 2) * ((1 + xR[0]) / 2 + (1 - xR[0]) / 2 * this.like(c, R0)), fk = this.folk(c);
+          const xR = list[R0].x, p = P.P_STATE * kh * (1 + xR[FE]) / 2 * (P.B_M0 + (1 - P.B_M0) * (1 + xR[FM]) / 2) * ((1 + xR[FU]) / 2 + (1 - xR[FU]) / 2 * this.like(c, R0)) , fk = this.folk(c);
           let gain = 0;
           for (let j = 0; j < KB && id[o + j] >= 0; j++) {
             const k = id[o + j];
             if (k === R0) continue;
-            const xv = list[k].x, lost = s[o + j] * (1 - Math.exp(-p * this.resist(xv[0], xv[1], this.like(c, k)) * h));
+            const xv = list[k].x, lost = s[o + j] * (1 - Math.exp(-p * this.resist(xv, this.like(c, k)) * h));
             s[o + j] -= lost; gain += lost;
           }
           const lostF = fk * (1 - Math.exp(-p * (1 - P.R_FOLK) * h));
           gain += lostF;
           const j = this.slot(c, R0);
           if (j >= 0) s[o + j] += gain;
-          else if (gain > P.B_SMIN) { const q = list[R0]; for (let f = 0; f < NF; f++) xs[f] = q.x[f]; this.admit(c, R0, gain, xs, 0); }
+          else if (gain > P.B_SMIN) {
+            // Converts by the state take its court's version (the capital's), else its holders' mean.
+            const cap = pol.list[sk].cap, jc = this.slot(cap, R0), src = jc >= 0 ? x : list[R0].x, so = jc >= 0 ? NF * (KB * cap + jc) : 0;
+            for (let f = 0; f < NF; f++) xs[f] = src[so + f];
+            this.admit(c, R0, gain, xs, 0);
+          }
         }
       }
       // The replicator: s_j ∝ s_j e^{f_j h}, the folk religion among them.
-      const sh = this.shock(c), f = this.f;
+      const sh = this.sh[c], f = this.f, wr = zl[c] >= P.Z_ID0 ? 1 - Math.exp(-(zl[c] - P.Z_ID0) / P.B_WWR) : 0;
       let nb = 0;
-      for (let j = 0; j < KB && id[o + j] >= 0; j++) { f[j] = this.fit(x, NF * (o + j), this.like(c, id[o + j]), sh, kh, id[o + j] === R0); nb = j + 1; }
-      const fF = this.fitOf(FOLK[0], FOLK[1], FOLK[2], 1, sh, kh, sk >= 0 && R0 < 0);
+      for (let j = 0; j < KB && id[o + j] >= 0; j++) { f[j] = this.fitOf(x, NF * (o + j), this.like(c, id[o + j]), sh, kh, id[o + j] === R0, wr); nb = j + 1; }
+      const fF = this.fitOf(FOLK, 0, 1, sh, kh, sk >= 0 && R0 < 0, wr);
       let fmax = fF;
       for (let j = 0; j < nb; j++) if (f[j] > fmax) fmax = f[j];
       let sum = this.folk(c) * Math.exp((fF - fmax) * h);
@@ -364,14 +685,27 @@ export class Beliefs {
       if (tot > 1) for (let j = 0; j < KB && id[o + j] >= 0; j++) s[o + j] /= tot;
     }
   }
-  /** A belief's resistance to a state's pull toward another: the ethnic pole's retention among its own, a quiet belief left alone. */
-  resist(xu, xm, a) { const P = this.pp.P; return (1 - P.R_ETH * (1 - xu) / 2 * a) * (1 - P.R_QUIET * (1 - xm) / 2); }
-  fit(x, p, a, sh, kh, ruler) { return this.fitOf(x[p], x[p + 1], x[p + 2], a, sh, kh, ruler); }
-  /** A belief's fitness a year in a place: mission's cost, the ethnic pole among its own, shocks, a state's rule. */
-  fitOf(xu, xm, xe, a, sh, kh, ruler) {
-    const P = this.pp.P;
-    return -P.K_MIS * (1 + xm) / 2 + P.K_ETH * (1 - xu) / 2 * (a - 0.5) - P.K_SH * sh * xe
+  /**
+   * A belief's resistance to a state's pull toward another: the ethnic pole's retention among its own, a quiet belief
+   * left alone, a dispersed one with no hierarchy to capture.
+   */
+  resist(xv, a) { const P = this.pp.P; return (1 - P.R_ETH * (1 - xv[FU]) / 2 * a) * (1 - P.R_QUIET * (1 - xv[FM]) / 2) * (1 - P.R_DISP * (1 - xv[FC]) / 2); }
+  /**
+   * A belief's fitness a year in a place, its version the NF forms at x[p]: mission's cost, the ethnic pole among its
+   * own, a shock past the world's mean (`shBar`) discrediting the established (dissent renewed) and the canon
+   * (revelation's renewal), calm paying both, the canon's only where people write (wr, the writing ramp), a state's rule.
+   */
+  fitOf(x, p, a, sh, kh, ruler, wr = 0) {
+    const P = this.pp.P, xu = x[p + FU], xm = x[p + FM], xe = x[p + FE];
+    return -P.K_MIS * (1 + xm) / 2 + P.K_ETH * (1 - xu) / 2 * (a - 0.5) - P.K_SH * xe * (sh - this.shBar) - P.K_REV * x[p + FK] * (sh - wr * this.shBar)
       + kh * (ruler ? P.K_EST * (1 + xe) / 2 : -P.K_SUP * ((1 - xe) + (1 + xm)) / 4);
+  }
+  /** A newcomer's version into xs: its land neighbours' by their shares (`rowOf`'s rows of `cx`), else its holders' mean. */
+  arrival(k, rowOf, xs) {
+    const r = rowOf.get(k), cx = this.cx, W = NF + 1;
+    if (r !== undefined && cx[W * r + NF] > 0) { const sw = cx[W * r + NF]; for (let f = 0; f < NF; f++) xs[f] = Math.max(-1, Math.min(1, cx[W * r + f] / sw)); return; }
+    const q = this.list[k];
+    for (let f = 0; f < NF; f++) xs[f] = q.x[f];
   }
 
   /** Founded beliefs' births over dt: a Poisson number over the world, each placed by its place's hazard. */
@@ -390,7 +724,7 @@ export class Beliefs {
       let un = 0, nn = 0;
       for (let e = E.off[c]; e < E.off[c + 1]; e++) { const d = E.nb[e]; if (T[d] > 0) { un += 1 - pp.ids.sim(c, d); nn++; } }
       const meet = (1 - q) + (nn ? un / nn : 0);
-      w[c] = P.B_H0 * T[c] / 1e6 * g * (1 + P.B_CRIS * this.shock(c) + P.B_MEET * meet) * (1 + P.B_URB * (u ? u[c] : 0));
+      w[c] = P.B_H0 * T[c] / 1e6 * g * (1 + P.B_CRIS * this.sh[c] + P.B_MEET * meet) * (1 + P.B_URB * (u ? u[c] : 0));
       W += w[c];
     }
     if (!(W > 0)) return;
@@ -416,7 +750,7 @@ export class Beliefs {
     const xf = Float64Array.from(mean, m => Math.cos(Math.acos(Math.max(-1, Math.min(1, m))) + P.B_SIG * r.normal()));
     const u = pp.cityShare ? pp.cityShare[c] : 0, k = this.list.length, v = Math.min(P.B_SHARE, Math.max(P.B_N0, P.B_FC * u * this.T[c]) / Math.max(this.T[c], 1));
     const H = pp.H;
-    const q = { born: pp.t, c0: c, parents, x: xf, N: v * this.T[c], peak: 0, peakT: pp.t, died: null, hue: null, tone: 0, lon0: H && H.lon ? H.lon[c] : 0, X: null };
+    const q = { born: pp.t, c0: c, parents, x: xf, N: v * this.T[c], peak: 0, peakT: pp.t, died: null, hue: null, tone: 0, lon0: H && H.lon ? H.lon[c] : 0, X: null, seat: c };
     this.list.push(q); this.live.push(k); this.born++;
     const a = this.lead(c);
     if (a >= 0) q.X = [pp.ids.X[2 * a], pp.ids.X[2 * a + 1]];

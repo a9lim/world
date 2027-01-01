@@ -190,6 +190,9 @@ const GLYPHS = {
   peoples: (c, x, y, P) => { [[0.3, 0.4], [2.4, 1.6], [4.4, 2.7]].forEach(([h, a], k) => idPatch(c, x + 9 * k, y, k < 2 ? 9 : 8, 12, idHue(h, P.dark), a)); },
   // States (the States map): each a wash of its hue, set apart from its neighbours'.
   states: (c, x, y, P) => { [[0.4, 1], [3.5, -1], [2.0, 0]].forEach(([h, t], k) => { c.fillStyle = rgba(idHue(h, P.dark, t, 0), 0.45 * (1 + 0.3 * t)); c.fillRect(x + 9 * k, y, k < 2 ? 9 : 8, 12); }); },
+  // Faiths (the Faiths map): tesserae in the looks of two founded beliefs, and the folk religion's faint wash.
+  faiths: (c, x, y, P) => { [[0.4, 1], [3.5, -1], [0.4, 1], [3.5, -1], [0.4, 1], [2.0, 0]].forEach(([h, t], k) => { c.fillStyle = rgba(idHue(h, P.dark, t, 0), 0.45 * (1 + 0.3 * t)); c.fillRect(x + 9 * (k % 3), y + 6 * (k / 3 | 0), k % 3 < 2 ? 9 : 8, 6); }); },
+  folk: (c, x, y, P) => { c.fillStyle = rgba(idHue(2.4, P.dark), 0.16); c.fillRect(x, y, 26, 12); },
   // A contested place: equal stripes of its two states' hues.
   contested: (c, x, y, P) => {
     c.save(); c.beginPath(); c.rect(x, y, 26, 12); c.clip();
@@ -314,6 +317,7 @@ const ITEMS = {
   'people-density': [['folk', 'People'], ['robot', 'Robots'], ['city', 'Cities'], ['datacenter', 'Datacenters'], ['factory', 'Factories'], ['farm', 'Farms'], ['pasture', 'Pasture'], ['fishing', 'Fishing'], ['solar', 'Solar farms']],
   'people-knowledge': [['production', 'Production'], ['learning', 'Learning'], ['era', 'Farming, industry'], ['eraL', 'AI'], ['works', 'Works'], ['city', 'Cities'], ['datacenter', 'Datacenters'], ['factory', 'Factories'], ['route', 'Routes']],
   'people-culture': [['peoples', 'Peoples'], ['mixed', 'Two ways of life'], ['city', 'Cities'], ['datacenter', 'Datacenters'], ['factory', 'Factories']],
+  'people-faiths': [['faiths', 'Founded faiths'], ['folk', 'Folk religion'], ['city', 'Cities'], ['datacenter', 'Datacenters'], ['factory', 'Factories']],
   'people-states': [['states', 'States'], ['contested', 'Contested'], ['capital', 'Capital'], ['city', 'Cities'], ['datacenter', 'Datacenters'], ['factory', 'Factories']],
   tides: [['amplitude', 'Tide, 0–3 m'], ['cotidal', 'Co-tidal, hourly'], ['amphidrome', 'Amphidrome'], ['highwater', 'High water'], ['dissipation', 'Energy lost']],
 };

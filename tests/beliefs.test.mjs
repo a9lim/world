@@ -1,0 +1,108 @@
+// Beliefs (src/engine/beliefs.js) on a line of places: migrants carry them and conserve their holders, contact's
+// step is its exact relaxation, the replicator exact, a state's pull exact and resisted by the ethnic pole, births
+// only past writing, and a seeded run repeats.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Beliefs, KB, NF, FOLK } from '../src/engine/beliefs.js';
+import { Peoples } from '../src/engine/peoples.js';
+import { PEOPLE } from '../src/engine/people.js';
+
+const QUIET = { R_SPR: 0, K_MIS: 0, K_ETH: 0, K_SH: 0, K_EST: 0, K_SUP: 0, P_STATE: 0, B_H0: 0 };
+
+/** A stand-in People: n places on a line, N people each, learning zl, one way of life each; no states unless given. */
+function line({ n = 6, N = 1e5, zl = 0, params = {}, seed = 'beliefs' } = {}) {
+  const lists = Array.from({ length: n }, (_, c) => [c - 1, c + 1].filter(d => d >= 0 && d < n));
+  const off = new Int32Array(n + 1);
+  for (let c = 0; c < n; c++) off[c + 1] = off[c] + lists[c].length;
+  const E = { off, nb: new Int32Array(off[n]), hop: new Uint8Array(off[n]) };
+  for (let c = 0; c < n; c++) lists[c].forEach((d, k) => { E.nb[off[c] + k] = d; });
+  const pp = { nL: n, P: { ...PEOPLE, ...params }, E, t: 0, planet: { seed }, Ntot: new Float64Array(n).fill(N), zl: new Float64Array(n).fill(zl), cityShare: null, H: { lon: new Float64Array(n) }, pol: null, pathogens: null, routes: null };
+  pp.ids = new Peoples(pp);
+  for (let c = 0; c < n; c++) { pp.ids.W[5 * c + 3] = N; pp.ids.T[c] = N; }
+  pp.beliefs = new Beliefs(pp);
+  pp.beliefs.T.set(pp.Ntot);
+  return pp;
+}
+/** A lineage with forms x, held at share v in each of the places given. */
+function hold(B, x, at) {
+  const k = B.list.length;
+  B.list.push({ born: 0, c0: 0, parents: [], x: Float64Array.from(x), N: 0, peak: 0, peakT: 0, died: null, hue: null, tone: 0, lon0: 0, X: null });
+  B.live.push(k);
+  for (const [c, v] of at) B.admit(c, k, v, Float64Array.from(x), 0);
+  return k;
+}
+const share = (B, c, k) => { const j = B.slot(c, k); return j >= 0 ? B.s[KB * c + j] : 0; };
+
+test('migrants carry their beliefs, and the holders are conserved', () => {
+  const pp = line({}), B = pp.beliefs, T = B.T;
+  const k = hold(B, [1, 0, 0], [[0, 0.6], [1, 0.1]]), j = hold(B, [-1, 0, 0], [[0, 0.2]]);
+  const holders = b => Array.from({ length: pp.nL }, (_, c) => share(B, c, b) * T[c]).reduce((a, v) => a + v, 0);
+  const h0k = holders(k), h0j = holders(j), T0 = T[0] + T[1];
+  B.carry(0, 1, 3e4);
+  assert.ok(Math.abs(holders(k) - h0k) < 1e-6 * h0k && Math.abs(holders(j) - h0j) < 1e-6 * h0j, 'holders conserved by carry');
+  assert.ok(Math.abs(T[0] + T[1] - T0) < 1e-6, 'people conserved by carry');
+  assert.ok(Math.abs(share(B, 1, k) - (0.1 * 1e5 + 0.6 * 3e4) / 1.3e5) < 1e-12, "b's share the mixture by people");
+  // Settlers: b gains q × a's shares; a keeps its own.
+  const a0 = share(B, 0, k), hk = holders(k);
+  B.send(0, 2, 1e4);
+  assert.equal(share(B, 0, k), a0);
+  assert.ok(Math.abs(holders(k) - hk - a0 * 1e4) < 1e-6, 'settlers add their holders');
+});
+
+test("contact's step is its exact relaxation toward λ/Λ", () => {
+  const P = { ...QUIET, R_SPR: 0.05, W_OUT: 0.5, B_M0: 0.5 };
+  const pp = line({ params: P }), B = pp.beliefs;
+  const x = [1, 0.4, 0];   // universal: taken by anyone
+  const k = hold(B, x, [[2, 0.3], [1, 0.8], [3, 0.5]]);
+  const s0 = 0.3, o = (0.8 + 0.5) / 2, m = P.B_M0 + (1 - P.B_M0) * (1 + x[1]) / 2, mF = P.B_M0 + (1 - P.B_M0) * (1 + FOLK[1]) / 2;
+  const fo = (0.2 + 0.5) / 2;   // the neighbours' folk religion
+  const lk = P.R_SPR * (s0 + P.W_OUT * o * m), lF = P.R_SPR * ((1 - s0) + P.W_OUT * fo * mF), L = lk + lF, h = 7;
+  B.substep(h, B.index());
+  const want = lk / L + (s0 - lk / L) * Math.exp(-L * h);
+  assert.ok(Math.abs(share(B, 2, k) - want) < 1e-12, `${share(B, 2, k)} vs ${want}`);
+});
+
+test('the replicator is exact: a belief a year K_MIS fitter gains e^{K_MIS h} on the other', () => {
+  const pp = line({ params: { ...QUIET, K_MIS: 0.01 } }), B = pp.beliefs;
+  const a = hold(B, [0, 1, 0], [[0, 0.3]]), b = hold(B, [0, -1, 0], [[0, 0.3]]), h = 40;
+  const r0 = share(B, 0, b) / share(B, 0, a), f0 = B.folk(0) / share(B, 0, a);
+  B.substep(h, B.index());
+  assert.ok(Math.abs(share(B, 0, b) / share(B, 0, a) - r0 * Math.exp(0.01 * h)) < 1e-9);
+  assert.ok(Math.abs(B.folk(0) / share(B, 0, a) - f0 * Math.exp(0.01 * (1 - (1 + FOLK[1]) / 2) * h)) < 1e-9, 'the folk religion among them');
+});
+
+test("a state pulls its people toward its rulers' faith, exactly, and the ethnic pole resists among its own", () => {
+  const P = { ...QUIET, P_STATE: 0.03, R_ETH: 0.8, R_QUIET: 0 };
+  const pp = line({ params: P }), B = pp.beliefs, n = pp.nL;
+  const R = hold(B, [1, 1, 1], [[0, 0.6], [1, 0.2]]);   // universal, missionary, established: the rulers'
+  const e = hold(B, [-1, 0, 0], [[1, 0.4]]), u = hold(B, [1, 0, 0], [[2, 0.4]]);
+  pp.pol = { live: [0], list: [{ cap: 0, kap: 0.5 }], owner: c => (c <= 2 ? 0 : -1), s: new Float64Array(3 * n).fill(1), d: new Float64Array(n).fill(1), flux: null };
+  B.rulers(0);
+  assert.equal(B.rb.get(0), R, "the capital's largest founded");
+  const h = 20, p = P.P_STATE * 0.5;   // κ × held, the rulers' e⁺ m_R A_R all 1
+  const e0 = share(B, 1, e), u0 = share(B, 2, u);
+  B.substep(h, B.index());
+  assert.ok(Math.abs(share(B, 1, e) - e0 * Math.exp(-p * (1 - 0.8) * h)) < 1e-12, 'the ethnic pole among its own keeps 1 − R_ETH');
+  assert.ok(Math.abs(share(B, 2, u) - u0 * Math.exp(-p * h)) < 1e-12, 'a universal one has no retention');
+  assert.equal(share(B, 4, R), 0, 'no pull outside the state');
+});
+
+test('founded beliefs are born only past writing, their forms in [−1, 1]', () => {
+  const P = { B_H0: 50, R_SPR: 0 };
+  const before = line({ n: 20, N: 1e6, zl: PEOPLE.Z_ID0 - 0.01, params: P });
+  for (let y = 0; y < 50; y++) { before.t += 10; before.beliefs.step(10); }
+  assert.equal(before.beliefs.born, 0);
+  const after = line({ n: 20, N: 1e6, zl: PEOPLE.Z_ID0 + 1, params: P });
+  for (let y = 0; y < 5; y++) { after.t += 10; after.beliefs.step(10); }
+  assert.ok(after.beliefs.born > 0);
+  for (const q of after.beliefs.list) for (let f = 0; f < NF; f++) assert.ok(q.x[f] >= -1 && q.x[f] <= 1);
+});
+
+test('a seeded run repeats', () => {
+  const run = () => {
+    const pp = line({ n: 12, N: 1e6, zl: PEOPLE.Z_ID0 + 1, params: { B_H0: 20 } });
+    for (let y = 0; y < 30; y++) { pp.t += 10; pp.beliefs.step(10); }
+    return [Array.from(pp.beliefs.id), Array.from(pp.beliefs.s), pp.beliefs.born];
+  };
+  assert.deepEqual(run(), run());
+});

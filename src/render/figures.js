@@ -560,7 +560,83 @@ export function statesCaption(st) {
 }
 
 /**
- * Fig. 10, the people's ages (docs/MODEL.md): the world's people in five-year groups
+ * Fig. 10, the faiths (src/engine/peoplefit.js `mullerOf`; a Muller plot, as the evolutionary biologists draw a
+ * population's lineages): each founded belief's share of the world's people as a band in its Faiths-map hue and
+ * tone, on Fig. 8's axis as Fig. 9's; each daughter drawn inside her mother's band (her mother's share split
+ * about her), the roots stacked west to east by their birthplaces, each band parted from the next by a hairline of
+ * paper; the beliefs too small to draw singly a graphite wash above them, up to the share any founded belief holds;
+ * the folk religion is the paper above that.
+ */
+export function drawFaiths(canvas, mu, fig, pal) {
+  const { ctx, w, h } = setup(canvas);
+  if (!mu || !fig || mu.x.length < 2) return;
+  const left = 30, right = w - 8, top = 8, bot = h - 20, R = mu.R, m = mu.x.length;
+  const X = x => left + (fig.x0 - x) / Math.max(1e-9, fig.x0 - fig.x1) * (right - left), Y = v => bot - v * (bot - top);
+  ctx.strokeStyle = alpha(pal.text, 0.4); ctx.lineWidth = 1;
+  let lastLab = -1e9;
+  for (let d = Math.floor(fig.x0); d >= Math.ceil(fig.x1); d--) {
+    const x = X(d);
+    ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, bot); ctx.lineTo(Math.round(x) + 0.5, bot + 3); ctx.stroke();
+    if (x - lastLab > 34 && (d % 3 === 0 || fig.x0 - fig.x1 < 7)) { label(ctx, before(d), x, bot + 11, pal.muted, 'center', 10.5); lastLab = x; }
+  }
+  for (const v of [0, 0.5, 1]) {
+    const y = Y(v);
+    ctx.strokeStyle = alpha(pal.text, v === 0 ? 0.4 : 0.08);
+    ctx.beginPath(); ctx.moveTo(left, Math.round(y) + 0.5); ctx.lineTo(right, Math.round(y) + 0.5); ctx.stroke();
+    label(ctx, `${Math.round(100 * v)}%`, left - 4, y, pal.muted, 'right', 10);
+  }
+  // Each row's clade (its share and its descendants'), then its two halves about its daughters, column by column.
+  const kids = Array.from({ length: R }, () => []);
+  for (let r = 0; r < R; r++) if (mu.par[r] >= 0) kids[mu.par[r]].push(r);
+  const clade = new Float32Array(m * R), lo = new Float32Array(m * R), mid = new Float32Array(m * R), hi = new Float32Array(m * R), base = new Float32Array(m);
+  for (let c = 0; c < m; c++) {
+    for (let r = R - 1; r >= 0; r--) { let v = mu.n[c * R + r]; for (const k of kids[r]) v += clade[c * R + k]; clade[c * R + r] = v; }
+    const put = (r, y0) => {
+      const own = mu.n[c * R + r], o = c * R + r;
+      lo[o] = y0; mid[o] = y0 + own / 2;
+      let y = mid[o];
+      for (const k of kids[r]) { put(k, y); y += clade[c * R + k]; }
+      hi[o] = y;
+      return y + own / 2;
+    };
+    let y = 0;
+    for (let r = 0; r < R; r++) if (mu.par[r] < 0) y = put(r, y);
+    base[c] = y;
+  }
+  const band = (a, b, fill) => {
+    ctx.fillStyle = fill; ctx.beginPath();
+    for (let c = 0; c < m; c++) { const x = X(mu.x[c]), y = Y(a(c)); if (c) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    for (let c = m - 1; c >= 0; c--) ctx.lineTo(X(mu.x[c]), Y(b(c)));
+    ctx.closePath(); ctx.fill();
+  };
+  const edges = [];
+  for (let r = 0; r < R; r++) {
+    let any = false;
+    for (let c = 0; c < m; c++) if (mu.n[c * R + r] > 0) { any = true; break; }
+    if (!any) continue;
+    const t = mu.tones ? mu.tones[r] : 0, ink = alpha(idHue(mu.rows[r], pal.dark, t, 0), Math.min(1, 0.62 * (1 + 0.3 * t)));
+    band(c => lo[c * R + r], c => mid[c * R + r], ink);
+    band(c => hi[c * R + r], c => lo[c * R + r] + clade[c * R + r], ink);
+    edges.push(c => lo[c * R + r] + clade[c * R + r]);
+    if (kids[r].length) edges.push(c => mid[c * R + r], c => hi[c * R + r]);
+  }
+  band(c => base[c], c => Math.max(base[c], mu.held[c]), alpha(pal.text, 0.12));
+  ctx.strokeStyle = pal.canvas; ctx.lineWidth = 0.75;
+  for (const e of edges) {
+    ctx.beginPath();
+    for (let c = 0; c < m; c++) { const x = X(mu.x[c]), y = Y(e(c)); if (c) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+}
+
+/** Fig. 10's caption: the effective number of founded beliefs, the largest's share of the people, the folk religion's. */
+export function faithsCaption(mu) {
+  if (!mu) return 'Faiths';
+  return `Faiths · ${mu.nEff.toFixed(1)} effective · the largest ${Math.round(100 * mu.top)}% of the people · ${Math.round(100 * mu.folk)}% the folk religion`;
+}
+
+/**
+ * Fig. 11, the people's ages (docs/MODEL.md): the world's people in five-year groups
  * (src/engine/people.js `pyramid`, each a share of everyone on Earth), ages up the side, as bars in
  * the accent; the pre-industrial reference (births B_PRE, no growth) a graphite step outline behind
  * them, so the transition reads as the shape moving off it; the working ages (15–64) bracketed.
@@ -598,7 +674,7 @@ export function drawAges(canvas, pyr, ref, pal) {
   label(ctx, '15–64', xb + 4, (y0 + y1) / 2, pal.muted, 'left', 10, true);
 }
 
-/** Fig. 10's caption: the median age, the share 65 and over, and the working ages'. */
+/** Fig. 11's caption: the median age, the share 65 and over, and the working ages'. */
 export function agesCaption(pyr) {
   if (!pyr || !pyr.length) return 'Ages';
   let acc = 0, med = 0, old = 0, work = 0;

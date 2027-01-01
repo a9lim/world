@@ -188,23 +188,23 @@ fn toView(p: vec3f) -> vec3f {
   o.vp = vec4f(v, 0.0);
   // The People view's peoples (Peoples.drawn): on the Culture map the largest way's identity in the
   // tides' varying, the second's in Knowledge's and the pasture's (none of them drawn there); the
-  // States map's two bands in the tides' (Polities.drawn); on Settlement and Density the fishers'
-  // parcels in the tides' x.
-  let cult = u.mode.x > 9.5 && u.mode.x < 11.5;
-  let seaV = u.mode.x > 11.5;
+  // States map's two bands in the tides' (Polities.drawn), the Faiths map's the same way (Beliefs.drawn);
+  // on Settlement and Density the fishers' parcels in the tides' x.
+  let bandM = (u.mode.x > 10.5 && u.mode.x < 11.5) || (u.mode.x > 12.5 && u.mode.x < 13.5);
+  let cult = (u.mode.x > 9.5 && u.mode.x < 11.5) || bandM;
+  let seaV = u.mode.x > 11.5 && u.mode.x < 12.5;
   let id1 = ident[4u * vi + 1u];
   o.wp = vec4f(p, select(past[vi].x, id1.w, cult));
   o.c = c;
-  // (The zones' first eight, read only on the Zones map, carry on the States map Polities.drawn's third and
-  // fourth vec4s: its last two bands.)
-  let stM = u.mode.x > 10.5 && u.mode.x < 11.5;
-  o.z0 = select(z0, ident[4u * vi + 2u], stM); o.z1 = select(z1, ident[4u * vi + 3u], stM); o.z2 = z2; o.z3 = z3;
+  // (The zones' first eight, read only on the Zones map, carry on the States and Faiths maps their fields'
+  // third and fourth vec4s: the last two bands.)
+  o.z0 = select(z0, ident[4u * vi + 2u], bandM); o.z1 = select(z1, ident[4u * vi + 3u], bandM); o.z2 = z2; o.z3 = z3;
   o.iv = iv;                           // the ice's flow in the globe's frame, as long as its sliding share; its speed
   // The weather's fields, in its charts; in the Air and People maps (which draw no weather) coal's
   // sulfate's optical depth, its haze where the winds carry it, and the knowledge, its lag and the
   // works (People.drawnB; the vertex has no varyings to spare). In the Sea map (no tide) the tide's
   // carries the upwelling and the sinking.
-  o.wx = select(wx, vec4f(sulf[vi].x * u.steam.y, select(past[vi].yzw, id1.xyz, cult)), u.mode.x > 5.5 && u.mode.x < 11.5);
+  o.wx = select(wx, vec4f(sulf[vi].x * u.steam.y, select(past[vi].yzw, id1.xyz, cult)), (u.mode.x > 5.5 && u.mode.x < 11.5) || bandM);
   o.td = select(select(select(td, vec4f(ident[4u * vi + 2u].x, td.yzw), u.mode.x > 6.5 && u.mode.x < 8.5), ident[4u * vi], cult), vec4f(sulf[vi].yz, 0.0, td.w), seaV);
   // The lakes eased from the last drawn to the new here (linear, so as the fragments would), which
   // leaves room beside them for the sea's ice (c holds the land's snow) and their tint.
@@ -529,12 +529,13 @@ fn contour(x: f32, fx: f32) -> f32 {
   let wxHum = u.mode.x > 3.5 && u.mode.x < 4.5;
   let tides = u.mode.x > 4.5 && u.mode.x < 5.5;
   let air = u.mode.x > 5.5 && u.mode.x < 6.5;
-  let folkV = u.mode.x > 6.5 && u.mode.x < 11.5;   // the People view: its Settlement map (7), Density map (8), Knowledge map (9), Culture map (10) or States map (11)
+  let folkF = u.mode.x > 12.5 && u.mode.x < 13.5;  // Faiths
+  let folkV = (u.mode.x > 6.5 && u.mode.x < 11.5) || folkF;   // the People view: its Settlement map (7), Density map (8), Knowledge map (9), Culture map (10), States map (11) or Faiths map (13)
   let folkD = u.mode.x > 7.5 && u.mode.x < 8.5;
   let folkK = u.mode.x > 8.5 && u.mode.x < 9.5;
-  let folkU = u.mode.x > 9.5 && u.mode.x < 11.5;   // Culture or States: identities on a chart's base
+  let folkU = (u.mode.x > 9.5 && u.mode.x < 11.5) || folkF;   // Culture, States or Faiths: identities on a chart's base
   let folkS = u.mode.x > 10.5 && u.mode.x < 11.5;  // States
-  let seaM = u.mode.x > 11.5;       // the Climate view's Sea chart
+  let seaM = u.mode.x > 11.5 && u.mode.x < 12.5;   // the Climate view's Sea chart
   let folkC = folkD || folkK || folkU;   // the People maps on a chart's base
   // The tide: its harmonic per unit equilibrium tide, scaled (η = C cos ωt + S sin ωt, m).
   let tz = i.td.xy * u.tide2.x;
@@ -855,6 +856,30 @@ fn contour(x: f32, fx: f32) -> f32 {
       let fill = mw.x * idWheel(atan2(v0.y, v0.x), tb.x, dark, 0.0) + mw.y * idWheel(atan2(v1.y, v1.x), tb.y, dark, 0.0)
                + mw.z * idWheel(atan2(v2.y, v2.x), tb.z, dark, 0.0) + mw.w * idWheel(atan2(v3.y, v3.x), tb.w, dark, 0.0);
       pland = mix(pland, fill, a * (1.0 + 0.3 * dot(mw, tb)) * smoothstep(0.3, 0.8, F) * edge * had);
+    } else if (folkF) {
+      // Faiths: each place's founded beliefs as a mosaic (Beliefs.drawn), each tessera one belief's look, drawn by
+      // the place's shares (a second hash of the tessera against their running sum), so a place one faith holds is
+      // solid and a mixed one reads as its mixture, tile by tile; the rest the folk religion, the Culture map's hue
+      // (the place's largest way's), faint. The bands are the States map's (Beliefs.bands parts beliefs that meet),
+      // each band's look its hue's direction and its tone its length (1.5 + ½ the tone) over its share. The wash
+      // ends in a line where the peopled field passes ½, as the States map's.
+      let had = explored * (1.0 - sheet);
+      let H = i.wx.y;
+      let hn = max(H, 1e-3);
+      let edge = clamp(0.5 + (H - 0.5) / max(fwidth(H), 1e-3), 0.0, 1.0);
+      let wb = vec4f(i.wp.w, i.z0.z, i.z0.w, i.z1.z) / hn;
+      let fpick = fract(tess * 61.73 + 0.29);
+      let fcw = vec4f(wb.x, wb.x + wb.y, wb.x + wb.y + wb.z, wb.x + wb.y + wb.z + wb.w);
+      var fv = vec2f(0.0);
+      var fwv = 1.0;
+      if (fpick < fcw.x) { fv = i.td.xy; fwv = wb.x; } else if (fpick < fcw.y) { fv = i.td.zw; fwv = wb.y; } else if (fpick < fcw.z) { fv = i.z0.xy; fwv = wb.z; } else if (fpick < fcw.w) { fv = i.z1.xy; fwv = wb.w; }
+      let fh = i.wx.zw / hn;
+      if (fpick < fcw.w) {
+        let tb = clamp(2.0 * (length(fv) / max(fwv * hn, 1e-3) - 1.5), -1.0, 1.0);
+        pland = mix(pland, idWheel(atan2(fv.y, fv.x), tb, dark, 0.0), select(0.42, 0.48, dark) * (1.0 + 0.3 * tb) * edge * had);
+      } else {
+        pland = mix(pland, idWheel(atan2(fh.y, fh.x), 0.0, dark, 1.0), 0.16 * smoothstep(0.3, 0.8, length(fh)) * edge * had);
+      }
     } else if (folkU) {
       // Culture: each place's largest way of life's identity drawn directly, as Miasma draws a strain: a
       // hatch at the torus's first angle (over 180°) in the hue of its second (a wheel), over a wash of
@@ -1210,7 +1235,7 @@ export async function createGlobe(canvas, mesh, coarse, device) {
       const dprNow = w / Math.max(1, canvas.clientWidth || w);
       const freq = 2 ** Math.round(Math.log2(Math.max(8, rPx / dprNow / 14)));
       const wxm = { pressure: 2, temperature: 3, humidity: 4 }[mode.wx || 'pressure'];
-      uni.set([mode.view === 'climate' ? (mode.cl === 'air' ? 6 : mode.cl === 'sea' ? 12 : 1) : mode.view === 'weather' ? wxm : mode.view === 'tides' ? 5 : mode.view === 'people' ? (mode.pm === 'density' ? 8 : mode.pm === 'knowledge' ? 9 : mode.pm === 'culture' ? 10 : mode.pm === 'states' ? 11 : 7) : 0, freq, dprNow, rPx], 44);
+      uni.set([mode.view === 'climate' ? (mode.cl === 'air' ? 6 : mode.cl === 'sea' ? 12 : 1) : mode.view === 'weather' ? wxm : mode.view === 'tides' ? 5 : mode.view === 'people' ? (mode.pm === 'density' ? 8 : mode.pm === 'knowledge' ? 9 : mode.pm === 'culture' ? 10 : mode.pm === 'states' ? 11 : mode.pm === 'faiths' ? 13 : 7) : 0, freq, dprNow, rPx], 44);
       put(48, palette.inks.viridian); put(52, palette.inks.ochre); put(56, palette.inks.sap); put(60, palette.inks.verdigris); put(64, palette.inks.indigo);
       uni[51] = palette.dark ? 1 : 0;
       put(68, palette.inks.sienna); put(72, palette.inks.violet);

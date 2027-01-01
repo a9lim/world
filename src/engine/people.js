@@ -226,6 +226,7 @@ import { Peoples, wrap } from './peoples.js';
 import { Polities, KP as KPOL } from './polities.js';
 import { Classes } from './classes.js';
 import { Pathogens } from './pathogens.js';
+import { Beliefs } from './beliefs.js';
 import { COHORTS, MIG, stableMig, stable, stableLookup, stepPyramid, stepTables, ageClock, settle, reference } from './cohorts.js';
 import { fastExpNeg, fastSig, fastPartialG } from './fastmath.js';
 
@@ -800,6 +801,22 @@ export const PEOPLE = {
   // states holding HIST_MIN of the world's people or more, the HIST_K largest; past HIST_MAX entries the
   // oldest half is thinned to every other.
   DT_HIST: 50, DT_HIST_IND: 5, HIST_MIN: 1e-3, HIST_K: 48, HIST_MAX: 600,
+  // Beliefs (src/engine/beliefs.js; the values speculation): the step and its substep (yr); births only past
+  // writing, ramping up over B_WWR (1 − e^{−(z_L − Z_ID0)/B_WWR}), B_H0 a million people a year × (1 + B_CRIS shock + B_MEET meeting) × (1 +
+  // B_URB × the city's share), each B_N0 founders or B_FC of its city's people (at most B_SHARE of its place), its forms drawn B_SIG (an angle)
+  // about its place's, its parents the founded beliefs holding B_PAR there; a share below B_SMIN let go, a lineage
+  // below N_DEAD gone. Contact: R_SPR a year, the outside's weight W_OUT against a place's own, the market's W_MKT
+  // and the trade partners' W_RT within it, mission's floor B_M0. A state's pull P_STATE × κ × its share × its rulers' forms'; the ethnic
+  // and quiet poles' resistance R_ETH, R_QUIET, the folk religion's R_FOLK; rulers take a founded faith at their capital
+  // at B_CONV × its share there (× 1 − their own's, if founded) a year. A belief is given a look at N_LOOK holders. Fitness a year: mission's cost K_MIS, the ethnic pole among its own
+  // K_ETH, shocks' discredit K_SH (a shock S_WAR × the share changing hands a year + S_PLG × the excess dead a person
+  // a year; K_SH = K_EST/0.05, so a crisis place's pay to dissent matches a held state's to its church: at 0.05 the
+  // dissent pole held no one in four draws), a state's rule K_EST for its own established belief and K_SUP against dissenters and proselytizers of
+  // another.
+  DT_BEL: 10, H_BEL: 10, B_WWR: 0.1, B_H0: 0.005, B_CRIS: 5, B_MEET: 2, B_URB: 4, B_N0: 1000, B_FC: 0.01, B_SHARE: 0.1, B_SIG: 1.2,
+  B_PAR: 0.1, B_SMIN: 1e-3, N_DEAD: 300, R_SPR: 0.05, W_OUT: 0.5, W_MKT: 0.5, W_RT: 0.5, B_M0: 0.5,
+  P_STATE: 0.03, R_ETH: 0.8, R_QUIET: 0.6, K_MIS: 0.006, K_ETH: 0.004, K_SH: 0.2, K_EST: 0.01, K_SUP: 0.01,
+  S_WAR: 5, S_PLG: 5, R_FOLK: 0.3, B_CONV: 0.3, N_LOOK: 1e5,
   BETA_CITY: 1.15, S_CITY_REF: 2e4, DT_PLACES: 25,   // cities' minds (synthesis on urban scaling, innovation ∝ N^β, β ~1.15–1.25: Bettencourt and others 2007, from memory): a city dweller's ideas × (its city's size/S_CITY_REF)^{β−1}, the world's minds kept (normalized over everyone), so the loop runs faster where cities are large; the cities placed again in the step every DT_PLACES years
   // Where ideas go (synthesis, a9; the size speculation): a place's new ideas are shared between the
   // domains, learning's share ½ − TILT among those who feed themselves (foragers, herders, fishers,
@@ -1563,6 +1580,7 @@ export class People {
     this.classes = new Classes(this);
     // Pathogens (src/engine/pathogens.js): what people catch from their animals and each other.
     this.pathogens = new Pathogens(this); this.disD = 0;
+    this.beliefs = new Beliefs(this);
   }
 
   /** The ending, by chance on two axes (a9): aligned, misaligned or paused; Earth preserved or sacrificed. */
@@ -2946,6 +2964,9 @@ export class People {
     this.pol.step(dt);
     if (this.debug) this.check('states');
     lap('states');
+    // Beliefs (src/engine/beliefs.js): faiths founded, spread, converted, ended; read back by nothing yet.
+    this.beliefs.step(dt);
+    lap('beliefs');
     // Farming and its soil, industry's spread, the record.
     this.farming(dt);
     this.soilStep(dt);
@@ -3054,7 +3075,7 @@ export class People {
     const pol = this.pol, T = ids.T, eps = this.P.ID_EPS;
     const xs = this.dEdges || (this.dEdges = { e: new Int32Array(F.m), c: new Int32Array(F.m), d: new Int32Array(F.m), k: new Float64Array(F.m), fw: new Float64Array(F.m), bk: new Float64Array(F.m), gc: new Float64Array(F.m), gd: new Float64Array(F.m) });
     const xe = xs.e, xc = xs.c, xd = xs.d, xk = xs.k, fw = xs.fw, bk = xs.bk, gC = xs.gc, gD = xs.gd, Fa = F.a, Fb = F.b, Fk = F.k, Fh = F.hop;
-    const nat = pol ? pol.nat : null, P = this.P, kch = P.K_CHAIN, pg = this.pathogens, sea = this.dSea && this.dSea.length === 2 * F.m ? this.dSea : (this.dSea = new Float64Array(2 * F.m).fill(1));
+    const nat = pol ? pol.nat : null, P = this.P, kch = P.K_CHAIN, pg = this.pathogens, bel = this.beliefs, sea = this.dSea && this.dSea.length === 2 * F.m ? this.dSea : (this.dSea = new Float64Array(2 * F.m).fill(1));
     const seaT = this.dSeaT && this.dSeaT.length === F.m ? this.dSeaT : (this.dSeaT = new Float64Array(F.m).fill(-Infinity));
     const rateC = this.dRate || (this.dRate = new Float64Array(nL));
     for (let q = 0; q < na; q++) rateC[act[q]] = 0;
@@ -3145,11 +3166,11 @@ export class People {
         const c = xc[x], d = xd[x], hop = x >= nxLand;
         if (net > 0) {
           const t = T[c];
-          if (net > eps * t || !(t > 0)) { ids.carry(d, c, net); if (hasPg) pg.flow(d, c, net); }
+          if (net > eps * t || !(t > 0)) { ids.carry(d, c, net); bel.carry(d, c, net); if (hasPg) pg.flow(d, c, net); }
           if (hop && pol) pol.carry(d, c, net);
         } else {
           const fl = -net, t = T[d];
-          if (fl > eps * t || !(t > 0)) { ids.carry(c, d, fl); if (hasPg) pg.flow(c, d, fl); }
+          if (fl > eps * t || !(t > 0)) { ids.carry(c, d, fl); bel.carry(c, d, fl); if (hasPg) pg.flow(c, d, fl); }
           if (hop && pol) pol.carry(c, d, fl);
         }
         fw[x] = 0; bk[x] = 0;
@@ -3188,10 +3209,10 @@ export class People {
           let zc, zl;
           if (flux > 0) {
             zc = Z[d]; zl = ZL[d];
-            const t = T[c]; if (flux > eps * t || !(t > 0)) { ids.carry(d, c, flux); pg.flow(d, c, flux); }
+            const t = T[c]; if (flux > eps * t || !(t > 0)) { ids.carry(d, c, flux); bel.carry(d, c, flux); pg.flow(d, c, flux); }
           } else {
             zc = Z[c]; zl = ZL[c];
-            const t = T[d]; if (-flux > eps * t || !(t > 0)) { ids.carry(c, d, -flux); pg.flow(c, d, -flux); }
+            const t = T[d]; if (-flux > eps * t || !(t > 0)) { ids.carry(c, d, -flux); bel.carry(c, d, -flux); pg.flow(c, d, -flux); }
           }
           dN[c] += flux; dN[d] -= flux; dZ[c] += flux * zc; dZ[d] -= flux * zc; dL[c] += flux * zl; dL[d] -= flux * zl;
         }
@@ -3204,11 +3225,11 @@ export class People {
           let zc, zl;
           if (flux > 0) {
             zc = Z[d]; zl = ZL[d];
-            const t = T[c]; if (flux > eps * t || !(t > 0)) { ids.carry(d, c, flux); pg.flow(d, c, flux); }
+            const t = T[c]; if (flux > eps * t || !(t > 0)) { ids.carry(d, c, flux); bel.carry(d, c, flux); pg.flow(d, c, flux); }
             if (pol) pol.carry(d, c, flux);
           } else {
             zc = Z[c]; zl = ZL[c];
-            const t = T[d]; if (-flux > eps * t || !(t > 0)) { ids.carry(c, d, -flux); pg.flow(c, d, -flux); }
+            const t = T[d]; if (-flux > eps * t || !(t > 0)) { ids.carry(c, d, -flux); bel.carry(c, d, -flux); pg.flow(c, d, -flux); }
             if (pol) pol.carry(c, d, -flux);
           }
           dN[c] += flux; dN[d] -= flux; dZ[c] += flux * zc; dZ[d] -= flux * zc; dL[c] += flux * zl; dL[d] -= flux * zl;
@@ -3246,7 +3267,7 @@ export class People {
       if (!(x > 0)) continue;
       const nb = N[b];
       Z[b] = (nb * Z[b] + x * Z[c]) / (nb + x); ZL[b] = (nb * ZL[b] + x * ZL[c]) / (nb + x);
-      if (x > eps * nb || !(nb > 0)) { this.ids.carry(c, b, x); this.pathogens.mix(c, b, x, nb); }
+      if (x > eps * nb || !(nb > 0)) { this.ids.carry(c, b, x); this.beliefs.carry(c, b, x); this.pathogens.mix(c, b, x, nb); }
       N[b] = nb + x;
     }
     N[c] -= g; this.fled = (this.fled || 0) + g;
@@ -3445,7 +3466,7 @@ export class People {
           if (!(y > 0)) continue;
           const nd = N[d];
           Z[d] = (nd * Z[d] + y * Z[c]) / (nd + y); ZL[d] = (nd * ZL[d] + y * ZL[c]) / (nd + y);
-          if (y > eps * nd || !(nd > 0)) { this.ids.carry(c, d, y); this.pathogens.mix(c, d, y, nd); }
+          if (y > eps * nd || !(nd > 0)) { this.ids.carry(c, d, y); this.beliefs.carry(c, d, y); this.pathogens.mix(c, d, y, nd); }
           N[d] = nd + y;
         }
       }
@@ -3612,6 +3633,7 @@ export class People {
         Z[c] = (nc * Z[c] + x * mZ[s]) / (nc + x); ZL[c] = (nc * ZL[c] + x * mZL[s]) / (nc + x);
         if (x > eps * nc || !(nc > 0)) {
           if (ids) ids.send(a, c, x);
+          if (this.beliefs) this.beliefs.send(a, c, x);
           pg.mix(a, c, x, nc);
           if (pol) pol.carry(a, c, x);
         }
@@ -3673,7 +3695,7 @@ export class People {
       const n = Math.min(P.FOUNDERS, 0.1 * N[c]);
       this.pathogens.mix(c, d, n, N[d]);
       Z[d] = (N[d] * Z[d] + n * Z[c]) / (N[d] + n); ZL[d] = (N[d] * ZL[d] + n * ZL[c]) / (N[d] + n); N[d] += n; N[c] -= n;
-      this.ids.carry(c, d, n); this.pol.carry(c, d, n);
+      this.ids.carry(c, d, n); this.beliefs.carry(c, d, n); this.pol.carry(c, d, n);
     }
   }
 

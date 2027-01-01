@@ -122,3 +122,40 @@ export function histomapOf(p, fig, n = 240) {
   const last = p.history.at(-1) || {};
   return { x, n: out, held, rows: ks.map(k => meta[k].h), tones: ks.map(k => meta[k].t || 0), R, states: last.states || 0, top: last.stTop || 0, heldNow: last.stHeld || 0 };
 }
+
+/**
+ * Fig. 10's data (a Muller plot): each founded belief's share of the world's people on Fig. 8's axis, from the
+ * beliefs' record (src/engine/beliefs.js, `snapshot`), at most n columns, each the last snapshot before its x. The
+ * beliefs as rows in their descent's order (each after its nearest recorded ancestor by first parent, the roots west
+ * to east by their birthplaces), `par` each row's parent row (−1 a root), so the figure can draw a daughter inside
+ * her mother's band; `n` row-major, a column's rows; `held` each column's share any founded belief holds (the rest
+ * the folk religion). Null before a belief is recorded or before Fig. 8 has its axis.
+ */
+export function mullerOf(p, fig, n = 240) {
+  const hist = p.beliefs.hist;
+  if (!fig || !hist.length) return null;
+  const ts = hist.map(s => s.t), cols = [];
+  for (let k = 0; k <= n; k++) {
+    const x = fig.x0 + (fig.x1 - fig.x0) * k / n, i = before(ts, fig.tStar - Math.pow(10, x));
+    if (i < 0 || (cols.length && cols.at(-1) === i)) continue;
+    cols.push(i);
+  }
+  if (cols.length < 2) return null;
+  const meta = p.beliefs.histBeliefs(), list = p.beliefs.list, ks = [...new Set(cols.flatMap(i => Array.from(hist[i].k)))];
+  const rec = new Set(ks), up = k => { let a = list[k].parents.length ? list[k].parents[0] : -1; while (a >= 0 && !rec.has(a)) a = list[a].parents.length ? list[a].parents[0] : -1; return a; };
+  const kids = new Map(), roots = [];
+  for (const k of ks) { const a = up(k); if (a < 0) roots.push(k); else { if (!kids.has(a)) kids.set(a, []); kids.get(a).push(k); } }
+  roots.sort((a, b) => meta[a].lon - meta[b].lon || a - b);
+  const order = [], parOf = new Map(), walk = (k, a) => { parOf.set(k, a); order.push(k); for (const c of (kids.get(k) || []).sort((x, y) => meta[x].born - meta[y].born || x - y)) walk(c, k); };
+  for (const r of roots) walk(r, -1);
+  const row = new Map(order.map((k, r) => [k, r])), R = order.length;
+  const x = new Float32Array(cols.length), out = new Float32Array(cols.length * R), held = new Float32Array(cols.length);
+  cols.forEach((i, c) => {
+    const s = hist[i];
+    x[c] = Math.log10(fig.tStar - s.t); held[c] = s.all > 0 ? (s.held ?? 0) / s.all : 0;
+    for (let j = 0; j < s.k.length; j++) out[c * R + row.get(s.k[j])] = s.all > 0 ? s.n[j] / s.all : 0;
+  });
+  const B = p.beliefs;
+  return { x, n: out, held, rows: order.map(k => meta[k].h), tones: order.map(k => meta[k].t || 0), par: Int32Array.from(order, k => parOf.get(k) >= 0 ? row.get(parOf.get(k)) : -1), R,
+    nEff: B.nEff || 0, top: B.topShare || 0, folk: B.folkShare ?? 1 };
+}

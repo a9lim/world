@@ -2,7 +2,7 @@
 
 The work ahead, the work outside it, the ideas, and a short record of what landed (the commits keep its detail, `docs/MODEL.md` the current values). Where the model departs from Earth and what's been tried is `docs/CALIBRATION.md`.
 
-Nothing is in flight (2026-12-31): main holds all of it. The order ahead (a9, 2026-12-31): faiths, then the estates and the ideologies, then the climate round, then the game.
+In flight (2026-12-31): faiths' leg 1 on the `faiths` branch, held until a9 merges it. The order ahead (a9, 2026-12-31): faiths, then the estates and the ideologies, then the climate round, then the game.
 
 ## Faiths
 

@@ -63,7 +63,7 @@ async function one(ov, run) {
   const { stream } = await import('../../src/rng.js');
   const { REGIONS } = await import('./earth-score.mjs');
   const pp = new People(await planetFields('earth', 6), ov);
-  pp.rng = stream(`earth/${run}`, 'people'); pp.seaRng = stream(`earth/${run}`, 'people:sea'); pp.ids.rng = stream(`earth/${run}`, 'people:peoples'); pp.pol.rng = stream(`earth/${run}`, 'people:polities'); pp.pathogens.rng = stream(`earth/${run}`, 'people:pathogens');
+  pp.rng = stream(`earth/${run}`, 'people'); pp.seaRng = stream(`earth/${run}`, 'people:sea'); pp.ids.rng = stream(`earth/${run}`, 'people:peoples'); pp.pol.rng = stream(`earth/${run}`, 'people:polities'); pp.pathogens.rng = stream(`earth/${run}`, 'people:pathogens'); pp.beliefs.rng = stream(`earth/${run}`, 'people:beliefs'); pp.beliefs.looks = stream(`earth/${run}`, 'people:beliefs:looks');
   const H = pp.H, deg = 180 / Math.PI, nL = pp.nL, regOf = new Int16Array(nL);
   for (let c = 0; c < nL; c++) { const la = H.lat[c] * deg, lo = H.lon[c] * deg; regOf[c] = REGIONS.findIndex(([, a, b, x, y]) => la >= a && la < b && lo >= x && lo < y); }
   const ev = {}, evText = {};

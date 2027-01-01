@@ -35,7 +35,7 @@ import { stream } from './src/rng.js';
 import { shownU } from './src/render/along.js';
 import { traceBoundaries } from './src/render/lines.js';
 import { succeedRivers } from './src/render/rivers.js';
-import { drawPeople, drawStates, statesCaption, drawAges, agesCaption, drawZonal, drawHypsometry, drawPolarity, drawZoneKey, drawRecord, drawOrbit, drawModel } from './src/render/figures.js';
+import { drawPeople, drawStates, statesCaption, drawFaiths, faithsCaption, drawAges, agesCaption, drawZonal, drawHypsometry, drawPolarity, drawZoneKey, drawRecord, drawOrbit, drawModel } from './src/render/figures.js';
 import { ECONOMY, economyOf, economyCaption, count, sci } from './src/render/economy.js';
 import { systemOf, systemCaption, drawSystem } from './src/render/system.js';
 import { solarSystem } from './src/engine/solar.js';
@@ -74,6 +74,7 @@ const els = {
   figHyps: $('fig-hyps'), capHyps: $('cap-hyps'), figPol: $('fig-pol'), capPol: $('cap-pol'),
   figModel: $('fig-model'), capModel: $('cap-model'), figPeople: $('fig-people'), capPeople: $('cap-people'),
   figStates: $('fig-states'), capStates: $('cap-states'), figStatesWrap: $('fig-states-wrap'),
+  figFaiths: $('fig-faiths'), capFaiths: $('cap-faiths'), figFaithsWrap: $('fig-faiths-wrap'),
   figAges: $('fig-ages'), capAges: $('cap-ages'),
   figSystem: $('fig-system'), capSystem: $('cap-system'), figSystemWrap: $('fig-system-wrap'),
 };
@@ -110,7 +111,7 @@ let tide = null;
 // planet's clock; the tide's phases follow from them (its bulge sits under the Moon).
 const skyClock = { years: null, theta: 0, lamM: 0, thetaShown: 0 };
 const stars = makeStars(seed), starDist = starDistances(seed, stars);
-const solar = solarSystem(seed, isEarth(seed));   // the planet's solar system: today's on `earth`, else seeded (Fig. 11, the people off-world)
+const solar = solarSystem(seed, isEarth(seed));   // the planet's solar system: today's on `earth`, else seeded (Fig. 12, the people off-world)
 // The Moon's face (today's Earth's near side, or basins seeded with the planet) and the Sun's cycle's
 // phase at year 0 (today's Earth's: cycle 25 just past its maximum in 2025, from memory; else seeded).
 const moonFaceOf = moonFace(seed, isEarth(seed)), solarPhase = isEarth(seed) ? 0.5 : stream(seed, 'sun').uniform();
@@ -678,7 +679,7 @@ function setDial(v) { els.dial.value = String(v); clampDial(); syncDial(); }
 const WX_TOP = -2.1;          // log₁₀ yr/s: ~2.9 days a second
 const EARTH_DIAL = -0.3;      // log₁₀ yr/s: today's Earth opens at half a year a second
 const GROUP = { relief: 'relief', climate: 'relief', weather: 'weather', tides: 'weather', people: 'people' };
-const MAPS = { relief: ['relief', 'zones', 'air', 'sea'], weather: ['pressure', 'temperature', 'humidity', 'tides'], people: ['settlement', 'density', 'knowledge', 'culture', 'states'] };
+const MAPS = { relief: ['relief', 'zones', 'air', 'sea'], weather: ['pressure', 'temperature', 'humidity', 'tides'], people: ['settlement', 'density', 'knowledge', 'culture', 'states', 'faiths'] };
 const lastMap = { relief: 'relief', weather: 'pressure', people: 'settlement' };
 const mapOf = () => view === 'climate' ? clMode : view === 'weather' ? wxMode : view === 'tides' ? 'tides' : view === 'people' ? pmMode : 'relief';
 function clampDial() { if (GROUP[view] === 'weather' && +els.dial.value > WX_TOP) els.dial.value = String(WX_TOP); }
@@ -732,14 +733,14 @@ function setView(v) {
   drawDirty = true;
   caption(true);
 }
-/** The Culture map's fields or the States map's into the globe's (they share its buffer). */
-function peopleC() { if (globe && people.ids) globe.setPeopleC(pmMode === 'states' && people.st ? people.st : people.ids, people.grid); }
+/** The Culture map's fields, the States map's or the Faiths map's into the globe's (they share its buffer). */
+function peopleC() { if (globe && people.ids) globe.setPeopleC(pmMode === 'states' && people.st ? people.st : pmMode === 'faiths' && people.bel ? people.bel : people.ids, people.grid); }
 /** Show a map by name (MAPS). */
 function setMap(m) {
   if (m === 'zones' || m === 'air' || m === 'sea') { clMode = m; setView('climate'); }
   else if (m === 'pressure' || m === 'temperature' || m === 'humidity') { wxMode = m; setView('weather'); }
   else if (m === 'tides') setView('tides');
-  else if (m === 'settlement' || m === 'density' || m === 'knowledge' || m === 'culture' || m === 'states') { pmMode = m; setView('people'); peopleC(); }
+  else if (m === 'settlement' || m === 'density' || m === 'knowledge' || m === 'culture' || m === 'states' || m === 'faiths') { pmMode = m; setView('people'); peopleC(); }
   else setView('relief');
 }
 /** Show a group at the map it last showed; Weather only where it's live. */
@@ -808,12 +809,12 @@ function startPeople() {
       if (!people.msg && !viewChosen && GROUP[view] !== 'weather') setView('people');
       people.msg = m; people.sent = 0; if (m.events.length) people.events.push(...m.events); caption(false); figuresDirty = true;
     }
-    else if (m.type === 'figure') { people.fig = m.fig; people.pyr = m.pyr; people.pyrRef = m.pyrRef; people.states = m.states; figuresDirty = true; }
+    else if (m.type === 'figure') { people.fig = m.fig; people.pyr = m.pyr; people.pyrRef = m.pyrRef; people.states = m.states; people.faiths = m.faiths; figuresDirty = true; }
     else if (m.type === 'routes') { people.routes = m; drawDirty = true; }
     else if (m.type === 'capitals') { people.capitals = m.caps; drawDirty = true; }
     else if (m.type === 'marks') { people.marks = m; drawDirty = true; }
     else if (m.type === 'drawn') {
-      people.drawn = m.d; people.past = m.l; people.ids = m.c; people.st = m.s; people.zf = m.zf;
+      people.drawn = m.d; people.past = m.l; people.ids = m.c; people.st = m.s; people.bel = m.b; people.zf = m.zf;
       if (globe) { globe.setPeople(m.d, people.grid); globe.setPeopleB(m.l, people.grid); peopleC(); }
       drawDirty = true;
     }
@@ -1075,11 +1076,17 @@ function figures(force) {
     drawStates(els.figStates, people.states, people.fig, pal);
     els.capStates.textContent = statesCaption(people.states);
   }
+  // Fig. 10 once a founded faith is recorded.
+  if (els.figFaithsWrap.hidden !== !people.faiths) els.figFaithsWrap.hidden = !people.faiths;
+  if (people.faiths && visible(els.figFaiths)) {
+    drawFaiths(els.figFaiths, people.faiths, people.fig, pal);
+    els.capFaiths.textContent = faithsCaption(people.faiths);
+  }
   if (visible(els.figAges)) {
     drawAges(els.figAges, people.pyr, people.pyrRef, pal);
     els.capAges.textContent = agesCaption(people.pyr);
   }
-  // Fig. 11 once anything is off-world.
+  // Fig. 12 once anything is off-world.
   const sys = peopleModel() ? systemOf(people.msg) : null;
   if (els.figSystemWrap.hidden !== !sys) els.figSystemWrap.hidden = !sys;
   if (sys && visible(els.figSystem)) {

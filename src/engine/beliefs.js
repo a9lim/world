@@ -171,8 +171,9 @@ export class Beliefs {
       if (k < 0) break;
       const add = f * s[oa + i], j = this.slot(b, k);
       if (j >= 0) {
+        // (A slot held at no share meeting migrants holding none was 0/0 in the mean: the version stays as it was.)
         const w0 = s[ob + j], w = w0 + add;
-        for (let e = 0; e < NF; e++) { const p = NF * (ob + j) + e; x[p] = (x[p] * w0 + x[NF * (oa + i) + e] * add) / w; }
+        if (w > 0) for (let e = 0; e < NF; e++) { const p = NF * (ob + j) + e; x[p] = (x[p] * w0 + x[NF * (oa + i) + e] * add) / w; }
         s[ob + j] = w;
       } else if (add > this.pp.P.B_SMIN) this.admit(b, k, add, x, NF * (oa + i));
     }

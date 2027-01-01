@@ -5364,6 +5364,7 @@ export class People {
         if (!(hd > 0)) continue;
         // Against the hands the place usually has (its holdings sized to them over T_HANDS): its crowding's running mean.
         const x = Ntot[c] / (k * hd);
+        if (!(x > 0 && x < Infinity)) continue;   // a place emptied this step (0/0 below: seen at a farming place the draw emptied), or fed by a trickle
         xb[c] = xb[c] > 0 ? xb[c] + (x - xb[c]) * ah : x;
         gF[c] = Math.pow(Math.min(1, x / xb[c]), 1 - P.LAND_SH);
         work[c] = 1 - (1 - gF[c]) * wol[o + 3] / fd;

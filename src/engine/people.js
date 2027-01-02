@@ -737,7 +737,7 @@ export const PEOPLE = {
   // rental R_FAC, its advantage read over W_AL (in log cost); the markets' sweeps N_SWEEP to TOL_MKT, log prices
   // within ±LP_MAX.
   NU_S: [0.6, 0.5, 0.5, 0.4, 0.5], PHI_E: 0.1, PHI_M: 0.1, K_ORE: 1, K_COAL: 1, K_WOOD: 0.3, THETA_CR: 0.5, CAP_CR: 8,
-  A_CR: 1.5, EPS_CR: 0.1, MAT_CR: 0.25, B_F: 0.15, B_E: 0.05, B_EW: 0.15, T_WARM: 10, S_SAVE: 0.25,
+  A_CR: 1.5, EPS_CR: 0.1, MAT_CR: 0.25, B_F: 0.5, B_E: 0.05, B_EW: 0.15, T_WARM: 10, S_SAVE: 0.25,
   BETA_OC: 1, T_GEN: 30, R_OC: [1, 1, 1, 1, 1.2, 1, 10, 10, 5, 5, 1.2, 10], S_SEED: 1e-4,
   T_RATE: 0.15, MU_MIL: 0.1, MU_MINE: 0.04, R_LIT: 2, LIT_OWN: 3,
   F_FAC: 4, E_FAC: 0.3, A_FAC: 0.3, R_FAC: 0.15, W_AL: 0.1, N_SWEEP: 4, TOL_MKT: 0.01, LP_MAX: 8,
@@ -2894,6 +2894,9 @@ export class People {
   reachL(z) { const P = this.P; return softMin(this.clockL() * Math.exp(Math.min(Math.max(0, z) / P.Z_L, 300)), P.L_CMAX, 4); }
   speed(z) { const P = this.P; return P.V0 * Math.exp(Math.min(z, 60) / P.Z_V); }
   /** Industry's reach past its own works (PEOPLE.Z_MOD): medicine's and the fields' inputs, by learning, once industry is somewhere. */
+  /** The share of place c's people the factories can hire: its workers' (src/engine/occupations.js). */
+  hands(c) { return this.occ ? this.occ.s[NOCC * c + WOR] : 1; }
+
   modern(c) { const P = this.P; return this.econ.on ? (this.medF || 0) * sig((this.zl[c] - P.Z_MOD) / P.W_MOD) : 0; }
   Dz(z) { const P = this.P; return softMin(P.D0 * Math.exp(Math.min(P.D_Z * z, 300)), P.D_MAX, 4) + P.D_IND * sig((z - P.Z_IND) / 0.5); }
   /** The sea's reach (km) at production z: rafts and boats along coasts, then the open ocean. */
@@ -2966,8 +2969,12 @@ export class People {
       const real = this.realYears(c, fc, tp, ry);
       // Each class by its own food and income (src/engine/occupations.js): famine falls on those who can't buy, and the
       // well-fed grow toward what their food keeps; industry's income a head (births, medicine) by the class's share of
-      // the place's income. The military's and a celibate clergy's children are born commoners.
+      // the place's income. The military's and a celibate clergy's children are born commoners. The commons' capacity
+      // is the land's: at f food a head their numbers × f^{1/ν} (ν nature's share, by the land's sectors' food: the
+      // numbers at which the average product falls to one), the other classes' what their pools keep, their numbers × f.
       const b16 = 16 * c, yg0 = this.goods[c] / Nt, md = this.modern(c), ag = this.aging[c], uc = occ.u[c];
+      let qn = 0, qq = 0; for (let k = 0; k < 4; k++) { qn += P.NU_S[k] * occ.Q[8 * c + k]; qq += occ.Q[8 * c + k]; }
+      const invNu = qq > 0 ? 1 / Math.max(0.3, qn / qq) : 1;
       let yAll = 0; for (let j = 0; j < 4; j++) yAll += cls[b16 + 4 * j + 2];
       const yBar = yAll / Nt, o12 = NOCC * c, sC = so[o12 + CLE], sO = so[o12 + OFF], away2 = clo && sC + sO > 0 ? clo[c] * sC / (sC + sO) : 0;
       let Nn = 0, bS = 0, dS = 0, mS = 0, famine = 0, flS = 0, dis = 0, dKs = 0, born = 0, nT = 0;
@@ -2975,7 +2982,7 @@ export class People {
         const Nk = cls[b16 + 4 * j];
         if (!(Nk > 1e-9)) { Nn4[j] = 0; continue; }
         const fk = cls[b16 + 4 * j + 1] / Nk, yk = cls[b16 + 4 * j + 2] / Nk, ygk = yBar > 0 ? yg0 * yk / yBar : yg0;
-        const dm = demography(Nk, Nk * fk, ygk, dt, P, sg, st, bf, real, ag, uc, md, this.dHeat[c], dPg[c], pg.usual[c], demOut);
+        const dm = demography(Nk, Nk * (j === 0 ? Math.pow(fk, invNu) : fk), ygk, dt, P, sg, st, bf, real, ag, uc, md, this.dHeat[c], dPg[c], pg.usual[c], demOut);
         let nk = dm.N;
         const away = j === 3 ? 1 : j === 2 ? away2 : 0;
         if (away > 0) { const kept = Nk * Math.exp(-Math.max(0, dm.d) * dt), gone = Math.max(0, nk - kept) * away; nk -= gone; born += gone; }
@@ -4046,7 +4053,7 @@ export class People {
     for (let c = 0; c < nL; c++) { sF += wi.F[c] + wi.L[c] + (wi.G ? wi.G[c] : 0); sD += wi.D[c]; sB += wi.B[c]; if (aw0) sw += aw0[c]; if (ind[c] > 0 && N[c] > 0 && zc[c] > zmax) zmax = zc[c]; }
     const aw = sw > 0.5 ? aw0 : null;   // AI's work by polity where its machines stand (`aiAfter`), else the world's split
     for (let c = 0; c < nL; c++) {
-      const lw = (1 - sA) * lfp[c] * N[c] * ind[c] * (this.labH ? this.workH(c) : 1) / Lh;
+      const lw = (1 - sA) * lfp[c] * N[c] * ind[c] * this.hands(c) * (this.labH ? this.workH(c) : 1) / Lh;
       const lm = aw ? sA * aw[c] : sA * ((sD > 0 ? wA * wi.D[c] / sD : 0) + (sB > 0 ? (1 - wA) * wi.B[c] / sB : 0)) / ((sD > 0 ? wA : 0) + (sB > 0 ? 1 - wA : 0) || 1), l = lw + lm;
       kc[c] = l > 0 ? a + (1 - a) * lm / l : a;
       if (!(l > 0)) { o[c] = 0; gw[c] = 0; continue; }
@@ -4379,7 +4386,7 @@ export class People {
       let Lh = 0, zs = 0, mR = 0, zr = 0;
       const zl = this.zl, sR = this.sR;
       for (let c = 0; c < nL; c++) {
-        const w = this.lfp[c] * Ntot[c] * ind[c] * this.workH(c); Lh += w; zs += w * zc[c];
+        const w = this.lfp[c] * Ntot[c] * ind[c] * this.hands(c) * this.workH(c); Lh += w; zs += w * zc[c];
         const m = (sR ? sR[c] : 1) * Ntot[c]; mR += m; zr += m * zl[c];
       }
       const z = Lh > 0 ? zs / Lh : E.z;
@@ -5121,11 +5128,12 @@ export class People {
    * of craft's productivity, energy's share E_FAC and capital's A_FAC at the rental R_FAC. Their unit costs' log ratio
    * is ln(A_f/A_c) + λ ln(w/λ) − λ_f ln(w/λ_f) + ε ln(p_E/ε) − ε_f ln(p_E/ε_f) − α_f ln(r/α_f), so high wages and
    * cheap energy pay for the machine (Allen's Britain, from memory). The factory's share of the workers `fac` moves
-   * toward where it pays, sig(that/W_AL), at R_IND, its know-how spread from neighbours as before (C_IND); `ind`, the
-   * people in the factories, is the workers' share × fac. The first factory stands where one first pays.
+   * toward where it pays, sig(that/W_AL), at R_IND, its know-how spread from neighbours as before (C_IND); `ind` is
+   * that share (how industrial a place is), the people in the factories its workers × ind (`hands`). The first
+   * factory stands where one first pays.
    */
   industry(dt) {
-    const P = this.P, E = this.E, nL = this.nL, ind = this.ind, zc = this.zc, occ = this.occ, s = occ.s, fac = occ.fac, y = occ.y;
+    const P = this.P, E = this.E, nL = this.nL, ind = this.ind, zc = this.zc, occ = this.occ, s = occ.s, fac = ind, y = occ.y;
     const eps = P.EPS_CR, mat = P.MAT_CR, lam = 1 - eps - mat, ef = P.E_FAC, af = P.A_FAC, lf = 1 - ef - mat - af;
     const T = this.facT || (this.facT = new Float64Array(nL));
     let best = -1, bT = 0;
@@ -5143,9 +5151,9 @@ export class People {
     if (!this.flags.industry) {
       if (best < 0 || bT < 0.5) return;
       const c = best;
-      fac[c] = Math.min(1, 0.01 / Math.max(s[NOCC * c + WOR], 0.01)); ind[c] = s[NOCC * c + WOR] * fac[c]; this.flags.industry = true;
+      fac[c] = 0.01; this.flags.industry = true;
       // The first works: fixed capital at its Solow balance for the cell's workers, and the fossil capacity to run it.
-      const ec = this.econ, Lh = this.lfp[c] * this.Ntot[c] * ind[c], A = P.A_I0 * ex(P.THETA_I * (zc[c] - P.Z_IND));
+      const ec = this.econ, Lh = this.lfp[c] * this.Ntot[c] * ind[c] * this.hands(c), A = P.A_I0 * ex(P.THETA_I * (zc[c] - P.Z_IND));
       ec.on = true;
       ec.Kf = Math.pow(saveRate(P) * A / P.DELTA_F, 1 / (1 - P.ALPHA)) * Lh;
       const Y = A * Math.pow(ec.Kf, P.ALPHA) * Math.pow(Lh, 1 - P.ALPHA);
@@ -5156,7 +5164,7 @@ export class People {
     }
     const f0 = Float32Array.from(fac);
     for (let c = 0; c < nL; c++) {
-      if (!(this.Ntot[c] > 0)) { ind[c] = 0; continue; }
+      if (!(this.Ntot[c] > 0)) { fac[c] = 0; continue; }
       let v = f0[c] > 0 ? P.R_IND * f0[c] * (T[c] - f0[c]) : 0;
       const know = sig((zc[c] - (P.Z_IND - 1)) / 0.25);
       if (know > 1e-3 && T[c] > 0) for (let o = E.off[c]; o < E.off[c + 1]; o++) {
@@ -5164,7 +5172,6 @@ export class People {
         if (f0[d] > f0[c]) v += P.C_IND * know * T[c] * (E.hop[o] ? 0.5 * Math.exp(-E.km[o] / Math.max(this.seaReach(zc[d]), 1e-9)) : 1) * (f0[d] - f0[c]) * softMin(this.speed(zc[c]) / P.V0, P.IND_PACE, 4) * this.apart(c, d);
       }
       fac[c] = Math.min(1, Math.max(0, f0[c] + v * dt));
-      ind[c] = s[NOCC * c + WOR] * fac[c];
     }
   }
 
@@ -5263,7 +5270,7 @@ export class People {
     for (let c = 0; c < this.nL; c++) {
       const i = this.cells[c]; out.f[i] = this.cropped(c); out.Ef[i] = this.Ef[c]; out.s[i] = this.sol[c]; out.w[i] = this.wDraw[c]; out.q[i] = this.qDraw ? this.qDraw[c] : 0;
       // Where coal's sulfate is lifted, per unit area: industry's workers (src/engine/peoplelink.js carries it).
-      const w = this.Ntot[c] * this.ind[c];
+      const w = this.Ntot[c] * this.ind[c] * this.hands(c);
       if (w > 0) { out.x[i] = w / area[i]; any = true; }
     }
     if (!any) for (let c = 0; c < this.nL; c++) if (this.wi.F[c] > 0) out.x[this.cells[c]] = this.wi.F[c] / area[this.cells[c]];   // an empty Earth's machines: where its factories stand

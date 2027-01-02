@@ -109,7 +109,7 @@ export class Occupations {
     this.fC = new Float64Array(5 * nL).fill(1);   // coordination by way (People.capacity: herds, the sea, the fields; the city's for People.placeShares)
     this.psi = new Float64Array(nL); this.mmp = new Float64Array(nL); this.emp = new Float64Array(nL);
     this.u = new Float64Array(nL);           // the townspeople's share of the cell (the city occupations')
-    this.fac = new Float32Array(nL);         // the factory's share of the workers (People.industry)
+    this.fac = pp.ind || new Float32Array(nL);   // the factory's share of the workers' sector, People's `ind` (People.industry)
     this.Q = new Float64Array(8 * nL);       // output: food by the land's four sectors, the mines' ore and fuel, the craft's goods, the land's fuel and fibre's worth
     this.V = new Float64Array(nL);           // value added, all sectors (sy/yr)
     this.rev = new Float64Array(nL);         // the tax it pays (sy/yr)

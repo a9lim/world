@@ -114,7 +114,7 @@ The state's revenue pays its soldiers (stationed where its borders are pressed),
 
 ## Cities
 
-A city is its cell's workers, bourgeoisie, clergy, officials and garrison, and its size is the people the spending on its goods and services employs: the owners', the state's, the church's and the court's (Cantillon's landlords, standard in kind), the countryside's past its food, and trade. Its food comes by the market, so the foodshed's routing becomes trade. Its density carries the disease; its lead in learning comes from who lives there, the literate occupations.
+A city is its cell's factory workers and the craft's town share (U_CRAFT, the rest of the craft the villages' outworkers), bourgeoisie, half its clergy, officials and garrison, and its size is the people the spending on its goods and services employs: the owners', the state's, the church's and the court's (Cantillon's landlords, standard in kind), the countryside's past its food, and trade. Its food comes by the market, so the foodshed's routing becomes trade. Its density carries the disease; its lead in learning comes from who lives there, the literate occupations.
 
 ## Who does what
 
@@ -187,10 +187,18 @@ The people start from scratch on the climate as it stands. Social tables add tar
 
 ## Build
 
-One swap on branch `occupations`, built in an order that keeps it debuggable: the table, the sectors and the incomes; the markets and prices; the choice; births and deaths; the state, the church and the arms; knowledge and literacy; AI; identity and beliefs by occupation. Then the people's calibration, with the climate round and the game after.
+Built on branch `occupations` (2027-01-01 to 01-02) as one swap: `src/engine/occupations.js` in place of `classes.js` and the cities' feeding, with polities, peoples, beliefs and the knowledge loop reading it. Where the build departs from the sketch above:
+
+- **The craft** is Cobb–Douglas in labour, energy and materials (EPS_CR, MAT_CR), so a dear input is economized rather than rationed, and the factory is adopted where it beats the craft's unit cost at the place's prices (Allen). The factory's output is still the world industrial economy's goods where it stands (`People.regional`): the seam a later pass takes out, when the engine's energy and capital move into the cells.
+- **Clearing** is a bracketed solve per good (regula falsi, Illinois) swept over the three goods, not Newton: Newton stalled far from clearing. A good no one trades in a market is worth nothing there, and food left unmatched after clearing is rationed.
+- **The choice** relaxes each share toward the ideal free distribution (its pool a head as cleared, over its premium) over T_GEN, rather than the logit's replicator; the fixed point is the same.
+- **Food's demand** saturates toward F_MAX rations a head (a rich diet's land), so labour leaves the land as incomes rise; the linear system alone kept ~60% farming into industry.
+- **Demography** runs by class (the commons' capacity the land's, numbers × f^{1/ν}), with one pyramid a cell rather than one a class.
+- **The state's budgets** are rates a head of its people, applied to the people each step, so a place that emptied between the states' steps doesn't inherit its budget.
+- **Not built yet:** the merchants' margin on trade (the routes' pooling carries the trade as before); war through the markets (conscription, the army's food, blockade: war's toll still culls the owners and ruins into the commons); AI and robots as pseudo-occupations (the industrial economy's task CES still carries them); identity and beliefs by occupation (`ways` maps the table onto the five ways of life).
 
 ## Open
 
-- The clearing's stability under famine and war: one market's three prices by Newton, the trade relaxed; to check.
+- The seam: the factory's output and capital still the world economy's.
 - Whether the aristocracy's and the bourgeoisie's techniques stay one level a cell, or part into the land's and the city's.
-- Cost: per-occupation arrays about twice today's per-cell state, four pyramids a cell, three prices and three trade flows a market.
+- Cost: the occupations' step ~90 s of a draw's ~500 s headless.

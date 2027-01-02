@@ -39,7 +39,7 @@ tools/              headless runs, surveys, fits; earth/ (Earth's data, scoring)
 docs/MODEL.md       equations, constraints, calibration targets
 docs/ROADMAP.md     the work ahead, parked and landed, and what lies outside the batches
 docs/CALIBRATION.md where the model departs from its targets, what was tried, what's next
-docs/OCCUPATIONS.md the people's redesign around occupations, before it's built
+docs/OCCUPATIONS.md the people's occupations: the design, and where the build departs from it
 about.md            the public about panel
 ```
 

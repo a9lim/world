@@ -31,8 +31,8 @@
 //               Where a state administers the place (its fiscal capacity κ, src/engine/polities.js), K_RENT
 //               of the land elites' rent is its tax instead (centralization); its vassals keep theirs. The rent
 //               and capital's share × (1 − red), the beliefs' claims (the estates' leg 4, src/engine/beliefs.js
-//               `clergy`): alms and the state's transfers where an egalitarian pole is held, rank sanctioned where
-//               a hierarchical one is; the organizer's μ is kept.
+//               `clergy`): mutual aid and alms, and the state's transfers, where a strict pole is held (a
+//               common purse); the organizer's μ is kept.
 //   coordination (batch 3f; a9) the elite organizes: a way's output × (ε/μ)^μ ((1 − ε)/(1 − μ))^{1−μ} (Y = A E^μ
 //               L^{1−μ} against its best, ε = μ; `coord`), μ what there is to organize (`mu`: near none for
 //               herders and fishers, more for fields with works, most for cities and industry; Lucas's span of

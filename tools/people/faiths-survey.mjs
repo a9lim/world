@@ -10,7 +10,7 @@
 // 3's: the last three forms' census and the people's deaths a year (what faith's insurance reads). The estates' leg
 // 3's: the people holding a founded belief at the secular pole (its version's faith form below −0.5), the ideologies
 // (born secular) live and born and their holders, and the people whose rulers hold a secular belief at court. Leg 4's:
-// the claims' census, and the people-weighted redistribution (what the rent and capital's share are paid × 1 − of),
+// the people-weighted redistribution (the strict pole's purse: what the rent and capital's share are paid × 1 − of),
 // the plan, its pay's sign (copying's lead, 2χ − 1) and the stress.
 // usage: node tools/people/faiths-survey.mjs ['{PEOPLE overrides}'] [draw=0]   env: TO=yr past industry (150), DEBUG=1 the people's checks (the first non-finite number throws, naming its place)
 import { planetFields } from './planet.mjs';
@@ -167,7 +167,7 @@ for (const y of [-2000, -1000, -500, 1, 500, 1000, 1500, 1760, 1870, 1913, 1950,
   console.log(`  forms by holders (−1 … +1, %): universal ${s.census[0].join('/')} · mission ${s.census[1].join('/')} · establishment ${s.census[2].join('/')}`);
   console.log(`                                  central ${s.census[3].join('/')} · canon ${s.census[4].join('/')} · end near ${s.census[5].join('/')}`);
   if (s.census.length > 6) console.log(`                                  strict ${s.census[6].join('/')} · household ${s.census[7].join('/')} · faith ${s.census[8].join('/')} · deaths ${(1000 * s.dR).toFixed(1)}‰/yr`);
-  if (s.census.length > 9) console.log(`                                  egalitarian ${s.census[9].join('/')} · redistribution ${(100 * s.books[0]).toFixed(1)}% · plan ${f2(s.books[1])} · copying's lead ${f2(s.books[2])} · stress ${s.books[3].toFixed(3)}`);
+  if (s.books) console.log(`                                  redistribution ${(100 * s.books[0]).toFixed(1)}% · plan ${f2(s.books[1])} · copying's lead ${f2(s.books[2])} · stress ${s.books[3].toFixed(3)}`);
   for (const q of s.top) console.log(`  #${String(q.k).padEnd(5)} ${(q.N / 1e6).toFixed(1).padStart(7)} M  [${q.x.map(f2).join(' ')}]  born ${date(q.born).padStart(9)} in ${q.at.padEnd(16)} hues ${q.hues}  ` +
     `${q.ideo ? 'an ideology ' : ''}${q.par.length ? `of #${q.par.join(', #')} ` : ''}${q.root !== q.k ? `(clade #${q.root}) ` : ''}seat ${q.seat}${q.moves ? ` (moved ${q.moves})` : ''}${q.dates ? ` · ${q.dates} dates failed` : ''}${q.lead.length ? ` · leads ${q.lead.join(', ')}` : ''}`);
   console.log('  ' + s.regs.filter(r => r.N > 0.002 * s.all).map(r => `${r.name} ${(100 * r.folk).toFixed(0)}%${r.top >= 0 ? ` #${r.top} ${(100 * r.topS).toFixed(0)}%` : ''}`).join(' · '));

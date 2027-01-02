@@ -863,14 +863,14 @@ export const PEOPLE = {
   // the secular pole by 1994).
   K_LEV: 0.01,
   // The forms read twice (the estates' leg 4; a9; speculation): spread and versions alike at every point on faith ↔
-  // secular, content by its faith reading × y⁺ and its secular × y⁻. Claims: stress past the place's usual (its mean
-  // over T_PSI) pays the egalitarian pole, K_Q a year per unit of ψ; every lay elite's rent and capital's share × (1 −
-  // red), red the egalitarian pole × (K_ALM y⁺ [alms, through the clergy] + K_RED y⁻ κh [transfers, through the
-  // state]) by share. The centre's secular reading, the plan, in an industrial economy (× the industrial share i):
+  // secular, content by its faith reading × y⁺ and its secular × y⁻. The strict pole a common purse: every lay
+  // elite's rent and capital's share × (1 − red), red the strict pole × (K_ALM y⁺ [mutual aid and alms, through the
+  // clergy] + K_RED y⁻ κh [transfers, through the state]) by share. The centre's secular reading, the plan, in an
+  // industrial economy (× the industrial share i):
   // techniques' own ideas × (1 − K_PL p i), their copying × (1 + K_PL p i), p = Σ s y⁻ x_c (Gerschenkron's catch-up,
   // Hayek's knowledge problem, from memory), paying K_PM i (2χ − 1) a year, χ copying's share of the place's
   // techniques' growth.
-  K_Q: 0.05, T_PSI: 100, K_ALM: 0.1, K_RED: 0.3, K_PL: 0.3, K_PM: 0.01,
+  K_ALM: 0.1, K_RED: 0.3, K_PL: 0.3, K_PM: 0.01,
   BETA_CITY: 1.15, S_CITY_REF: 2e4, DT_PLACES: 25,   // cities' minds (synthesis on urban scaling, innovation ∝ N^β, β ~1.15–1.25: Bettencourt and others 2007, from memory): a city dweller's ideas × (its city's size/S_CITY_REF)^{β−1}, the world's minds kept (normalized over everyone), so the loop runs faster where cities are large; the cities placed again in the step every DT_PLACES years
   // Where ideas go (synthesis, a9; the size speculation): a place's new ideas are shared between the
   // domains, learning's share ½ − TILT among those who feed themselves (foragers, herders, fishers,

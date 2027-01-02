@@ -43,7 +43,7 @@ The second batch on the beliefs (a9, 2026-12-31), its design in *Faiths* (the cl
 
 ## Then: the occupations
 
-The people rebuilt around one table per cell (a9, 2027-01-01): twelve occupations (foragers, herders, fishers, farmers, miners, workers; the aristocracy, the bourgeoisie; the clergy, the officials; soldiers, officers), each with its own income, identity and belief shares, moved between occupations by the spread's one potential; the economy four goods (food, energy, materials, goods) in a graph of who makes what from what, metals a factor; in a single swap. The estates' own recalibration is dropped, since this replaces what it would tune. The design is *docs/OCCUPATIONS.md*.
+The people rebuilt around one table per cell (a9, 2027-01-01): twelve occupations (foragers, herders, fishers, farmers, miners, workers; the aristocracy, the bourgeoisie; the clergy, the officials; soldiers, officers), each with its own income, identity and belief shares, moved between occupations by the spread's one potential; the economy four goods (food, energy, materials, goods) in a graph of who makes what from what, every sector one production form, prices cleared by market, metals a factor, AI capital doing occupations' tasks; in a single swap. The estates' own recalibration is dropped, since this replaces what it would tune. The design is *docs/OCCUPATIONS.md*.
 
 ## Then: the climate round
 

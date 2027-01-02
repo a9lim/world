@@ -1,121 +1,168 @@
 # Occupations: the people rebuilt around who does what
 
-Design, 2027-01-01 (a9 and Claude), not yet built. It replaces the people's classes, ways of life, clergy, office and cities' share with one table per cell, and the economy's single good with four, in a single swap: the people aren't calibrated now, so breaking them all at once costs nothing that a piecemeal change would keep (a9). Marks as elsewhere: standard, synthesis, speculation, and "from memory" where a source is unchecked.
+Design, 2027-01-01 (a9 and Claude), not yet built. It replaces the people's classes, ways of life, clergy, office, cities and single-good economy with one table of occupations per cell and four goods cleared by market, in a single swap: the people aren't calibrated now, so breaking them all at once costs nothing that a piecemeal change would keep (a9). Marks as elsewhere: standard, synthesis, speculation, and "from memory" where a source is unchecked.
 
 ## Why
 
-Each group arrived in its own batch with its own kind of state and its own law. Ways of life are shares that follow the food mix; elites are a share of each way relaxing to positions, growing by the famine deaths they escape; the clergy is a per-place share with a valve for surplus elites; office is a headcount per state that lives nowhere; the cities' size comes from the foodshed; saving uses class rates keyed to factor shares. Nothing holds an income, so each mechanism invented a proxy, and the proxies disagree: a claim moves elite numbers but never what commoners live on, so the strict pole's purse raises stress rather than relieving it.
+Each group arrived in its own batch with its own kind of state and its own law. Ways of life are shares that follow the food mix; elites are a share of each way relaxing to positions, growing by the famine deaths they escape; the clergy is a per-place share with a valve for surplus elites; office is a headcount per state that lives nowhere; the cities' size comes from the foodshed and their minds from a size multiplier; saving uses class rates keyed to factor shares. Nothing holds an income, so each mechanism invented a proxy, and the proxies disagree: a claim moves elite numbers but never what commoners live on.
 
-The redesign gives every group in a cell an income, lets one law move people between groups as one law already moves them between cells, and makes the economy a graph of who makes what from what.
+## Principles
 
-## The table
+1. Every person is in an occupation in a cell, and every occupation has an income.
+2. Every producing sector uses one production form, and differs only in its inputs and constants.
+3. Every rival good's price clears a market.
+4. People move down one potential, real income net of barriers, across occupations as across cells.
+5. Ideas improve what their makers make, weighted by literacy: no class or city multipliers.
+6. AI is capital that does occupations' tasks, earning for whoever owns it.
 
-Each cell holds twelve occupations. Everyone eats food, and past their food buys goods and, with industry, energy; the table lists what each makes and what it uses to make it.
+## The occupations
+
+Twelve, in four ranks. Everyone eats; past their food they buy energy and goods.
 
 | Occupation | Makes | Uses | Paid from | Organized by |
 |---|---|---|---|---|
-| Foragers | food | | what they forage | themselves (no owners: Boehm's reverse dominance) |
-| Herders | food; materials (wool, hides); energy (draft) | goods (tools) | the herds' increase | the aristocracy |
-| Fishers | food | goods (boats, nets) | the catch | the aristocracy |
-| Farmers | food; materials (fibre, timber); energy (wood, charcoal) | goods (tools); energy (draft, later fuel and fertilizer) | the harvest | the aristocracy |
-| Miners | materials (ore, stone); energy (coal, then oil and gas) | goods (tools, pumps); energy | the mine's output | the aristocracy, then the bourgeoisie |
-| Workers | goods (tools, arms, buildings, wares; with industry machines, compute, robots) | materials; energy | the city's sales | the bourgeoisie |
-| Aristocracy | the rural sectors' organizing | goods | rents | |
-| Bourgeoisie | the city's organizing | goods | profits | |
-| Clergy | learning, schooling, sanction, alms | goods (books, buildings) | the church's tithe | |
-| Officials | capacity κ: taxing, law, records | goods | the state's revenue | |
-| Soldiers | force | goods (arms); energy (with industry) | the state's revenue | officers |
-| Officers | force's organizing | goods | the state's revenue | |
+| Foragers | food | the wild land | what they forage | themselves (no owners: Boehm's reverse dominance) |
+| Herders | food; materials (wool, hides); energy (draft) | pasture; herds | the herds' increase | the aristocracy |
+| Fishers | food | the water; boats | the catch | the aristocracy |
+| Farmers | food; materials (fibre, timber); energy (wood) | fields, woodland; tools, works; energy (draft, later fuel and fertilizer) | the harvest | the aristocracy |
+| Miners | materials (ore, stone); energy (coal, then oil and gas) | deposits; tools; energy | the mine's output | the aristocracy, then the bourgeoisie |
+| Workers | goods: wares, tools, arms, buildings, services; with industry machines, compute, robots | materials; energy; workshops, factories | the city's sales | the bourgeoisie |
+| Aristocracy | the rural sectors' organizing | | rents and profits | |
+| Bourgeoisie | the city's and the mines' organizing | | profits | |
+| Clergy | learning, schooling, sanction, alms | books, buildings | the church's tithe (with industry, the state's and firms' research) | |
+| Officials | capacity κ: taxing, law, records | records, buildings | the state's revenue | |
+| Soldiers | force | arms; energy (with industry) | the state's revenue | officers |
+| Officers | force's organizing | | the state's revenue | |
 
-So revenue splits cleanly: the state's pays soldiers, officers and officials, the church's pays the clergy, and a clergy gone secular is the academy. Each occupation in each cell holds its people (a share of the cell's pyramid), its income a head y_o, the income it is used to ȳ_o (its mean over T_STD), its point on the identity torus, its shares over the cell's belief slots, and for the working occupations an unfree share (serfs, slaves), so coercion is a number rather than a thirteenth occupation. Kinds within an occupation (a feudal aristocracy against a bureaucratic one, a guild town against a factory town) come from the numbers, not from types.
+Each occupation in each cell holds its people (a share of the cell's pyramid), its income a head, the income it is used to (its mean over T_STD), its literate share, its point on the identity torus, its shares over the cell's belief slots, and for the working occupations an unfree share (serfs, slaves). Kinds within an occupation (a feudal aristocracy against a bureaucratic one, a guild town against a factory town) come from the numbers, not from types. A clergy gone secular is the academy.
 
-Three owner–worker pairs share one organizing form, today's coordination, Y = A E^μ L^{1−μ} against its best (`coord`): the aristocracy over the rural occupations, the bourgeoisie over the workers, the officers over the soldiers.
+## The goods, and where everything comes from
 
-**Miners** (a9). Industry's fuel and ore come free of labour today, at a freight and a rent. Coal was labour-bound until its machines (Britain's ~1.1 million miners in 1913, near a twentieth of its workforce, from memory), so mining towns, their unions and their strikes need an occupation to stand on. Before industry a small one (under a percent) where ore is within reach; later the belt's robots do the work.
+Four rival goods, each fused from its sources by the role it plays (a9): food, eaten; energy, used up in use (draft, wood and charcoal, water and wind, coal, oil and gas, then the renewables, fusion and space solar, its carbon booked by source); materials, built into what lasts (ore, stone, timber, fibre); goods, eaten up as wares, held as capital or issued as arms. Energy and materials stay apart though miners make both: energy carries the carbon, and the land's energy against the mines' is Wrigley's organic economy and its escape (from memory), while materials embody into the capital stock.
 
-## The goods
+| Quantity | Made by | From | Used by |
+|---|---|---|---|
+| Food | foragers, herders, fishers, farmers | the land's and water's nature, labour, tools | everyone |
+| Energy | herders (draft), farmers (wood), miners (fossil fuel), the bourgeoisie's plants (water, wind, the renewables, fusion) | pasture, woodland, deposits, sunlight and rivers, capital | every sector per unit of output; households' warmth; soldiers |
+| Materials | miners (ore, stone), farmers (fibre, timber), herders (wool) | deposits, fields, woodland, labour, energy | workers, per unit of goods |
+| Goods | workers | materials, energy, labour, capital | households; capital (every sector's tools and works); arms; the church's and the state's buildings |
+| Techniques | every producing occupation | its minds × literacy, learning by doing | every sector's productivity |
+| Learning | the clergy, later the academy | its minds, books | the epistemic base, schooling, administration, AI's research |
+| Literacy | the clergy's schooling | clergy a head, income, print, beliefs | minds' weight; entry to the clergy and the officials |
+| Capacity κ | officials | their number against the people, learning | the state's taxes, its hold |
+| Force | soldiers, organized by officers | arms, techniques | war, the state's power |
+| Sanction | the clergy of the rulers' faith | their share of the people | cohesion |
+| Capital | saving, spent on goods | owners', the state's, the church's income | the sector that holds it |
+| People | births | each occupation's income | every sector's labour |
 
-Four rival goods, each fused from its sources by the role it plays (a9: fewer, broader sectors):
+Knowledge, capacity, force and sanction aren't used up: they are stocks everyone in reach draws on.
 
-- **food**, eaten: a necessity, bought before anything else;
-- **energy**, burned in use, every source one good: draft, wood and charcoal, water and wind, coal, oil and gas, then the renewables, fusion and space solar, its carbon booked by source (the climate's coupling);
-- **materials**, embodied in what is built, every source one good: ore, stone, timber, fibre;
-- **goods**, everything made: eaten up (wares), held as capital (tools, works, boats, factories, compute, robots), or issued to soldiers (arms).
+## Production
 
-Energy and materials stay apart though miners make both. Energy is used up with each unit of output at a low substitution (today's CES against the capital–labour bundle), it carries the carbon, and the land's energy against the mines' is Wrigley's organic economy and its escape: wood and draft compete with food for land, so before coal energy is land-bound, and coal lifts the bound (Pomeranz's ghost acres; both from memory). That replaces the fields' organic ceiling CAP_A with the land's own trade-off. Materials instead embody into the capital stock, and their geography differs (the ore map against the fossil map). Fusing coal with ore would lose both roles.
+Every producing sector s runs one form:
 
-**Metals as a factor** (a9). Each sector's capital includes its tools, goods made of materials, and its output rises with its tools a worker, Y = A T^γ (…) (the elasticity speculation). So the bronze and iron ages come where ore within reach meets the knowledge to smelt it, arms the same for soldiers, and smelting draws energy (the charcoal forests; Darby's coke, from memory). With industry the same stock is its machines.
+  Q_s = A_s · C_s · H_s · N_s^{ν_s} · (K_s^{α_s} L_s^{1−α_s})^{1−ν_s},   using e_s Q_s energy and m_s Q_s materials
 
-Beside the rival goods, four products that aren't used up: **knowledge** (techniques and learning), **capacity** (the officials'), **force** (the soldiers' and officers'), **sanction** (the clergy's). They're stocks or services everyone in reach draws on, so they sit in the graph as sources rather than flows.
+- **A_s = e^{θ_s z}**, techniques: one level z per cell (today's production domain), each sector's own response θ_s to it. Foraging's saturates (CAP_F); the fields' is today's P_A with the crops' suitability; the workers' is craft's until the factory's.
+- **C_s = coord(ε_s, μ_s)**, organizing: the owners' share ε_s of the sector's people against what there is to organize, μ_s (today's MU: near none for herding and fishing, 0.02 for fields with works, 0.04 for the city, 0.08 with industry).
+- **H_s**, the body: heat's loss of outdoor work and the tropics' diseases of farmers (today's forms), for the outdoor sectors.
+- **N_s**, nature: the wild food and game (forage), the pasture by season (herd), the water's production and its fish (fish), the fields' capacity, floodplain, water control, paddies, uplands and soil, and the woodland (farm), the deposits within reach at their grade (mine), none for the city. Today's capacities become these terms, CO₂'s fertilization and the cold limit with them.
+- **K_s**, capital: goods held as the sector's tools and works (herds, boats, terraces and canals, pumps, workshops, factories, plants, datacenters). Metal enters here: tools are goods made of materials, so the bronze and iron ages come where ore within reach meets the knowledge to smelt it (a9).
+- **L_s**, labour: the sector's people of working age, with AI and robots doing their tasks as far as they can (below).
+- **e_s, m_s**, intermediates: fixed amounts a unit of output (Leontief's coefficients), falling with knowledge; the fields' energy is their draft, then their fuel and fertilizer, which lifts them past the organic ceiling that CAP_A now sets by fiat.
 
-**Prices.** With four goods something sets their relative prices. Goods are the numeraire (subsistence-years, as now). Energy and materials sell at their cost of supply, the miners' and the land's wages and the owners' rent, rising as the grades fall (Ricardo's rent, Lasky's rule kept), so they need no clearing. Food clears in each market, one scalar a step: a necessity's price is what a famine moves, so the entitlements run through it (Sen's, from memory), as do the terms between town and country. Within a sector, the intermediates (energy, materials) are fixed amounts per unit of output that fall with knowledge (Leontief's coefficients), and value added takes today's forms (Cobb–Douglas, AI's task CES): the usual nesting of a computable general equilibrium (standard).
+Joint products follow prices: a herd's food, wool and draft, a field's food or fibre, a mine's ore or coal, each by what pays.
 
-## One accounting
+**The factory.** The workers' sector has two techniques: craft (labour and little energy) and the factory (capital and energy, at a higher A once techniques pass Z_IND and learning Z_UP, the epistemic base). A place adopts the factory where it's cheaper at its own prices, so industry starts where wages are high and energy cheap: Allen's account of Britain as a mechanism (synthesis, from memory), in place of the spark's hazard near coal.
 
-Each cell keeps a social accounting matrix (Stone's, standard in form) over the four goods.
+**Land.** Each cell's land divides among wild, pasture, fields and woodland by the rent each earns at its market's prices, relaxing over T_LAND; woodland is a stock with its regrowth, as the fish are. Von Thünen's rings come from the routes' costs: wood and food near the markets, pasture far (standard in kind). So do the enclosures: fields turned to pasture where wool pays.
 
-- **Output.** Each sector's, by today's forms: the food sectors from the land's capacity as worked (foraging, herding, fishing, the fields, with their soil, stores, seasons and herds), extraction from the resource maps, the city's from what its people can sell, with industry the market's bundle and AI's work as capital doing labour.
-- **Claims.** Out of each sector's value added: the tithe τ to the church, the tax t at the state's capacity κ, the owners' claim (the organizer's μ and the rent's θ, Domar's exit against coercion as now), and the workers the rest. An unfree worker keeps subsistence and the owner takes the remainder.
-- **Transfers.** The state's revenue pays its soldiers, officers and officials, its works and its court. The church's tithe pays its clergy. The strict pole's purse passes owners' income to workers, as alms toward faith and as the state's transfers toward secular, now as income.
-- **Spending.** Each occupation eats first, buys goods and energy with what's left, and saves the rest. Where a market's food falls short its price rises and the shortfall falls on the lowest incomes, so a famine's toll follows entitlements rather than a rule for who escapes it.
-- **Cities.** The city's occupations live on what is spent on its goods: the owners', the state's, the church's and the court's spending (Cantillon's landlords, standard in kind), the countryside's past its food, and trade. A city's size is the people that spending employs, its food along the foodshed's routes, bought with that income.
+## Markets and prices
+
+Each of the routes' markets clears food, energy and materials against goods, goods the numeraire in each. Within a step, output is what the step began with: land, labour and capital move only between steps, each over its own time (the land over T_LAND, people over a generation, capital as it's built), so supply is fixed within a step and the allocations damp the cobweb a fixed supply invites (standard). Each market solves three prices by Newton from last step's, demand from the incomes those prices make. Between markets, goods move toward the dearer along the routes at their cost (iceberg), each flow relaxing toward arbitrage (Samuelson's spatial equilibrium, standard, relaxed rather than solved). Stores are a participant: granaries buy cheap and sell dear, so the harvest's spread reaches the price rather than the deaths first.
+
+A famine is then a price: where a market's food falls short its price rises until what's left is bought, and the lowest incomes go without (Sen's entitlements, from memory). The terms between town and country are a price too.
+
+## Incomes
+
+Each sector's value added, p_s Q_s less its energy and materials, is split:
+
+- the tithe τ (today's, by the strictness of what its holders believe) to the church, and the tax t × κ to the state;
+- nature's share ν_s, the rent, to the owners as far as the exit lets them claim it (Domar: open land and free peasants leave no rent unless a state backs the landlords; today's exit against coercion, K_COER falling with schooling), the rest to the workers;
+- capital's share α_s (1 − ν_s) to its owners (the aristocracy, the bourgeoisie, the state for its works);
+- the organizer's μ_s to the owners, the rest of labour's share to the workers;
+- AI's and the robots' work to their owners, as capital;
+- an unfree worker keeps subsistence and the owner takes the rest;
+- the strict pole's purse passes owners' income to workers, as the church's alms toward faith and as the state's transfers toward secular (today's `red`).
+
+Each occupation's income a head is its part over its number.
+
+## Spending and saving
+
+Households spend by a linear expenditure system (Stone–Geary, standard): a subsistence of food, and of energy for warmth by the cold degree-days, then what's left in fixed shares of food, energy and goods, so the food share falls as incomes rise (Engel's law). Saving is a share of income past the occupation's standard of need, so the owners save most because they have the surplus: Kaldor's split as a consequence. Saving buys goods held as capital, invested where it earns within the owners' state; what a place takes past its own saving keeps its owners abroad (the drain, kept).
+
+The state's revenue pays its soldiers (stationed where its borders are pressed), its officers, its officials, its works, its granaries and its court, whose spending feeds its capital; the sword's share rises with war's pressure (Tilly, today's). The church's pays its clergy, its buildings, its books and its alms.
+
+## Cities
+
+A city is its cell's workers, bourgeoisie, clergy, officials and garrison, and its size is the people the spending on its goods and services employs: the owners', the state's, the church's and the court's (Cantillon's landlords, standard in kind), the countryside's past its food, and trade. Its food comes by the market, so the foodshed's routing becomes trade. Its density carries the disease; its lead in learning comes from who lives there, the literate occupations.
 
 ## Who does what
 
-One potential, the spread's extended from cells to occupations: people go toward the occupation and the cell that pay most, net of the barriers between them. Each cohort coming of age chooses at 1/T_GEN and adults move more slowly, with a logit's target shares (standard discrete choice), s_o ∝ exp(β ln(y_o/ȳ) − b_o). An occupation's income a head falls as more enter (its claim shared by more, the land's and the grades' diminishing returns), so the choice settles where incomes are equal net of the barriers: the ideal free distribution across occupations as across land (Roy's model of occupational choice, standard, joined to the spread's: synthesis).
+People go toward the occupation and cell that pay most in real income, net of the barriers between them. Each cohort coming of age chooses at 1/T_GEN, adults more slowly, by a logit's target shares, s_o ∝ exp(β ln(y_o/ȳ) − b_o). An occupation's income a head falls as more enter, so the choice settles where incomes are equal net of barriers: the ideal free distribution across occupations as across land (Roy's model, standard; with the spread's: synthesis). The spread and the voyages carry each occupation toward its own income elsewhere: herders to pasture, workers to cities (Harris and Todaro's migration, standard in kind).
 
-The barriers are the social structure's knobs:
+The barriers are the social structure's knobs: birth (children keep their parents' occupation at a closure a caste or guild raises); literacy for the clergy and the officials (clerks were clerics); capital and birth for the owners, whose surplus holds its rank below its standard and moves sideways to the clergy, the officials and the officers before down; the state's hiring up to its revenue, its officers from the owners' sons first (the Junkers); celibacy, which leaves a cloistered clergy to fill from outside; no exit for the unfree, and captives carried where coerced labour earns most (kept).
 
-- birth: children keep their parents' occupation at a closure a caste or guild raises;
-- literacy, for the clergy and the officials alike (clerks were clerics): the schooled share the clergy teaches; a cloistered church's celibacy leaves it no births of its own, so it fills from outside;
-- the owners: capital and birth, entry from below slow; an owner whose income falls below C_E ȳ_o holds his rank and counts as surplus, moving sideways to the clergy, the officials and the officers before down;
-- the state's hiring: soldiers, officers and officials up to its revenue, its officers from the owners' sons first (the Junkers; the Teutonic Order is a sword whose officers were its aristocracy);
-- the unfree: no exit, and captives carried where coerced labour earns most (kept).
-
-Stress keeps its form. Immiseration reads the workers' own income against comfort; the elites' overproduction is ln⁺ of the owners', officers', officials' and clergy's standard over their income a head (Turchin's reading, in incomes rather than positions, from memory); fiscal strain is the soldiers unpaid.
+Stress keeps its form: immiseration is the workers' real income against comfort (Y_COMF), overproduction ln⁺ of the owners', officials', officers' and clergy's standard over their income a head (Turchin's reading in incomes, from memory), fiscal strain the soldiers unpaid.
 
 ## Births and deaths
 
-The cell's pyramid stays one (`cohorts.js`). Each occupation's births and deaths come from its own income, food a head first, so its share moves by its rates against the cell's mean, beside the choice. The elite's growth past the commoners' (Clark's survival of the richest) and famine's incidence come out of the incomes, with no rate of their own.
-
-## Capital and saving
-
-Each occupation saves out of its income past its standard of need, so the owners save most because they have the surplus: Kaldor's class split as a consequence rather than two rates (synthesis). Saving buys goods held as capital. The aristocracy owns the land's (terraces, canals, wells, herds, boats, mines, tools), the bourgeoisie the city's (trade's stock, workshops, then factories, railways, the grid, datacenters, robots), the state its works, the church its buildings. Investment stays where it earns within its owners' state, and what a place takes past its own saving keeps its owners abroad (the drain, kept).
-
-## The state and the church
-
-The state's revenue is the tax at κ on its places' value added (the rents first, with industry the goods) and its vassals' tribute. It pays its soldiers, stationed where its borders are pressed, their officers, its officials, its works and its court, whose spending feeds its capital. κ is the officials' capacity: their number against the people they administer, organized as the other pairs are, so a state's reach is its bureaucracy (in place of the pen's literate pool). What it fields is its soldiers, organized by its officers, × cohesion × arms × e^{z/Z_MIL}, the arms goods made of metal. War's toll falls on the soldiers first, then on the places fought over. Power, allegiance, cohesion, founding and conquest are kept.
-
-The church's revenue is its tithe on its holders' value added, by the strictness of what they hold. It pays its clergy and its buildings and gives its alms; its clergy teach (the schooled share), keep the books (forgetting slowed), sanction its rulers (cohesion) and study.
+The cell's pyramid stays one (`cohorts.js`). Each occupation's births and deaths come from its own real income: hunger from its food, medicine from its income and the cell's learning, fertility falling with its industrial income. Disease reads the cell's density. So the elite's growth past the commoners' (Clark's survival of the richest), famine's incidence, and the demographic transition's start among the rich come out of the incomes.
 
 ## Knowledge
 
-Techniques come from those who use them: each sector's workers and owners, at their minds' weight and income, learning by doing, so Kremer's loop still runs on everyone. Learning comes from the clergy and later the academy, R_LRN a worker's minds, using goods (books, buildings), and from the cities' people, × their city's size^{β−1}. The domains, contact, copying, forgetting and the epistemic base are kept. With industry the academy and the bourgeoisie's labs are AI's researchers.
+An occupation's minds are its people × its research intensity (rising with its income) × (1 + R_LIT × its literate share). Its ideas go to what it makes: the producing occupations' and owners' to techniques, the clergy's and the academy's to learning. So one weight, literacy, replaces the elite's R_ELITE, the clergy's R_CL, the cities' size multiplier and TILT. Literacy is taught: each occupation's literate share relaxes toward a target set by the clergy a head, its income and need (the clergy and officials must read), print, and its beliefs (today's canonical, dispersed faith's readers). Contact, copying, forgetting (slowed by works and by the church's books) and the epistemic base are kept.
+
+## AI
+
+AI is capital: compute and robots are goods, drawing energy, owned by the bourgeoisie and the states. Every occupation's work is a mix of cognitive and physical tasks, a cognitive share c_o per occupation (the clergy's and officials' near all, the owners' and officers' most, the workers' some, the rural occupations' and soldiers' little; speculation). Capability fills the automatable shares, β_c of cognitive tasks and β_p of physical, along effective compute (today's curves), and each sector's labour L_s becomes today's task CES of its people's tasks against AI's and the robots' (σ within, σ_G between). What AI's work earns goes to its owners; as it fills an occupation's tasks that occupation's pay falls and its people move toward what AI can't do yet, so structural change and Baumol's cost disease come from the choice (standard). Research is the academy's and the labs' work: R&D's share of output on compute, the algorithms by polity, self-improvement, the leak and closure (today's `aiGroups`). The officials' work automated lifts κ; the soldiers' automated is machines as arms. The endings read the people's share of the work.
 
 ## Who people are
 
-**Identity.** Each occupation keeps its point on the torus, as each way of life and its elite do now (`eX`). Within a cell a mixing matrix sets who marries and talks with whom: much within a rank, less across ranks, the ways' X_WAY between the land uses, the cities mixing all. The owners, officials and officers are pulled toward the court's tongue, the rest toward their neighbours'. So a conquest elite keeps its language for generations, then either brings its subjects over (Latin, Arabic, Turkish) or is absorbed by their numbers (the Normans, the Manchus): Renfrew's elite dominance as a mechanism (synthesis, from memory).
+**Identity.** Each occupation keeps its point on the torus, as each way of life and its elite do now (`eX`). Within a cell a mixing matrix sets who marries and talks with whom: much within a rank, less across ranks, the ways' X_WAY between the land uses, the cities mixing all. The owners, officials and officers are pulled toward the court's tongue, the rest toward their neighbours', so a conquest elite keeps its language for generations, then brings its subjects over or is absorbed by their numbers (Renfrew's elite dominance, synthesis, from memory).
 
-**Beliefs.** Each occupation holds its shares over the cell's belief slots; each belief's version stays per cell, so the beliefs' cost grows in memory, not compute. Spread runs by contact through the mixing matrix; the rulers' pull reaches owners, officials and officers first (cuius regio), the commons by contact. The pays read each occupation's own income and risk, so faith's insurance holds where life is insecure and the secular pole's leverage pays the industrial occupations: Norris and Inglehart by class, and a court that converts over a peasantry that keeps its folk religion. A belief's church is the clergy who hold it.
+**Beliefs.** Each occupation holds its shares over the cell's belief slots; each belief's version stays per cell, so the beliefs' cost grows in memory, not compute. Spread runs through the mixing matrix; the rulers' pull reaches owners, officials and officers first, the commons by contact. The pays read each occupation's own income and risk, so faith's insurance holds where life is insecure and the secular pole's leverage pays the industrial occupations (Norris and Inglehart by class). A belief's church is the clergy who hold it.
+
+## The state and the church
+
+What a state fields is its soldiers × their arms × coord(its officers) × cohesion × e^{z/Z_MIL}; war's toll falls on the soldiers first, then on the places fought over. κ is its officials' capacity, their number and learning against the people they administer, in place of the pen's literate pool. Sanction is its rulers' faith's clergy. Power, allegiance, cohesion, founding and conquest are kept.
+
+## Constants
+
+Carried over: the sectors' μ (MU, MU_IND), LAND_SH 0.4 as the fields' ν, ALPHA ⅓ as the city's α, THETA_I, CAP_F, the tithe's TITHE and K_TS, the exit's X_EXIT and K_COER, SW0 and T_SW, T_STD, Y_COMF, the AI's curves (THETA_C, GAP_P, SIGMA_G, X_MAX, S_RD, Q_R), the capital's wear (DELTA_F, DELTA_C, DELTA_R), Z_MIL.
+
+New, each sector's or each occupation's, set in calibration: ν_s, α_s, θ_s, e_s, m_s; the expenditure system's subsistences and shares; the saving share; β, T_GEN and the barriers b; R_LIT and literacy's target; the tax t; the cognitive shares c_o; T_LAND and the trade's relaxation.
+
+Gone: positions and C_E's role in them, C_CL, the ways' TH_W (now ν_s through the exit), the elites' δ, R_ELITE, R_CL, TILT, BETA_CITY and S_CITY_REF, U_SPEND and U_IND, S_CAP and S_WAGE, N_TAX and K_RENT (now t), PEN_K, F_PEN, L0, CAP_A, LIFT_MAX and E_AG (now the fields' energy), the spark's hazard (now the factory's adoption).
 
 ## What stays and what goes
 
-Kept: the planet's coupling, the food sectors' capacities (soil, stores, seasons, herds, crops, farming's origins), the archaics, the spread and the voyages (by occupation), the routes and markets, the industrial economy's forms, energy's sources, AI, the endings, the knowledge loop, the pathogens, the states, the beliefs' forms and mechanics, the identity torus.
+Kept: the planet's coupling, nature's terms (soil, stores, seasons, herds, crops, farming's origins, the game and the fish, the resource maps), the archaics, the spread and the voyages (by occupation), the routes, energy's sources and their physics, AI's capability, the endings, the knowledge loop, the pathogens, the states, the beliefs' forms and mechanics, the identity torus.
 
-Replaced: `classes.js`'s positions and the elites' law, the clergy's valve, office as a headcount per state, the pen's literate pool, the ways following the food mix, the elites' famine escape δ, the cities' share rule and U_SPEND, saving's class rates, immiseration by the mean, the organic ceiling CAP_A, the one good.
+Replaced: `classes.js`, the ways following the food mix, the cities' share, the foodshed and its feed (by trade), the single-good world economy and its regional split (by the sectors and the markets), saving and investment by class, office as a headcount per state, the pen's pool.
 
 ## Calibration
 
-The people start from scratch on the climate as it stands. Social tables add targets the occupation table reads directly: Gregory King's England of 1688, Massie's 1759, Colquhoun's 1801 (ranks, families and incomes), and the ancient inequality estimates (Milanovic, Lindert and Williamson 2011: agrarian elites taking most of what they could). Agrarian worlds ran ~80–90% rural, ~10% urban and 1–2% each of aristocracy and clergy; industry's shift moved Britain's farmers from about a fifth of its workers in 1851 to under a tenth by 1911 (all from memory, to check against sources before they become targets). The surveys print a social table per state at dated points.
+The people start from scratch on the climate as it stands. Social tables add targets the occupation table reads directly: Gregory King's England of 1688, Massie's 1759, Colquhoun's 1801, and the ancient inequality estimates (Milanovic, Lindert and Williamson 2011). Agrarian worlds ran ~80–90% rural, ~10% urban and 1–2% each of aristocracy and clergy; Britain's farmers fell from about a fifth of its workers in 1851 to under a tenth by 1911; prices add the long series (Allen's real wages, the Price Revolution's relative prices). All from memory, to check before they become targets. The surveys print a social table and a price table per state at dated points.
 
 ## Build
 
-One swap on branch `occupations`, built in an order that keeps it debuggable: the table, the goods, the accounting and the incomes; the prices; the choice; births and deaths; the state, the church and the arms; identity and beliefs by occupation; knowledge and the industrial economy wired to it. Then the people's calibration, with the climate round and the game after.
+One swap on branch `occupations`, built in an order that keeps it debuggable: the table, the sectors and the incomes; the markets and prices; the choice; births and deaths; the state, the church and the arms; knowledge and literacy; AI; identity and beliefs by occupation. Then the people's calibration, with the climate round and the game after.
 
 ## Open
 
-- Services under AI: the workers cover them; the endings' loss of human control reads their incomes.
-- The routes' carriers, a loss on the food now: workers, or their own occupation.
-- One pyramid a cell, or one an occupation (births and deaths by class with the cohorts' memory, at twelve times the cohorts' cost).
-- Food's clearing: one scalar a market a step, bisected; stable where food is a necessity, to check under famine.
-- Cost: the per-way arrays become per-occupation, about twice the per-cell state, and four goods' books beside them.
+- The clearing's stability under famine and war: one market's three prices by Newton, the trade relaxed; to check.
+- The routes' carriers: a cost on the trade, or workers' own sector.
+- One pyramid a cell, or one an occupation.
+- Whether the owners' techniques go to their sector or to learning (the gentleman scientist).
+- Cost: per-occupation arrays about twice today's per-cell state, three prices and three trade flows a market.

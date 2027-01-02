@@ -1,5 +1,5 @@
 // The states survey (docs/ROADMAP.md, batch 3): the people on today's Earth to early takeoff, several draws
-// in parallel (each the scorer's draw: tools/people/earth-score.mjs), reading what its states and classes
+// in parallel (each the scorer's draw: tools/people/earth-score.mjs), reading what its states and occupations
 // do rather than where people live. For each draw:
 //   great states    those holding GREAT of the world's people at their peak: how many, their median life
 //                   (born to gone, or to early takeoff for those still standing, counted apart), their peak
@@ -11,9 +11,8 @@
 //                   and the detrended rms (the swing)
 //   stress          people-weighted ψ, and the share of the people past ψ 0.3, at 3 and 1 kyr before
 //                   industry, at industry and at early takeoff
-//   classes         at 1 kyr before industry: each way's elite share of its people, and its two-class Gini
-//                   (the elite's share of the way's claims-weighted income less its share of the people: a
-//                   floor, with no inequality within a class)
+//   occupations     at 1 kyr before industry: each occupation's share of the people and its income a head over
+//                   the mean (src/engine/occupations.js), the clergy's share, the tithe and the cloister
 //   secession       the successors founded before industry (a kyr's), and from industry on the two waves of
 //                   decolonization: settler colonies breaking away while alike (overseas, likeness to the
 //                   parent's capital 0.5 or more) and the nations (likeness under 0.5), each wave's count and
@@ -49,8 +48,8 @@
 //                   and when half of those had sailed; coercion's weight (people-weighted over held places, against
 //                   K_COER) falling below a half (abolition 1807–88); the drain's share of capital's income at
 //                   1913; balancing (people-weighted over the states) 1 kyr before industry and at 1913
-//   classes' economy (3f)  at 1 CE, 1500, 1820, 1913, 1980 and early takeoff: the cities' share of the people
-//                   (Cantillon's), the world's Gini over its places' two classes (Bourguignon and Morrisson:
+//   the economy     at 1 CE, 1500, 1820, 1913, 1980 and early takeoff: the townspeople's share of the people
+//                   (the city occupations'), the world's Gini over its places' occupations (Bourguignon and Morrisson:
 //                   ~0.5 in 1820, ~0.65 late in the twentieth century), the top decile's share of income in the
 //                   world and among industrial places (Piketty, the WID: ~0.35–0.5); from industry, K/Y, the
 //                   saving rate and railways' built share of their room; where industry began (its knowledge,
@@ -79,7 +78,7 @@ async function one(ov, run) {
   let aHalf = null, aGone = null;   // the archaic peoples (4c): when half of them and 99% are gone
   let next = null;
   const sample = () => {
-    const r = new Float64Array(REGIONS.length), N = pp.Ntot, cl = pp.classes;
+    const r = new Float64Array(REGIONS.length), N = pp.Ntot, cl = pp.occ;
     let all = 0, ps = 0, hi = 0, un = 0, uE = 0, ovN = 0, ovA = 0, ovD = 0, cw = 0, cn = 0;
     const pol = pp.pol, mass = pol.massOf(), ovK = new Map();
     for (let c = 0; c < nL; c++) {
@@ -113,15 +112,15 @@ async function one(ov, run) {
     unlike.push({ t: pp.t, s: all > 0 ? un / all : 0 });
     const hh = pp.history.at(-1);
     dis.push({ t: pp.t, d: all > 0 && hh ? hh.pDeaths / all : 0, n: hh ? hh.nPath : 0 });
-    // Classes' economy: the cities' share, the world's Gini and top decile over its places' two classes.
+    // The economy: the townspeople's share, the world's Gini and top decile over its places' occupations (each
+    // occupation's people at its income a head, in goods).
     let city = 0;
-    const g = [], gi = [];
+    const g = [];
     for (let c = 0; c < nL; c++) {
       const n = N[c]; if (!(n > 0)) continue;
-      city += pp.city ? pp.city[c] : 0;
-      const Y = pp.K[c] + pp.goods[c], sh = cl.shares(c), e = Math.min(0.999, sh.people), sI = Math.min(1, sh.income), ind = pp.ind[c] > 0.5;
-      if (e > 0) g.push([sI * Y / (e * n), e * n, ind]);
-      g.push([(1 - sI) * Y / ((1 - e) * n), (1 - e) * n, ind]);
+      city += cl.u[c] * n;
+      const ind = pp.ind[c] > 0.5;
+      for (let k = 0; k < 12; k++) { const nk = n * cl.s[12 * c + k]; if (nk > 0 && cl.y[12 * c + k] > 0) g.push([cl.y[12 * c + k], nk, ind]); }
     }
     const dist = gs => {
       const a = gs.slice().sort((x, y) => x[0] - y[0]);
@@ -142,24 +141,21 @@ async function one(ov, run) {
     for (let c = 0; c < nL; c++) { const a = H.area[c], x = Math.min(pp.f[c] - Math.min(pp.f[c], H.sfp[c]), pp.watered(c)); if (x > 0) { wa += x * a; if ((regOf[c] >= 14 && regOf[c] <= 24) || regOf[c] === 4 || regOf[c] === 5) wAs += x * a; } gw += pp.wDraw[c] * a * 1e-6; gS += pp.aq[c] * a * 1e-6; }
     water.push({ t: pp.t, wa: wa * 100 / 1e6, asia: wa > 0 ? wAs / wa : 0, gw, gS });
   };
-  // Each way's elites at a moment: their share of its people and their two-class Gini.
+  // The occupations at a moment: each one's share of the people and its income a head over the mean; the clergy's
+  // share, the tithe and the cloister.
   const classes = () => {
-    const cl = pp.classes, W = pp.ids.W, T = pp.ids.T, N = pp.Ntot, P = pp.P;
-    const eN = new Float64Array(5), wN = new Float64Array(5), inc = new Float64Array(5), out = new Float64Array(5), bel = pp.beliefs;
-    let zN = 0, tN = 0, cN = 0, nA = 0;
+    const o = pp.occ, N = pp.Ntot, bel = pp.beliefs, sh = new Float64Array(12), yk = new Float64Array(12);
+    let all = 0, yAll = 0, tN = 0, cN = 0;
     for (let c = 0; c < nL; c++) {
-      const n = N[c]; if (!(n > 0) || !(T[c] > 0)) continue;
-      if (cl.z) { zN += n * cl.z[c]; nA += n; if (bel.tau) { tN += n * bel.tau[c]; cN += n * cl.z[c] * bel.clo[c]; } }
-      const y = (pp.K[c] + pp.goods[c]) / n;
-      for (let w = 1; w < 5; w++) {
-        const nw = n * W[5 * c + w] / T[c], E = cl.e[5 * c + w] * nw;
-        eN[w] += E; wN[w] += nw;
-        inc[w] += Math.min(cl.claim[5 * c + w], E * P.C_E * y); out[w] += nw * y;
-      }
+      const n = N[c]; if (!(n > 0)) continue;
+      all += n;
+      for (let k = 0; k < 12; k++) { const nk = n * o.s[12 * c + k]; sh[k] += nk; yk[k] += nk * o.y[12 * c + k]; yAll += nk * o.y[12 * c + k]; }
+      if (bel && bel.tau) { tN += n * bel.tau[c]; cN += n * o.s[12 * c + 8] * bel.clo[c]; }
     }
-    return Array.from({ length: 5 }, (_, w) => w === 0 ? { clergy: nA > 0 ? zN / nA : 0, tithe: nA > 0 ? tN / nA : 0, cloister: zN > 0 ? cN / zN : 0 } : { share: wN[w] > 0 ? eN[w] / wN[w] : 0, gini: wN[w] > 0 && out[w] > 0 ? inc[w] / out[w] - eN[w] / wN[w] : 0, people: wN[w] });
+    const yBar = all > 0 ? yAll / all : 0;
+    return { share: Array.from(sh, x => (all > 0 ? x / all : 0)), rel: Array.from(yk, (x, k) => (sh[k] > 0 && yBar > 0 ? x / sh[k] / yBar : NaN)), tithe: all > 0 ? tN / all : 0, cloister: sh[8] > 0 ? cN / sh[8] : 0 };
   };
-  // The classes every 250 years until industry, the last ten kept (the one nearest 1 kyr before it is read).
+  // The occupations every 250 years until industry, the last ten kept (the one nearest 1 kyr before it is read).
   const cls = [];
   let nextC = null;
   while (pp.t < 6e6 && !('present' in ev)) {
@@ -293,8 +289,8 @@ if (process.argv[1] !== fileURLToPath(import.meta.url)) {
   const lives = runs.flatMap(r => r.life), periods = runs.flatMap(r => r.cycles.map(c => c.period)), rms = runs.flatMap(r => r.cycles.map(c => c.rms));
   console.log(`great states (≥${100 * GREAT}% of the world at their peak): ${md(runs.map(r => r.great))} a draw, median life ${f0(md(lives))} yr (history ~200–500), peak area ${f0(md(runs.flatMap(r => r.peakA)) / 1e6)} M km²; the lead's changes in the last 5 kyr before industry ${md(runs.map(r => r.changes))} (~15–20)`);
   console.log(`secular cycles: the regions' period ${f0(md(periods))} yr (${periods.filter(p => p != null).length} of ${periods.length} with a peak; Turchin and Nefedov ~200–300), swing ${pc(md(rms))} rms`);
-  const WN = ['', 'herders', 'fishers', 'farmers', 'city'], cr = runs.filter(r => r.classes);
-  if (cr.length) console.log(`classes 1 kyr before industry, each way's elite share of its people · its two-class Gini (Borgerhoff Mulder and others: pastoralists ~0.42, farmers ~0.48, wealth): ${[1, 2, 3, 4].map(w => `${WN[w]} ${pc(md(cr.map(r => r.classes[w].share)))} · ${f2(md(cr.map(r => r.classes[w].gini)))}`).join(', ')}; the clergy ${pc(md(cr.map(r => r.classes[0] ? r.classes[0].clergy : 0)))} of the people (${pc(md(cr.map(r => r.classes[0] ? r.classes[0].cloister : 0)))} cloistered), the tithe ${pc(md(cr.map(r => r.classes[0] ? r.classes[0].tithe : 0)))} (medieval Europe's clergy ~1–2%)`);
+  const ON = ['foragers', 'herders', 'fishers', 'farmers', 'miners', 'workers', 'aristocracy', 'bourgeoisie', 'clergy', 'officials', 'soldiers', 'officers'], cr = runs.filter(r => r.classes);
+  if (cr.length) console.log(`occupations 1 kyr before industry, each one's share of the people · its income a head over the mean: ${ON.map((w, k) => `${w} ${pc(md(cr.map(r => r.classes.share[k])))} · ${f2(md(cr.map(r => r.classes.rel[k])))}`).join(', ')}; the tithe ${pc(md(cr.map(r => r.classes.tithe)))}, the cloister ${pc(md(cr.map(r => r.classes.cloister)))} of the clergy`);
   console.log(`stress (ψ · past 0.3) at 3 kyr and 1 kyr before industry, at industry, at early takeoff: ${[0, 1, 2, 3].map(i => `${f2(md(runs.map(r => r.stress[i][0])))} · ${pc(md(runs.map(r => r.stress[i][1])))}`).join('  ')}`);
   const st = runs.map(r => r.steppe);
   console.log(`the steppe: ${md(st.map(x => x.n))} herders' states a draw (median life ${f0(md(st.flatMap(x => x.life)))} yr), ${md(st.map(x => x.big))} of 100k people at their peak (median life ${f0(md(st.flatMap(x => x.bigLife)))} yr), the largest's peak area ${f2(md(st.map(x => x.peakA)) / 1e6)} M km² (the Mongols' ~24, the Xiongnu's ~9); conquest dynasties ${md(st.map(x => x.dyn))} a draw before industry, median ${f0(md(st.map(x => x.dynAt)))}, ${pc(md(st.map(x => x.dynUnlike)))} unlike the city they took`);
@@ -308,7 +304,7 @@ if (process.argv[1] !== fileURLToPath(import.meta.url)) {
   const sr = runs.filter(r => r.sec);
   if (sr.length) console.log(`secession: ${f2(md(sr.map(r => r.sec.agrKyr)))} successors a kyr before industry; from industry, settler colonies (overseas, alike) ${md(sr.map(r => r.sec.settler.n))} a draw, median ${f0(md(sr.map(r => r.sec.settler.at)))} (the Americas' 1776–1825), nations (unlike) ${md(sr.map(r => r.sec.nation.n))}, median ${f0(md(sr.map(r => r.sec.nation.at)))} (Asia's and Africa's 1945–75), others ${md(sr.map(r => r.sec.other))}`);
   const ec = runs.map(r => r.econ), EY = ['1 CE', '1500', '1820', '1913', '1980', 'early takeoff'], col = (i, k, f) => f(md(ec.map(e => e[i] && e[i][k])));
-  console.log(`classes' economy at ${EY.join(', ')}: the cities' share ${EY.map((_, i) => col(i, 'urb', pc)).join(', ')}; the world's Gini ${EY.map((_, i) => col(i, 'gini', f2)).join(', ')} (~0.5 in 1820, ~0.65 late in the twentieth century); the top decile's share ${EY.map((_, i) => col(i, 'top', pc)).join(', ')}, among industrial places ${EY.slice(3).map((_, j) => col(j + 3, 'topI', pc)).join(', ')} (~35–50%)`);
+  console.log(`the economy at ${EY.join(', ')}: the townspeople's share ${EY.map((_, i) => col(i, 'urb', pc)).join(', ')}; the world's Gini ${EY.map((_, i) => col(i, 'gini', f2)).join(', ')} (~0.5 in 1820, ~0.65 late in the twentieth century); the top decile's share ${EY.map((_, i) => col(i, 'top', pc)).join(', ')}, among industrial places ${EY.slice(3).map((_, j) => col(j + 3, 'topI', pc)).join(', ')} (~35–50%)`);
   console.log(`capital at 1913, 1980, early takeoff: K/Y ${[3, 4, 5].map(i => col(i, 'KY', f2)).join(', ')} (Earth's ~3–4), saving ${[3, 4, 5].map(i => col(i, 'sv', pc)).join(', ')}, railways built ${[3, 4, 5].map(i => col(i, 'rail', pc)).join(', ')} of their room`);
   const dz = runs.map(r => r.disease), pm = x => (Number.isFinite(x) ? (1e3 * x).toFixed(2) : '–');
   console.log(`pathogens at 3 and 1 kyr before industry, at industry, at early takeoff: deaths ${[0, 1, 2, 3].map(i => pm(md(dz.map(x => x.d[i])))).join(', ')} a thousand a year, circulating ${[0, 1, 2, 3].map(i => f0(md(dz.map(x => x.n[i])))).join(', ')}; born ${f0(md(dz.map(x => x.born)))} a draw (stillborn ${f0(md(dz.map(x => x.still)))}, gone ${f0(md(dz.map(x => x.gone)))}); the Americas' largest fall within 150 yr ${pc(md(dz.map(x => x.americas.f)))} (median ${f0(md(dz.map(x => x.americas.at)))}; history ~50–90% after 1492), Europe's before industry within 100 yr ${pc(md(dz.map(x => x.europe.f)))} (median ${f0(md(dz.map(x => x.europe.at)))}; the Black Death ~30–50%); a region's people falling a fifth within 50 yr ${f2(md(dz.map(x => x.crashes)))} times a kyr before industry`);

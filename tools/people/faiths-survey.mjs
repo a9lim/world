@@ -108,7 +108,7 @@ function summary() {
   for (let c = 0; c < nL; c++) if (N[c] > 0) { lay += N[c] * B.lay(c); dR += N[c] * B.risk(c); }
   // The secular readings' books, people-weighted (the estates' leg 4).
   let rd = 0, pl = 0, dc = 0, ps = 0;
-  if (B.red) for (let c = 0; c < pp.nL; c++) { const n = N[c] > 0 ? N[c] : 0; rd += n * B.red[c]; pl += n * B.plan[c]; dc += n * B.dCopy(c); ps += n * (pp.classes ? pp.classes.psi[c] : 0); }
+  if (B.red) for (let c = 0; c < pp.nL; c++) { const n = N[c] > 0 ? N[c] : 0; rd += n * B.red[c]; pl += n * B.plan[c]; dc += n * B.dCopy(c); ps += n * (pp.occ ? pp.occ.psi[c] : 0); }
   let iN = 0, iL = 0;
   for (const k of live) if (list[k].ideo) { iN += list[k].N; iL++; }
   const iB = list.reduce((n, q) => n + (q.ideo ? 1 : 0), 0);

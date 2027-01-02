@@ -13,7 +13,7 @@ Each group arrived in its own batch with its own kind of state and its own law. 
 3. Every rival good's price clears a market.
 4. People move down one potential, real income net of barriers, across occupations as across cells.
 5. Techniques come from those who organize production and learning from the clergy, each weighted by literacy: no class or city multipliers.
-6. AI is capital that does occupations' tasks, earning for whoever owns it.
+6. AI and robots are pseudo-occupations: built from goods, kept by energy, deployed by the same law as people, earning for their owners.
 
 ## The occupations
 
@@ -34,7 +34,7 @@ Twelve, in four ranks. Everyone eats; past their food they buy energy and goods.
 | Soldiers | force | arms; energy (with industry) | the state's revenue | officers |
 | Officers | force's organizing | | the state's revenue | |
 
-Each occupation in each cell holds its people (a share of its class's pyramid), its income a head, the income it is used to (its mean over T_STD), its literate share, its point on the identity torus, its shares over the cell's belief slots, and for the working occupations an unfree share (serfs, slaves). Kinds within an occupation (a feudal aristocracy against a bureaucratic one, a guild town against a factory town) come from the numbers, not from types. A clergy gone secular is the academy.
+Each occupation in each cell holds its people (a share of its class's pyramid), its income a head, the income it is used to (its mean over T_STD), its literate share, its point on the identity torus, its shares over the cell's belief slots, and for the working occupations an unfree share (serfs, slaves). Beside them two pseudo-occupations, AI and robots, built rather than born (*AI and robots*, below). Kinds within an occupation (a feudal aristocracy against a bureaucratic one, a guild town against a factory town) come from the numbers, not from types. A clergy gone secular is the academy.
 
 ## The goods, and where everything comes from
 
@@ -132,17 +132,20 @@ A pyramid a class (a9), between the occupation and the cell: the commons (the si
 
 An occupation's minds are its people × its research intensity (rising with its income) × (1 + R_LIT × its literate share). Two occupations make ideas (a9): the owners make techniques, the clergy and later the academy make learning. Where a sector has no owners, its own people's organizing share stands in: every forager in a band, and the floor of self-organization (households, villages, guilds) that coordination already counts, so the foragers' long era still advances. So one weight, literacy, replaces the elite's R_ELITE, the clergy's R_CL, the cities' size multiplier and TILT. It is an abstraction: the artisans' tinkering that industry drew on counts as their masters' (Mokyr's upper tail is the owners' and the academy's), and a society with more owners, or more literate ones, finds techniques faster, so inequality carries a growth term of its own. Literacy is taught: each occupation's literate share relaxes toward a target set by the clergy a head, its income and need (the clergy and officials must read), print, and its beliefs (today's canonical, dispersed faith's readers). Contact, copying, forgetting (slowed by works and by the church's books) and the epistemic base are kept.
 
-## AI
+## AI and robots
 
-AI is capital that does occupations' tasks, and nothing else: no research channel, no separate labour function, no race machinery of its own. Each part of today's AI becomes a part of the table:
+Two pseudo-occupations (a9): machines that take jobs in the table as people do, built rather than born, kept by energy rather than food, and paid to their owners.
 
-- **Work.** Compute and robots are goods, drawing energy a unit of work, owned by the bourgeoisie and the states. Every occupation's work is a mix of cognitive and physical tasks, a cognitive share c_o (the clergy's and officials' near all, the owners' and officers' most, the workers' some, the rural occupations' and soldiers' little; speculation). Capability fills the automatable shares, β_c of cognitive tasks and β_p of physical, along effective compute (today's curves), and each sector's labour becomes today's task CES of its people against AI and the robots. What AI's work earns goes to its owners.
-- **Research.** The owners' and the academy's work are cognitive tasks like any other, so AI doing them is AI doing research: its minds join the techniques where it does the owners' work and learning where it does the academy's. R&D's share and research's compute (S_RD, Q_R) go: the academy's budget (the state's, the church's, the firms') hires minds, human or not.
-- **Algorithms.** AI's efficiency rises with learning, so self-improvement is the loop it closes: AI doing the academy's work raises learning, which raises its efficiency (`aiAfter`'s K_RSI becomes the learning it makes).
-- **The race.** Algorithms are learning held where the labs stand, so they pass between places by the copying every idea passes by (contact, trade, likeness, the rulers' and the beliefs' affinity), and a leader's closure is copying slowed toward its rivals. Chips withheld are an embargo on a good. Today's leak, closure and groups become the knowledge's and the markets' own.
-- **Displacement.** As AI fills an occupation's tasks its pay falls and its people move toward what AI can't yet do, so structural change and Baumol's cost disease come from the choice (standard). The officials' work automated lifts κ; the soldiers' is machines as arms.
+- **What they are.** AI is compute doing cognitive tasks; robots are bodies doing physical ones, run by AI. Each is a stock of goods built once and worn (compute at DELTA_C 25% a year, robots at DELTA_R 10%), so the build recurs as replacement, and each draws energy as its keep: a datacenter's power, a robot's. Their numbers are the stock × its efficiency: AI's labour-equivalents a unit of compute rising with learning (today's χ, to X_MAX), a robot's cost falling with techniques.
+- **Where they work.** AI first (a9): its capability covers cognitive tasks along effective compute (β_c), so it enters the most cognitive occupations first, the clergy and the academy, the officials, the owners and the officers. Robots after: physical tasks lie further along the FLOP gap (GAP_P; Moravec's paradox), and a robot needs AI's capability and a body, so they enter the workers, miners, farmers, herders, fishers and soldiers later. Within an occupation a machine does only the tasks capability covers (AI the cognitive share c_o, robots the physical rest), substituting for people within that share by today's task CES, so an occupation half covered still needs its people for the other half (Baumol's bound, standard).
+- **How they're deployed.** By the one choice law: each machine goes to the occupation and place where its work earns most past its energy, its capability the barrier. AI works anywhere, its work a service traded across the markets; robots work where they stand, as people do. AI moves between jobs within a year, robots over their rebuilding.
+- **Who earns.** What their work earns past their energy goes to their owners, the bourgeoisie and the states. AI in the owners' place takes their organizing and their techniques, not their ownership, so the owners become rentiers.
+- **Research.** The owners' and the academy's work is cognitive, so AI doing it is AI doing research: its minds join techniques where it does the owners' work and learning where it does the academy's. R&D's share and research's compute (S_RD, Q_R) go: the academy's budget, the state's, the church's and the firms', hires minds of either kind.
+- **Self-improvement** is the loop this closes: AI doing the academy's work raises learning, which raises its efficiency. The dial is where that loop runs away, emergent rather than placed by constants (a9).
+- **The race.** Algorithms are learning held where the labs stand, passing between places by the copying every idea passes by (contact, trade, likeness, the rulers' and the beliefs' affinity); a leader's closure is copying slowed toward its rivals, and chips withheld are an embargo on a good.
+- **Displacement.** As machines fill an occupation's tasks its pay falls and its people move toward what they can't yet do, so structural change and Baumol's cost disease come from the choice. The officials' work done by AI lifts κ; the soldiers' done by robots is machines as arms, with AI officers before robot soldiers.
 
-The endings read the people's share of the work, as now. What stays AI's own is its capability: effective compute against the tasks, and the energy and heat it draws.
+The endings read the people's share of the work, as now. What stays the machines' own is capability: effective compute against the tasks, and the energy and heat they draw.
 
 ## Other systems under the table
 

@@ -75,7 +75,7 @@
 // as the region is organized (its cohesion A: a province's elite, a settler frontier, a schooled nation,
 // whose floor rises to A_NAT), found a successor instead of drifting stateless, at R_SEC × x²/(1 + x²) ×
 // ρ^G/(1 + ρ^G) × A²/(A² + A_ORG²) × (1 + K_SECP ψ) a year (G = SEC_G), x its city's people (or, once
-// schooled, its nation's) over N_SEC (a province's city, already administered, needs less than a first state's), ψ its stress (src/engine/classes.js). ρ grows with the cost from the
+// schooled, its nation's) over N_SEC (a province's city, already administered, needs less than a first state's), ψ its stress (src/engine/occupations.js). ρ grows with the cost from the
 // capital, the place's unlikeness and schooling (kin and K_SELF cut v) and the state's loss of heart; a
 // subject people with no cohesion of its own only slips toward statelessness, as before. The successor takes its parent's holdings in
 // its region, each place's by how much nearer it lies to the new seat than to the old capital, e^{−x_new/L} /
@@ -244,7 +244,7 @@ export class Polities {
     this.tribT = new Float64Array(nL);            // the share of what its administrators take that goes to it
     this.mH = 0; this.ride = 0;                    // the horse's edge now (M_HERD once ridden, fading with gunpowder), and riding's share
     this.S = new Float64Array(nL).fill(pp.P.COH0); // each place's cohesion (asabiya)
-    this.ex = new Float64Array(nL);               // the spare room among its land neighbours (its people's exit; src/engine/classes.js reads it too)
+    this.ex = new Float64Array(nL);               // the spare room among its land neighbours (its people's exit; src/engine/occupations.js reads it too)
     this.fr = new Float64Array(nL);               // its metaethnic frontier's weight
     this.rv = new Float64Array(nL).fill(1);       // its new ideas' lift by its states' rivals
     this.cid = new Int32Array(KC * nL); this.cpi = new Float64Array(KC * nL);
@@ -316,8 +316,8 @@ export class Polities {
       this.ex[c] = ex;
       pi0[c] = P.B_LOC * Math.exp(Math.min(zc[c] / P.Z_MIL, 600)) * (1 + P.K_RUG * H.slope[c] / 0.01) * (1 + P.K_EXIT * ex);
     }
-    // Classes (src/engine/classes.js): the claims, positions and elites' numbers, and the stress cohesion reads below.
-    if (pp.classes) pp.classes.advance(dt);
+    // The occupations (src/engine/occupations.js): the clergy's books, the revenue and budgets, the choice, and the stress cohesion reads below.
+    if (pp.occ) pp.occ.advance(dt);
     // The region about each place, by one kernel: each place of its catchment by the local routes (roads,
     // rivers, short crossings) e-fold over the reach a state would have there. Its people's arms are the
     // stateless resistance (a province rises together), and a state's arms among them its power there.
@@ -524,7 +524,7 @@ export class Polities {
     // take, ρ^γ that power's against the others' and the place's own as allegiance weighs them (Barfield's
     // outer frontier, from memory). The stateless share, with no one to pay, is raided: W_RAID × the
     // tribute's share of its people a year die. It takes the settled only by conquest (`conquer`, below).
-    const cid = this.cid, cpi = this.cpi, kin = P.K_KIN, inv1pKin = 1 / (1 + kin), lk = new Int32Array(64), la = new Float64Array(64), psi = pp.classes ? pp.classes.psi : null;
+    const cid = this.cid, cpi = this.cpi, kin = P.K_KIN, inv1pKin = 1 / (1 + kin), lk = new Int32Array(64), la = new Float64Array(64), psi = pp.occ ? pp.occ.psi : null;
     const belK = P.W_AFF > 0 && pp.beliefs && pp.beliefs.fk ? pp.beliefs : null;
     const tribK = this.tribK, tribT = this.tribT, dK = this.dK;
     const nList = list.length;
@@ -703,7 +703,7 @@ export class Polities {
         pp.works[c] *= kw;
         for (let k = 0; k < wkVals.length; k++) wkVals[k][c] *= kw;
         for (let k = 0; k < wiVals.length; k++) wiVals[k][c] *= kw;   // industry's works too: a city fought over loses its factories (batch 3f)
-        if (pp.classes && pp.classes.e) for (let w = 1; w < 5; w++) pp.classes.e[5 * c + w] *= kw;   // and its organizers (coordination, batch 3f: war's toll on works has an organizational half)
+        if (pp.occ) pp.occ.cull(c, kw);   // and its organizers (coordination, batch 3f: war's toll on works has an organizational half)
       }
       // Keep the strongest KP.
       for (let j = 0; j < KP; j++) {
@@ -727,7 +727,7 @@ export class Polities {
       if (mc0 >= 0) { mX[c] = iX[2 * mc0]; mY[c] = iX[2 * mc0 + 1]; }
     }
     for (const k of live) { const q = list[k]; q.f = 0; q.N = 0; q.A = 0; q.coh = 0; }
-    const invD2 = 1 / (P.D_META * P.D_META), fr = this.fr, wRiv = P.W_RIVAL, psiArr = pp.classes ? pp.classes.psi : null, bel = P.W_AFF > 0 && pp.beliefs && pp.beliefs.eOv ? pp.beliefs : null;
+    const invD2 = 1 / (P.D_META * P.D_META), fr = this.fr, wRiv = P.W_RIVAL, psiArr = pp.occ ? pp.occ.psi : null, bel = P.W_AFF > 0 && pp.beliefs && pp.beliefs.eOv ? pp.beliefs : null;
     const sanc = P.K_SANC > 0 && pp.beliefs && pp.beliefs.sanc ? pp.beliefs.sanc : null, kSanc = P.K_SANC;
     for (let c = 0; c < nL; c++) {
       fr[c] = 0;
@@ -842,7 +842,7 @@ export class Polities {
     // from memory): war's pressure on its borders, w their parity's share (as rivalry's), raises it over
     // T_KUP toward a ceiling rising with its capital's production, KAP0 + (1 − KAP0) σ((z − Z_KAP)/W_KAP);
     // peace lets it fall over T_KDN toward a floor the clerks it can hire hold (the pen, the estates' leg 2:
-    // KAP0 + (ceiling − KAP0) × min(1, lit/PEN_K), lit the literate share of its people, src/engine/classes.js;
+    // KAP0 + (ceiling − KAP0) × min(1, lit/PEN_K), lit the literate share of its people (its learned and the lay who read), src/engine/occupations.js;
     // a written bureaucracy holds: Weber's; schooling before its classes step). Stepped exactly (linear in κ).
     for (const k of live) {
       const q = list[k], w = q.ra > 0 ? q.rb / q.ra : 0, zk = zc[q.cap];
@@ -883,7 +883,7 @@ export class Polities {
     }
     // Secession: each held city's region against its state's hold there, the likeliest first.
     if (city && P.R_SEC > 0) {
-      const sec = [], cl = pp.classes;
+      const sec = [], cl = pp.occ;
       for (let c = 0; c < nL; c++) {
         const k = this.owner(c);
         if (k < 0 || c === list[k].cap) continue;

@@ -260,19 +260,21 @@ export class Peoples {
       }
       T[c] = N[c];
     }
-    // Ways of life: each cell's people shared by its food (`People.capAt`) and its city's share;
-    // those whose way shrinks take up the ways that grow, keeping who they are but taking F_CONV of
-    // the way to the new way's customs.
-    const wol = pp.wol, u = pp.cityShare, tgt = [0, 0, 0, 0, 0], cur = [0, 0, 0, 0, 0], att = this.att;
+    // Ways of life: each cell's people shared by their occupations (src/engine/occupations.js `ways`; without the
+    // table, by its food); those whose way shrinks take up the ways that grow, keeping who they are but taking F_CONV
+    // of the way to the new way's customs.
+    const wol = pp.wol, occ = pp.occ, tgt = new Float64Array(WAYS), cur = [0, 0, 0, 0, 0], att = this.att;
     for (let c = 0; c < nL; c++) {
       if (!(N[c] > 0)) continue;
       const o = c * WAYS, f = 5 * c;
-      let tot = 0;
-      for (let k = 0; k < 5; k++) tot += wol[f + k];
-      if (!(tot > 0)) continue;
-      const uc = u ? u[c] : 0;
-      for (let k = 0; k < 4; k++) tgt[k] = N[c] * (1 - uc) * wol[f + k] / tot;
-      tgt[CITY] = N[c] * (uc + (1 - uc) * wol[f + 4] / tot);
+      if (occ) occ.ways(c, tgt);
+      else {
+        let tot = 0;
+        for (let k = 0; k < 5; k++) tot += wol[f + k];
+        if (!(tot > 0)) continue;
+        for (let k = 0; k < 4; k++) tgt[k] = N[c] * wol[f + k] / tot;
+        tgt[CITY] = N[c] * wol[f + 4] / tot;
+      }
       let def = 0;
       for (let k = 0; k < WAYS; k++) { cur[k] = W[o + k]; def += Math.max(0, tgt[k] - cur[k]); }
       if (!(def > 1e-9 * N[c])) continue;
@@ -441,7 +443,7 @@ export class Peoples {
     // Each elite toward its commoners at a = 1/T_DYN + K_CULL ψ (its own taking their ways; stress's renewal from below)
     // and toward its ruler's point at b, the ruler's officials, planters and garrisons sent from its capital
     // (Polities.renew), exactly toward their weighted mean.
-    const eX = this.eX, psi = pp.classes ? pp.classes.psi : null, ru = pp.pol && pp.pol.list ? pp.pol : null;
+    const eX = this.eX, psi = pp.occ ? pp.occ.psi : null, ru = pp.pol && pp.pol.list ? pp.pol : null;
     for (let c = 0; c < nL; c++) {
       if (!(N[c] > 0)) { this.lead[c] = -1; continue; }
       const ra = 1 / P.T_DYN + P.K_CULL * (psi ? psi[c] : 0), rb = ru ? ru.renew(c) : 0, rx = rb > 0 ? ru.list[ru.rk].X : null;

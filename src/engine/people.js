@@ -225,7 +225,7 @@ import { Year, YEAR } from './year.js';
 import { Routes, sized } from './routes.js';
 import { Peoples, wrap } from './peoples.js';
 import { Polities, KP as KPOL } from './polities.js';
-import { Classes } from './classes.js';
+import { Occupations, NO as NOCC, WOR, CLE, OFF, ARI, BOU } from './occupations.js';
 import { Pathogens } from './pathogens.js';
 import { Beliefs } from './beliefs.js';
 import { COHORTS, MIG, stableMig, stable, stableLookup, stepPyramid, stepTables, ageClock, settle, reference } from './cohorts.js';
@@ -721,6 +721,26 @@ export const PEOPLE = {
   // industry (managers' and owners' share of the work, a few percent to a tenth, from memory); the people
   // organize themselves to S0_MU of μ without one.
   MU: [0, 0.005, 0.005, 0.02, 0.04], K_MU: 2, MU_IND: 0.08, S0_MU: 0.25,
+  // Occupations (src/engine/occupations.js; a9 and Claude, 2027-01-01; synthesis, the values speculation). Nature's
+  // share ν of each producing sector (foragers, herders, fishers, farmers, miners; the land's share of an agrarian
+  // economy's income a third to a half, from memory); the fuel and fibre a unit of the herds' and the fields' food
+  // yields beside it (PHI_E, PHI_M: dung, straw, wool, hides, timber from the hedgerows); the mines' terms, people a
+  // km² kept at a density of one (K_ORE × the ore map, K_COAL × coal within reach, K_WOOD × the unfarmed woodland),
+  // × techniques past farming's e^{THETA_CR (z − Z_FARM)} soft to CAP_CR-fold, which also lift the craft's A_CR; the
+  // craft's energy and materials shares EPS_CR, MAT_CR; the surplus's shares to food B_F and to energy B_E + B_EW ×
+  // (T_WARM − the coldest month)/20 (heating), S_SAVE of it saved; the choice's sharpness BETA_OC over T_GEN years
+  // and each occupation's premium R_OC (foragers, herders, fishers, farmers, miners, workers, aristocracy,
+  // bourgeoisie, clergy, officials, soldiers, officers: what birth, capital, letters and the state's hiring hold
+  // back), S_SEED the trace an open occupation keeps; the tax T_RATE × fiscal capacity × hold; the officers' share
+  // MU_MIL of the sword; the mines' organizing share MU_MINE; a reader's minds (1 + R_LIT) an unread one's, the
+  // owners reading 1 − (1 − r)^LIT_OWN where r of the lay do; the factory's productivity F_FAC × craft's at Z_IND, its energy E_FAC and capital A_FAC shares at the
+  // rental R_FAC, its advantage read over W_AL (in log cost); the markets' sweeps N_SWEEP to TOL_MKT, log prices
+  // within ±LP_MAX.
+  NU_S: [0.6, 0.5, 0.5, 0.4, 0.5], PHI_E: 0.1, PHI_M: 0.1, K_ORE: 1, K_COAL: 1, K_WOOD: 0.3, THETA_CR: 0.5, CAP_CR: 8,
+  A_CR: 1.5, EPS_CR: 0.1, MAT_CR: 0.25, B_F: 0.15, B_E: 0.05, B_EW: 0.15, T_WARM: 10, S_SAVE: 0.25,
+  BETA_OC: 1, T_GEN: 30, R_OC: [1, 1, 1, 1, 1.2, 1, 10, 10, 5, 5, 1.2, 10], S_SEED: 1e-4,
+  T_RATE: 0.15, MU_MIL: 0.1, MU_MINE: 0.04, R_LIT: 2, LIT_OWN: 3,
+  F_FAC: 4, E_FAC: 0.3, A_FAC: 0.3, R_FAC: 0.15, W_AL: 0.1, N_SWEEP: 4, TOL_MKT: 0.01, LP_MAX: 8,
   // Secession (batch 3b, src/engine/polities.js; synthesis, the values speculation): a held city's successor at
   // R_SEC a year at most, as its region's resistance passes its state's hold there (ρ^G/(1 + ρ^G), G = SEC_G),
   // as far as it's organized (its cohesion about A_ORG) and × (1 + K_SECP ψ); a schooled stateless place founds × (1 + K_NATF × its schooling); the border norm slows a state's
@@ -1630,9 +1650,10 @@ export class People {
     // the sea's, the fields', what energy buys), and the identities kept by them.
     this.wol = new Float32Array(5 * nL);
     this.ids = new Peoples(this);
-    // States (src/engine/polities.js): who people deliver to; classes (src/engine/classes.js): who takes.
+    // States (src/engine/polities.js): who people deliver to; occupations (src/engine/occupations.js): who does what, and who gets what.
     this.pol = new Polities(this);
-    this.classes = new Classes(this);
+    this.occ = new Occupations(this);
+    this.cityShare = this.occ.u; this.uSent = this.occ.u; this.city = new Float64Array(nL);   // the townspeople's share, and their number (the city occupations')
     // Pathogens (src/engine/pathogens.js): what people catch from their animals and each other.
     this.pathogens = new Pathogens(this); this.disD = 0;
     this.beliefs = new Beliefs(this);
@@ -1682,6 +1703,7 @@ export class People {
       // tropics' trypanosomes leave.
       gapFP: new Float64Array(nL).fill(1), gapUp: new Float64Array(nL).fill(1), rot: new Float64Array(nL).fill(1), gapY: new Float64Array(nL).fill(1), kap: new Float64Array(nL).fill(1), lean: new Int8Array(nL).fill(-1), snowy: new Float64Array(nL), habA: new Float64Array(nL),
     };
+    this.H.tree = new Float64Array(nL);   // the cover's tree share (the mines' woodland, src/engine/occupations.js)
     this.sol = new Float64Array(nL);   // the share of each cell under solar farms (People.placeSolar)
     this.aq = new Float64Array(nL); this.wDraw = new Float64Array(nL);   // the aquifer's store (mm) and the wells' draw on it (mm/yr), batch 4c's `water`
     this.X = { cells: new Int32Array(0), area: new Float64Array(0), sun: new Float64Array(0), sol: new Float64Array(0) };
@@ -1706,6 +1728,7 @@ export class People {
       let Ta = 0, Pa = 0, Tc = 99;
       for (let m = 0; m < 12; m++) { const T = f.T12[12 * i + m]; Ta += T / 12; Pa += f.P12[12 * i + m]; Tc = Math.min(Tc, T); }
       const ft = f.ft[i], fg = f.fg[i];
+      H.tree[c] = ft;
       const river = f.discharge[i] > P.Q_RIVER || f.lake[i] > 0.05;
       const water = river ? 1 : Math.min(1, Pa / P.P_DRY);
       let coast = 0, slope = 0;
@@ -2519,7 +2542,7 @@ export class People {
     const sfp = H.sfp, afp = H.afp, aPad = H.aPad, aup = H.aup, phi = H.phi, phiFP = H.phiFP, phiPad = H.phiPad;
     const rot = H.rot, gapFP = H.gapFP, gapUp = H.gapUp, irrPot = H.irrPot, padPot = H.padPot, arable = H.arable, terrPot = H.terrPot;
     const habA = H.habA, anim = this.anim, herdM = this.herdM, soil = this.soil, dField = this.dField, salt = this.salt;
-    const goods = this.goods, mega = this.mega, fish = this.fish, fC = this.classes.fC, pkg = this.pkg, pkgs = this.packages;
+    const goods = this.goods, mega = this.mega, fish = this.fish, fC = this.occ.fC, pkg = this.pkg, pkgs = this.packages;
     const wkT = this.wk.T, wkC = this.wk.C, wkP = this.wk.P, wkG = this.wk.G;
     const hEc = this.hEc, labH = this.labH, Ksyn = this.Ksyn, wol = this.wol, herdS = this.herdS, Kown = this.Kown;
     const handsArr = this.hands || (this.hands = new Float64Array(nL));
@@ -2666,7 +2689,7 @@ export class People {
       herdBaseC = sig(zh / P.W_HERD) * xh / (1 + (xh - 1) / P.CAP_H) * (1 - this.rewild);
     }
     const alive = H.alive, pathH = H.path, bL = H.bL, bS = H.bS, herdH = H.herd, area = H.area;
-    const Ntot = this.Ntot, goods = this.goods, mega = this.mega, fish = this.fish, fC = this.classes.fC;
+    const Ntot = this.Ntot, goods = this.goods, mega = this.mega, fish = this.fish, fC = this.occ.fC;
     const hEc = this.hEc, labH = this.labH, Ksyn = this.Ksyn, boiled1 = 1 - this.boiled, rewild1 = 1 - this.rewild;
     const meatDen = 1 / (1 + P.MEAT * P.MG_REF), invY_D = 1 / P.Y_D;
     const handsArr = Zs ? (this.hands || (this.hands = new Float64Array(nL))) : null;
@@ -2902,10 +2925,6 @@ export class People {
     if (this.debug) this.check('capacity');
     lap('capacity');
     const dt = dtWanted;
-    // The cities' food along the routes (`feed`): their people are fed from their catchments.
-    this.feed(dt);
-    if (this.debug) this.check('feed');
-    lap('feed');
     // People: births and deaths (`demography`), the cell's total exact over the step.
     this.famine = 0;
     const bf = this.ending && !this.ending.aligned && !this.ending.paused ? 1 - this.dis : 1;   // misaligned: births fall with humans' control (no floor)
@@ -2917,6 +2936,12 @@ export class People {
     const rt = this.trading();
     if (rt && this.yrTake > 0) this.pooledYears(rt);
     lap('trade');
+    // The occupations (src/engine/occupations.js): each sector's output, the markets cleared, incomes and each class's food.
+    const occ = this.occ;
+    occ.produce(dt);
+    for (let c = 0; c < nL; c++) { this.city[c] = occ.u[c] * Ntot[c]; this.landLab[c] = occ.save[2 * c] / occ.pF[c]; }
+    if (this.debug) this.check('occupations');
+    lap('occupations');
     // Pathogens (src/engine/pathogens.js): their births, epidemics and endemic cases over the step, its deaths a rate.
     const pg = this.pathogens, dPg = pg.d;
     pg.step(dt, rt);
@@ -2930,31 +2955,52 @@ export class People {
     const pyT = this.pyT = stepTables(dt, shift, this.pyT), longStep = dt >= COHORTS.T_STABLE;
     if (longStep) this.pyrStale = true;
     const demOut = this.demOut || (this.demOut = { N: 0, b: 0, d: 0, famine: 0, m: 0, floor: 0, dis: 0 });
+    const cls = occ.cls, Nn4 = this.Nn4 || (this.Nn4 = new Float64Array(4)), clo = this.beliefs && this.beliefs.clo ? this.beliefs.clo : null, so = occ.s;
     for (let c = 0; c < nL; c++) {
       const Nt = Ntot[c];
       if (!(Nt > 1e-6)) { Ntot[c] = 0; continue; }
-      const Kh = Math.max(K[c], 1e-12);
       // The harvests' spread here: rain-fed farmers bear it whole, foragers half (they move), trade
       // pools it over the market's supply basket; granaries hold up to a share of a year.
       const z = this.zc ? this.zc[c] : 0, fc = this.f[c], tp = rt ? rt.pool(c) : null, sg = this.harvestSigma(c, fc) / (tp ? tp.pool : 1);
       const st = this.reserve(c, fc, z);
       const real = this.realYears(c, fc, tp, ry);
-      const dm = demography(Nt, Kh, this.goods[c] / Nt, dt, P, sg, st, bf, real, this.aging[c], this.cityShare ? this.cityShare[c] : 0, this.modern(c), this.dHeat[c], dPg[c], pg.usual[c], demOut);
-      const Nn = dm.N, famine = dm.famine, bc = dm.b, dc = dm.d, mc = dm.m, floor = dm.floor, dis = dm.dis;
-      this.disD += dis * Nt;
+      // Each class by its own food and income (src/engine/occupations.js): famine falls on those who can't buy, and the
+      // well-fed grow toward what their food keeps; industry's income a head (births, medicine) by the class's share of
+      // the place's income. The military's and a celibate clergy's children are born commoners.
+      const b16 = 16 * c, yg0 = this.goods[c] / Nt, md = this.modern(c), ag = this.aging[c], uc = occ.u[c];
+      let yAll = 0; for (let j = 0; j < 4; j++) yAll += cls[b16 + 4 * j + 2];
+      const yBar = yAll / Nt, o12 = NOCC * c, sC = so[o12 + CLE], sO = so[o12 + OFF], away2 = clo && sC + sO > 0 ? clo[c] * sC / (sC + sO) : 0;
+      let Nn = 0, bS = 0, dS = 0, mS = 0, famine = 0, flS = 0, dis = 0, dKs = 0, born = 0, nT = 0;
+      for (let j = 0; j < 4; j++) {
+        const Nk = cls[b16 + 4 * j];
+        if (!(Nk > 1e-9)) { Nn4[j] = 0; continue; }
+        const fk = cls[b16 + 4 * j + 1] / Nk, yk = cls[b16 + 4 * j + 2] / Nk, ygk = yBar > 0 ? yg0 * yk / yBar : yg0;
+        const dm = demography(Nk, Nk * fk, ygk, dt, P, sg, st, bf, real, ag, uc, md, this.dHeat[c], dPg[c], pg.usual[c], demOut);
+        let nk = dm.N;
+        const away = j === 3 ? 1 : j === 2 ? away2 : 0;
+        if (away > 0) { const kept = Nk * Math.exp(-Math.max(0, dm.d) * dt), gone = Math.max(0, nk - kept) * away; nk -= gone; born += gone; }
+        Nn4[j] = nk; Nn += nk; nT += Nk;
+        bS += dm.b * Nk; dS += dm.d * Nk; mS += dm.m * Nk; famine += dm.famine * Nk; flS += dm.floor * Nk; dis += dm.dis * Nk; dKs += dm.dK * Nk;
+      }
+      Nn += born;
+      if (!(nT > 0)) { Ntot[c] = 0; continue; }
+      const bc = bS / nT, dc = dS / nT, mc = mS / nT, floor = flS / nT;
+      this.disD += dis * Nt / nT;
       // (demography takes a total that isn't finite as none: said here, where it arose)
-      if (this.debug && !Number.isFinite(famine)) throw new Error(`growth: famine at ${c} = ${famine} (N ${Nt}, K ${Kh}, goods ${this.goods[c]}, σ ${sg}, store ${st}, years ${real ? `φ ${real.phi} m ${real.m} s ${real.s}` : 'none'}, the years' moments ${this.yr ? this.yr.map(a => a[c]).join(' ') : '–'} over ${this.yrW}, pool ${tp ? `${tp.pool} τ ${tp.tau} market ${tp.k} mean ${this.yrM ? this.yrM[tp.k] : '–'}` : '–'}, harvest ${this.harvestCoef(c, fc).join(' ')}, sR ${this.H.sR[c]}) at t ${this.t.toFixed(1)}; not finite there: ${this.unfinite(c)}`);
-      this.famine += famine * Nt;
+      if (this.debug && !Number.isFinite(famine)) throw new Error(`growth: famine at ${c} = ${famine} (N ${Nt}, goods ${this.goods[c]}, σ ${sg}, store ${st})`);
+      this.famine += famine * Nt / nT;
       const gr = Nn > 0 ? Math.log(Nn / Nt) / dt : 0;
-      this.bR[c] = bc; this.gR[c] = gr; this.dR[c] = dc < dm.dK ? dc : dm.dK;
-      this.classes.accrue(c, Math.max(0, dc - floor), famine, dt);
+      this.bR[c] = bc; this.gR[c] = gr; this.dR[c] = dc < dKs / nT ? dc : dKs / nT;
+      occ.accrue(c, famine / nT, dt); occ.settle(c, Nn4, born);
+      void floor;
       // The pyramid over the step: births, the deaths past senescence (the total's, less the pyramid's
       // own senescence under medicine), the step's growth.
       if (this.pyrStale && !longStep) { stableLookup(bc, gr, this.pyr, COHORTS.K * c); this.pyrSum[c] = 1; this.migW[c] = stableMig(bc, gr); }
       else if (!longStep) this.pyrSum[c] = stepPyramid(this.pyr, COHORTS.K * c, bc, dc - mc * this.sen[c], mc, gr, pyT, this.pyrTmp, this.migW, c);
       Ntot[c] = Nn > 1e-6 ? Nn : 0;
     }
-    this.classes.tAcc += dt;
+    occ.tFam += dt;
+    occ.step(dt);   // the clergy's books, readers, the choice, coordination (src/engine/occupations.js)
     if (this.archN > 0) this.archaics(dt);
     this.herdYears();
     if (this.yrTake > 0) { const k = 1 - this.yrTake / this.yrW; for (const a of this.yr) for (let c = 0; c < nL; c++) a[c] *= k; this.yrW -= this.yrTake; if (this.yrW < 1e-9) this.yrW = 0; }
@@ -2982,31 +3028,14 @@ export class People {
     this.economy(dt);
     if (this.debug) this.check('economy');
     lap('economy');
-    // Minds within reach, and knowledge; research's intensity by the cell's output a person.
-    const sR = this.sR || (this.sR = new Float64Array(nL)), sL = this.sL || (this.sL = new Float64Array(nL));
-    for (let c = 0; c < nL; c++) { sR[c] = Ntot[c] > 0 ? softMin(Math.pow(Math.max(this.Out[c] / Ntot[c], 1e-3), P.RHO_R), P.S_R_MAX, 4) : 0; sL[c] = 0.5 - P.TILT; }
-    // Cities' minds: a cell's city people's by their city's size, its lay elite's R_ELITE-fold and its clergy's
-    // R_CL-fold (ideas by class: Mokyr's upper tail; Squicciarini and Voigtländer, from memory), normalized so the
-    // world's are kept (`places`, every DT_PLACES years once anyone farms); and learning's share of the cell's ideas,
-    // by the share of its minds leaning to it (TILT): its city dwellers' and its clergy's, where the lay elites'
-    // lean to their work's production as the self-fed's do (the estates' leg 1: Mokyr's savants and fabricants).
-    if (this.packages.length) {
-      const dtPlaces = this.econ.on ? P.DT_PLACES : Math.max(P.DT_PLACES, 100);
-      if (this.tPlaces == null || this.t - this.tPlaces >= dtPlaces) this.places();
-      const u = this.cityShare, S = this.city, sc = this.uScale || (this.uScale = new Float64Array(nL)), eP = this.classes.eP, zC = this.classes.z, rE = P.R_ELITE, rC = P.R_CL;
-      let wN = 0, nN = 0;
-      for (let c = 0; c < nL; c++) {
-        if (!(Ntot[c] > 0)) continue;
-        const uc = u[c];
-        sc[c] = uc > 0 ? uc * Math.pow(Math.max(S[c], 1) / P.S_CITY_REF, P.BETA_CITY - 1) : 0;
-        wN += ((1 - eP[c] - zC[c]) * ((1 - uc) + sc[c]) + eP[c] * rE + zC[c] * rC) * sR[c] * Ntot[c]; nN += sR[c] * Ntot[c];
-      }
-      const k = wN > 0 ? nN / wN : 1;
-      for (let c = 0; c < nL; c++) {
-        if (!(Ntot[c] > 0)) continue;
-        const lay = 1 - eP[c] - zC[c], fed = lay * sc[c] + zC[c] * rC, w = lay * (1 - u[c]) + eP[c] * rE + fed;
-        sR[c] *= k * w; sL[c] = 0.5 - P.TILT + 2 * P.TILT * fed / w;
-      }
+    // Minds within reach, and knowledge (src/engine/occupations.js `minds`): techniques from the owners where they
+    // organize and the producers' own where not, learning from the clergy, each a reader's R_LIT-fold.
+    const sR = this.sR || (this.sR = new Float64Array(nL)), sL = this.sL || (this.sL = new Float64Array(nL)), mo = this.mOut || (this.mOut = [0, 0]);
+    for (let c = 0; c < nL; c++) {
+      if (!(Ntot[c] > 0)) { sR[c] = 0; sL[c] = 0; continue; }
+      occ.minds(c, mo);
+      const t = mo[0] + mo[1];
+      sR[c] = t / Ntot[c]; sL[c] = t > 0 ? mo[1] / t : 0;
     }
     this.lucky();
     this.lastRate = this.knowledge(dt);
@@ -4022,7 +4051,7 @@ export class People {
       kc[c] = l > 0 ? a + (1 - a) * lm / l : a;
       if (!(l > 0)) { o[c] = 0; gw[c] = 0; continue; }
       const A = Math.exp(P.THETA_I * (zc[c] - zmax)), k = sF > 0 ? (wi.F[c] + wi.L[c] + (wi.G ? wi.G[c] : 0)) / sF : 0;   // against the best's
-      const fc = this.classes ? this.classes.fC[5 * c + 4] : 1;
+      const fc = this.occ ? this.occ.fC[5 * c + 4] : 1;
       o[c] = k > 0 ? fc * A * Math.pow(k, a) * Math.pow(l, 1 - a) : 0;
       gw[c] = Math.pow(fc * A, 1 / (1 - a)) * l;
       so += o[c]; sg += gw[c];
@@ -4337,10 +4366,13 @@ export class People {
     const P = this.P, nL = this.nL, Out = this.Out, Ntot = this.Ntot, ind = this.ind, zc = this.zc, K = this.K;
     Out.fill(0);
     let food = 0, people = 0;
+    const oQ = this.occ.Q, wol = this.wol;
     for (let c = 0; c < nL; c++) {
       if (!(Ntot[c] > 0)) continue;
-      Out[c] = K[c]; food += K[c]; people += Ntot[c];
+      const q = 8 * c, fd = oQ[q] + oQ[q + 1] + oQ[q + 2] + oQ[q + 3] + wol[5 * c + 4];   // the food made (src/engine/occupations.js)
+      Out[c] = fd; food += fd; people += Ntot[c];
     }
+    void K;
     const E = this.econ, end0 = this.ending, pause = end0 && end0.paused ? end0 : null, end = pause ? null : end0, sA = E.on ? E.sA : 0;
     this.goods.fill(0);
     if (E.on) {
@@ -4673,9 +4705,7 @@ export class People {
       const zL = ZL[c], lift = fastSig((zL - P.Z_UP) / P.W_UP), dA = P.BETA_A * Math.min(Math.max(0, zL - P.Z_BA), Math.max(0, P.Z_UP - P.Z_BA)) * (1 - lift);
       const Mh = (body > 0 ? body * (1 - fastExpNeg(loc / body)) : 0) * fastExpNeg(dA + P.BETA_R * Math.max(0, zL - P.Z_IND));
       M[c] = ai > 0 && Mh > 0 ? taskLabor(Mh, ai, beta, P.SIGMA).L : Mh;
-      // AI's minds share their ideas as a city's do (labs are urban; a9): learning's share of what
-      // they add is a city dweller's, whatever the cell's own mix.
-      if (M[c] > Mh) sLe[c] = (sL0[c] * Mh + (0.5 + P.TILT) * (M[c] - Mh)) / M[c];
+      // (AI's minds do the owners' and the clergy's work alike: they join the cell's own mix.)
     }
     // Knowledge, each domain: ideas in, losses out, exact over the step; copying better neighbours and
     // trade partners, at learning's pace (people who read copy faster).
@@ -5083,40 +5113,58 @@ export class People {
     this.env.soil(dt, Eo);
   }
 
+  /**
+   * Industry (the occupations, a9; Allen's account as a mechanism, in place of the spark's hazard): the factory is a
+   * technique of the workers' sector, adopted where it is cheaper than craft at the place's own prices, once
+   * techniques pass Z_IND and learning Z_UP. Both are Cobb–Douglas: craft in labour, energy and materials
+   * (src/engine/occupations.js), the factory in labour, energy, materials and capital, at F_FAC e^{THETA_I (z − Z_IND)}
+   * of craft's productivity, energy's share E_FAC and capital's A_FAC at the rental R_FAC. Their unit costs' log ratio
+   * is ln(A_f/A_c) + λ ln(w/λ) − λ_f ln(w/λ_f) + ε ln(p_E/ε) − ε_f ln(p_E/ε_f) − α_f ln(r/α_f), so high wages and
+   * cheap energy pay for the machine (Allen's Britain, from memory). The factory's share of the workers `fac` moves
+   * toward where it pays, sig(that/W_AL), at R_IND, its know-how spread from neighbours as before (C_IND); `ind`, the
+   * people in the factories, is the workers' share × fac. The first factory stands where one first pays.
+   */
   industry(dt) {
-    const P = this.P, E = this.E, nL = this.nL, ind = this.ind, zc = this.zc;
+    const P = this.P, E = this.E, nL = this.nL, ind = this.ind, zc = this.zc, occ = this.occ, s = occ.s, fac = occ.fac, y = occ.y;
+    const eps = P.EPS_CR, mat = P.MAT_CR, lam = 1 - eps - mat, ef = P.E_FAC, af = P.A_FAC, lf = 1 - ef - mat - af;
+    const T = this.facT || (this.facT = new Float64Array(nL));
+    let best = -1, bT = 0;
+    for (let c = 0; c < nL; c++) {
+      T[c] = 0;
+      const n = this.Ntot[c], w = y[NOCC * c + WOR];
+      if (!(n > 0) || !(s[NOCC * c + WOR] > 0) || !(w > 0) || zc[c] < P.Z_IND - 1) continue;
+      const g = sig((zc[c] - P.Z_IND) / P.W_IND) * sig((this.zl[c] - P.Z_UP) / P.W_UP);
+      if (!(g > 1e-6)) continue;
+      const pE = occ.pE[c], lw = Math.log(w);
+      const adv = Math.log(P.F_FAC) + P.THETA_I * (zc[c] - P.Z_IND) + lam * (lw - Math.log(lam)) - lf * (lw - Math.log(lf)) + eps * Math.log(pE / eps) - ef * Math.log(pE / ef) - af * Math.log(P.R_FAC / af);
+      T[c] = g * sig(adv / P.W_AL);
+      if (T[c] > bT) { bT = T[c]; best = c; }
+    }
     if (!this.flags.industry) {
-      // A hazard where knowledge (production's, and learning's: the upper tail), a dense farming people
-      // (its labour and markets: RHO_IND a km²) and coal and ore all suffice (each a logistic, not a gate; by the farmed share alone, it had
-      // begun on the Arctic's thin fields).
-      for (let c = 0; c < nL; c++) {
-        if (!(this.Ntot[c] > 0) || zc[c] < P.Z_IND - 1) continue;
-        const haz = P.H_IND * sig((zc[c] - P.Z_IND) / P.W_IND) * sig((this.zl[c] - P.Z_UP) / P.W_UP) * sig(this.f[c] > 0 ? (this.Ntot[c] / this.H.area[c] - P.RHO_IND) / (0.3 * P.RHO_IND) : -50) * sig(this.coalReach[c] - P.COAL_MIN) * sig((this.oreReach[c] - P.ORE_MIN) / 0.15);
-        if (this.rng.uniform() > 1 - Math.exp(-haz * dt)) continue;
-        ind[c] = 0.01; this.flags.industry = true;
-        // The first works: fixed capital at its Solow balance for the cell's workers, and the
-        // fossil capacity to run it.
-        const ec = this.econ, Lh = this.lfp[c] * this.Ntot[c] * ind[c], A = P.A_I0 * ex(P.THETA_I * (zc[c] - P.Z_IND));
-        ec.on = true;
-        ec.Kf = Math.pow(saveRate(P) * A / P.DELTA_F, 1 / (1 - P.ALPHA)) * Lh;
-        const Y = A * Math.pow(ec.Kf, P.ALPHA) * Math.pow(Lh, 1 - P.ALPHA);
-        ec.Ke[0] = 1.2 * P.E_SUB * Y / P.R_EF0;
-        this.wi.F[c] = ec.Kf; this.wi.P[c] = ec.Ke[0];
-        this.event('industry', `industry begins at ${deg(this.H.lat[c]).toFixed(0)}°, ${deg(this.H.lon[c]).toFixed(0)}° (z ${zc[c].toFixed(2)}, learning ${this.zl[c].toFixed(2)}, elite ${(100 * this.classes.eP[c]).toFixed(1)}%, coal within reach ${this.coalReach[c].toFixed(0)} Pg C, ore ${this.oreReach[c].toFixed(1)}× the land's)`);
-        break;
-      }
+      if (best < 0 || bT < 0.5) return;
+      const c = best;
+      fac[c] = Math.min(1, 0.01 / Math.max(s[NOCC * c + WOR], 0.01)); ind[c] = s[NOCC * c + WOR] * fac[c]; this.flags.industry = true;
+      // The first works: fixed capital at its Solow balance for the cell's workers, and the fossil capacity to run it.
+      const ec = this.econ, Lh = this.lfp[c] * this.Ntot[c] * ind[c], A = P.A_I0 * ex(P.THETA_I * (zc[c] - P.Z_IND));
+      ec.on = true;
+      ec.Kf = Math.pow(saveRate(P) * A / P.DELTA_F, 1 / (1 - P.ALPHA)) * Lh;
+      const Y = A * Math.pow(ec.Kf, P.ALPHA) * Math.pow(Lh, 1 - P.ALPHA);
+      ec.Ke[0] = 1.2 * P.E_SUB * Y / P.R_EF0;
+      this.wi.F[c] = ec.Kf; this.wi.P[c] = ec.Ke[0];
+      this.event('industry', `industry begins at ${deg(this.H.lat[c]).toFixed(0)}°, ${deg(this.H.lon[c]).toFixed(0)}° (z ${zc[c].toFixed(2)}, learning ${this.zl[c].toFixed(2)}, owners ${(100 * (s[NOCC * c + ARI] + s[NOCC * c + BOU])).toFixed(1)}%, workers ${(100 * s[NOCC * c + WOR]).toFixed(1)}%, wage ${y[NOCC * c + WOR].toFixed(2)}, energy's price ${occ.pE[c].toFixed(2)})`);
       return;
     }
-    const i0 = Float32Array.from(ind);
+    const f0 = Float32Array.from(fac);
     for (let c = 0; c < nL; c++) {
-      if (!(this.Ntot[c] > 0)) continue;
-      let v = i0[c] > 0 ? P.R_IND * i0[c] * (1 - i0[c]) : 0;
+      if (!(this.Ntot[c] > 0)) { ind[c] = 0; continue; }
+      let v = f0[c] > 0 ? P.R_IND * f0[c] * (T[c] - f0[c]) : 0;
       const know = sig((zc[c] - (P.Z_IND - 1)) / 0.25);
-      if (know > 1e-3) for (let o = E.off[c]; o < E.off[c + 1]; o++) {
+      if (know > 1e-3 && T[c] > 0) for (let o = E.off[c]; o < E.off[c + 1]; o++) {
         const d = E.nb[o];
-        if (i0[d] > i0[c]) v += P.C_IND * know * (E.hop[o] ? 0.5 * Math.exp(-E.km[o] / Math.max(this.seaReach(zc[d]), 1e-9)) : 1) * (i0[d] - i0[c]) * softMin(this.speed(zc[c]) / P.V0, P.IND_PACE, 4) * this.apart(c, d);
+        if (f0[d] > f0[c]) v += P.C_IND * know * T[c] * (E.hop[o] ? 0.5 * Math.exp(-E.km[o] / Math.max(this.seaReach(zc[d]), 1e-9)) : 1) * (f0[d] - f0[c]) * softMin(this.speed(zc[c]) / P.V0, P.IND_PACE, 4) * this.apart(c, d);
       }
-      ind[c] = Math.min(1, i0[c] + v * dt);
+      fac[c] = Math.min(1, Math.max(0, f0[c] + v * dt));
+      ind[c] = s[NOCC * c + WOR] * fac[c];
     }
   }
 
@@ -5225,255 +5273,6 @@ export class People {
   }
 
   /**
-   * Where the cities are and who feeds them, every DT_PLACES years (synthesis; docs/MODEL.md). Each farming cell's urban share u
-   * (U_SPEND of its land elites' take once it farms, Cantillon's landlords spending their rents in the towns,
-   * src/engine/classes.js `take`; rising to U_IND with industry) of its food goes to the cities it is drawn
-   * to (`foodshed`); `feed` moves it each step, and the people follow it by the spread. A city's
-   * people are the share of its cell's food that came in (`cityShare`). With G_CITY > 1 the largest
-   * grow at the others' expense (agglomeration; standard in spirit, Zipf's law the outcome).
-   */
-  places() {
-    const P = this.P, H = this.H, nL = this.nL;
-    if (!this.city) {
-      this.site = Float64Array.from(H.coast, (co, c) => 1 + P.SITE_COAST * co + P.SITE_RIVER * H.river[c]);
-      this.city = new Float64Array(nL); this.uShare = new Float64Array(nL);
-      this.cityShare = new Float64Array(nL); this.imp = new Float64Array(nL);
-      this.tPlaces = null;
-    }
-    const S = this.city, u = this.uShare, Ntot = this.Ntot;
-    this.tPlaces = this.t;
-    for (let c = 0; c < nL; c++) {
-      const ua = this.f[c] > 0 ? P.U_SPEND * this.classes.take[c] : 0;
-      u[c] = H.alive[c] ? Math.min(1, ua + (P.U_IND - ua) * this.ind[c]) : 0;
-      S[c] = Ntot[c] * this.cityShare[c];
-    }
-    if (this.routes) this.foodshed(this.routes);
-  }
-
-  /**
-   * The cities' foodsheds (`places`): of each farming cell's cities' food, 1 − N_CITY goes over its
-   * catchment by the local routes (Routes.catch), each city drawing as its site (ports, rivers) ×
-   * its density^G_CITY × e^{−cost/(K_CITY reach)}, and N_CITY to the K_NATION largest cities over the
-   * markets' routes, as their density^G_NATION × e^{−cost/(K_NAT reach)}, reach the trade's at the
-   * cell's knowledge (Routes.reach) and the cost by sail or steam by industry's share; of each,
-   * e^{−cost/(K_LOSS reach)} arrives. Into `dlv` (per catchment entry) and `dlvN` (per cell and
-   * city), and the long ones' flows for the routes' drawing (Routes.feedFlows).
-   */
-  foodshed(rt) {
-    const P = this.P, H = this.H, nL = this.nL, S = this.city, site = this.site, A = H.area, zc = this.zc, ind = this.ind, u = this.uShare;
-    const { off, idx, cS, cI } = rt.catch, K = P.K_NATION;
-    const Wt = this.wbuf || (this.wbuf = new Float64Array(nL));
-    const s0Pow = Math.pow(P.S0_CITY, P.G_CITY);
-    for (let c = 0; c < nL; c++) Wt[c] = H.alive[c] ? site[c] * (S[c] > 0 ? Math.pow(S[c] / A[c] + P.S0_CITY, P.G_CITY) : s0Pow) : 0;
-    // The K largest by weight, ties in their order (a stable sort's first K), by insertion.
-    const tb = this.topBuf && this.topBuf.length === K ? this.topBuf : (this.topBuf = new Int32Array(K));
-    let nt = 0;
-    for (let c = 0; c < nL; c++) {
-      if (!H.alive[c]) continue;
-      const w = Wt[c];
-      if (nt === K && !(w > Wt[tb[nt - 1]])) continue;
-      let i = nt < K ? nt++ : nt - 1;
-      while (i > 0 && w > Wt[tb[i - 1]]) { tb[i] = tb[i - 1]; i--; }
-      tb[i] = c;
-    }
-    const top = Array.from(tb.subarray(0, nt));
-    this.top = Int32Array.from(top);
-    const Wn = top.map(c => site[c] * Math.pow(S[c] / A[c] + P.S0_CITY, P.G_NATION));
-    const dl = this.dlv && this.dlv.length === idx.length ? this.dlv : (this.dlv = new Float32Array(idx.length));
-    const dn = this.dlvN && this.dlvN.length === nL * K ? this.dlvN : (this.dlvN = new Float32Array(nL * K));
-    const dP = this.dlvP || (this.dlvP = new Float32Array(nL * KPOL)), cP = this.capP || (this.capP = new Int32Array(nL * KPOL)), kP = this.kP || (this.kP = new Int32Array(nL * KPOL)), pol = this.pol;
-    const tP = this.tribP || (this.tribP = new Float32Array(nL)), tC = this.tribC || (this.tribC = new Int32Array(nL)), kT = this.tribKk || (this.tribKk = new Int32Array(nL));
-    dl.fill(0); dn.fill(0); dP.fill(0); cP.fill(-1); kP.fill(-1); tP.fill(0); tC.fill(-1); kT.fill(-1);
-    const mo = rt.marketOf, nTop = top.length, cost = new Float64Array(nTop), wk = new Float64Array(nTop), far = new Map();
-    const topMo = new Int32Array(nTop), topInd = new Float64Array(nTop), topNv = new Float64Array(nTop);
-    const nv = this.navBuf || (this.navBuf = new Float64Array(nL));
-    for (let c = 0; c < nL; c++) nv[c] = zc ? this.nav(zc[c]) : 0;
-    for (let k = 0; k < nTop; k++) { const c = top[k]; topMo[k] = mo[c]; topInd[k] = ind[c]; topNv[k] = nv[c]; }
-    const RS = rt.R ? rt.R.S : null, RO = rt.oc ? rt.oc.R : null, RI = rt.st ? rt.st.R : null, nm = rt.nm, nuMin = rt.C ? rt.C.NU_MIN : 1e-4, rho = rt.rho, rhoDraw = rt.rhoDraw;
-    const cost2 = this.cost2 || (this.cost2 = new Float64Array(rt.C.M_CATCH + 1));
-    for (let d = 0; d < nL; d++) {
-      if (!(u[d] > 0)) continue;
-      const r = rt.reach(zc ? zc[d] : 0), ll = P.K_LOSS * r, invLL = 1 / ll, cutLL = 16 * ll;
-      const denomNat = P.C_NAT0 + P.K_NAT * r, invNat = 1 / denomNat, cutNat = 16 * denomNat;
-      const s = ind[d], md = mo[d], nd = nv[d], rowMd = md * nm;
-      // The country's scale: to the largest cities over the markets' routes (needed only for the stateless share 1 - h > 0).
-      const h = pol.held(d);
-      let Zn = 0;
-      if (h < 1) {
-        for (let k = 0; k < nTop; k++) {
-          const mc = topMo[k], v = nd > topNv[k] ? nd : topNv[k], sc = s > topInd[k] ? s : topInd[k];
-          let x = 0;
-          if (md !== mc) {
-            if (RS) {
-              const idxM = rowMd + mc;
-              if (v <= nuMin && sc <= 1e-6) x = RS[idxM];
-              else {
-                let lb = RS[idxM];
-                if (v > nuMin && RO && RO[idxM] < lb) lb = RO[idxM];
-                if (sc > 1e-6 && RI && RI[idxM] < lb) lb = RI[idxM];
-                x = lb >= cutNat ? lb : rt.between(md, mc, v, sc, ll);
-              }
-            } else x = rt.between(md, mc, v, sc, ll);
-          }
-          cost[k] = x;
-          if (x < cutNat) { const w = Wn[k] * fastExpNeg(x * invNat); wk[k] = w; Zn += w; } else wk[k] = 0;
-        }
-      }
-      // A state's share of it to its capitals (src/engine/polities.js), what it administers as tax and the
-      // rest as its vassals' tribute (Polities.take: one flow), the rest of the vassals' share kept in the
-      // region; the stateless share to the largest cities. A herders' state's tribute (Polities.tribT) is
-      // its share of what the place's administrators take, to its camp.
-      const nat = Zn > 0 || h > 0 ? P.N_CITY : 0, q = u[d] * Math.max(0, this.Out[d] - this.goods[d]), natG = Zn > 0 ? nat * (1 - h) : 0;
-      const kt = pol.tribK[d], tau = kt >= 0 ? pol.tribT[d] : 0, pay = 1 - tau;
-      let kept = 0, taken = natG;
-      if (h > 0) for (let j = 0; j < KPOL; j++) {
-        const k = pol.id[KPOL * d + j];
-        if (k < 0) break;
-        const c = pol.list[k].cap, mc = mo[c], sc = s > ind[c] ? s : ind[c], v = nd > nv[c] ? nd : nv[c];
-        const sh = nat * Math.min(1, pol.s[KPOL * d + j] / pol.d[d]), tk = pol.take(k);
-        const x = md === mc ? 0 : (RS && v <= nuMin && sc <= 1e-6 ? RS[rowMd + mc] : rt.between(md, mc, v, sc, ll));
-        const y = x < cutLL ? sh * tk * pay * fastExpNeg(x * invLL) : 0;
-        kept += sh * (1 - tk); taken += sh * tk;
-        dP[KPOL * d + j] = y; cP[KPOL * d + j] = c; kP[KPOL * d + j] = k;
-        if (mc !== md && q * y > 0 && rho[mc * nm + md] < rhoDraw) { const key = mc * 65536 + md; far.set(key, (far.get(key) || 0) + q * y); }
-      }
-      if (tau > 0 && taken > 0) {
-        const c = pol.list[kt].cap, mc = mo[c], sc = s > ind[c] ? s : ind[c], v = nd > nv[c] ? nd : nv[c];
-        const x = md === mc ? 0 : (RS && v <= nuMin && sc <= 1e-6 ? RS[rowMd + mc] : rt.between(md, mc, v, sc, ll));
-        const y = x < cutLL ? tau * taken * fastExpNeg(x * invLL) : 0;
-        tP[d] = y; tC[d] = c; kT[d] = kt;
-        if (mc !== md && q * y > 0 && rho[mc * nm + md] < rhoDraw) { const key = mc * 65536 + md; far.set(key, (far.get(key) || 0) + q * y); }
-      }
-      if (natG > 0) {
-        const fac = natG * pay / Zn, dK = d * K;
-        for (let k = 0; k < nTop; k++) {
-          const w = wk[k];
-          if (!(w > 0) || cost[k] >= cutLL) continue;
-          const x = fac * w * fastExpNeg(cost[k] * invLL);
-          dn[dK + k] = x;
-          const mc = topMo[k];
-          if (mc !== md && q * x > 0 && rho[mc * nm + md] < rhoDraw) { const key = mc * 65536 + md; far.set(key, (far.get(key) || 0) + q * x); }
-        }
-      }
-      // The region's: over the catchment by the local routes (their works on each edge, Routes.catchments).
-      let Z = 0;
-      const denomCity = P.C_CITY0 + P.K_CITY * r, invCity = 1 / denomCity, cutCity = 16 * denomCity;
-      const invBoth = invCity + invLL;
-      const o0 = off[d], o1 = off[d + 1];
-      let oEnd = o1;
-      if (s === 0) {
-        for (let k = o0; k < o1; k++) {
-          const x = cS[k];
-          if (x > cutCity) { oEnd = k; break; }
-          const w = Wt[idx[k]] * fastExpNeg(x * invCity);
-          Z += w;
-          dl[k] = x < cutLL ? Wt[idx[k]] * fastExpNeg(x * invBoth) : 0;
-        }
-      } else {
-        const s1 = 1 - s;
-        for (let k = o0; k < o1; k++) {
-          const x = s1 * cS[k] + s * cI[k];
-          if (x > cutCity) { dl[k] = 0; continue; }
-          const w = Wt[idx[k]] * fastExpNeg(x * invCity);
-          Z += w;
-          dl[k] = x < cutLL ? Wt[idx[k]] * fastExpNeg(x * invBoth) : 0;
-        }
-      }
-      const rg = 1 - nat + kept;
-      if (Z > 0) {
-        const rgZ = rg / Z;
-        for (let k = o0; k < oEnd; k++) dl[k] *= rgZ;
-      } else if (o0 < o1) dl[o0] = rg;
-    }
-    rt.feedFlows = [...far].map(([key, q]) => [Math.floor(key / 65536), key % 65536, q]).sort((a, b) => b[2] - a[2]).slice(0, rt.C.N_FLOW);
-  }
-
-  /**
-   * The cities fed (each step, after the capacities): each farming cell sends a share of its food
-   * (its people's mean capacity) to its cities (`foodshed`), the share following its urban share u
-   * over T_URB, so its own people keep the rest and every cell gains what arrives; the works' labour (S_WORK of a city's people, before
-   * industry) feeds no one. The capacity and its migrants' (K2) move alike: the food is the
-   * place's, whoever eats it. A cell's `cityShare` is the share of its food that came in as the
-   * cities' (its people's share in its city).
-   *
-   * The fields as their people work them (synthesis on the standard Cobb–Douglas in land and labour): a
-   * cell's fields yield their capacity × (x/x̄)^{1 − LAND_SH} (at most one: more hands than the fields need add
-   * nothing), x = N/(K h) its crowding against the hands its fields need, K the food its people would eat
-   * were every field worked, h the share of the fields' capacity hands work (`capAt`: the organic economy's
-   * part of the yield, less what industry's machines do; industry's lift and fertilizer need none), and x̄
-   * its running mean over T_HANDS: a place's holdings are sized to the hands it usually has (an agrarian
-   * people settles well below its capacity, by its famines, diseases and wars), so a fall below them leaves
-   * fields untilled until the people come back or the holdings shrink to them. So the food a
-   * depopulated countryside sends its cities, its lords and its states falls with its people (`gF`, the
-   * fields' worked share; `work`, the cell's own food's; `Kr`, the food its people have), while the
-   * demography still reads the capacity's crowding (its equilibrium, N = K, where every field is worked).
-   */
-  feed(dt) {
-    const P = this.P, nL = this.nL, Ntot = this.Ntot, rt = this.routes;
-    this.fedR = false;
-    if (!rt || !this.dlv || !this.uShare) return;
-    const u = this.uSent || (this.uSent = new Float64Array(nL)), a = 1 - Math.exp(-dt / P.T_URB);
-    for (let c = 0; c < nL; c++) u[c] += (this.uShare[c] - u[c]) * a;
-    const { off, idx } = rt.catch, dl = this.dlv, dn = this.dlvN, top = this.top, K = P.K_NATION, nt = top.length, dP = this.dlvP, cP = this.capP;
-    const imp = this.imp, ex = this.exS || (this.exS = new Float64Array(nL)), own = this.ownK || (this.ownK = new Float64Array(nL));
-    imp.fill(0); ex.fill(0); own.fill(0);
-    own.set(this.K);
-    const send = (d, q) => {
-      for (let k = off[d]; k < off[d + 1]; k++) imp[idx[k]] += q * dl[k];
-      for (let k = 0; k < nt; k++) imp[top[k]] += q * dn[d * K + k];
-      if (dP) for (let j = 0; j < KPOL; j++) { const c = cP[KPOL * d + j]; if (c < 0) break; imp[c] += q * dP[KPOL * d + j]; }
-      if (this.tribC && this.tribC[d] >= 0) imp[this.tribC[d]] += q * this.tribP[d];
-    };
-    for (let d = 0; d < nL; d++) {
-      if (!(u[d] > 0) || !(Ntot[d] > 0)) continue;
-      ex[d] = u[d]; send(d, u[d] * own[d]);
-    }
-    // The fields as worked: x by what each cell would eat with every field worked, then the food sent again as worked.
-    const gF = this.gF && this.gF.length === nL ? this.gF : (this.gF = new Float64Array(nL)), work = this.work && this.work.length === nL ? this.work : (this.work = new Float64Array(nL));
-    gF.fill(1); work.fill(1);
-    if (P.LAND_SH < 1) {
-      const wol = this.wol, xb = this.xHands && this.xHands.length === nL ? this.xHands : (this.xHands = new Float64Array(nL)), ah = 1 - Math.exp(-dt / P.T_HANDS);
-      for (let c = 0; c < nL; c++) {
-        const k = own[c] * (1 - ex[c]) + imp[c], o = 5 * c, fd = wol[o] + wol[o + 1] + wol[o + 2] + wol[o + 3] + wol[o + 4];
-        if (!(k > 0) || !(wol[o + 3] > 0) || !(fd > 0)) continue;
-        const hd = this.hands ? this.hands[c] : 1;
-        if (!(hd > 0)) continue;
-        // Against the hands the place usually has (its holdings sized to them over T_HANDS): its crowding's running mean.
-        const x = Ntot[c] / (k * hd);
-        if (!(x > 0 && x < Infinity)) continue;   // a place emptied this step (0/0 below: seen at a farming place the draw emptied), or fed by a trickle
-        xb[c] = xb[c] > 0 ? xb[c] + (x - xb[c]) * ah : x;
-        gF[c] = Math.pow(Math.min(1, x / xb[c]), 1 - P.LAND_SH);
-        work[c] = 1 - (1 - gF[c]) * wol[o + 3] / fd;
-      }
-      imp.fill(0);
-      for (let d = 0; d < nL; d++) if (ex[d] > 0) send(d, u[d] * own[d] * work[d]);
-    }
-    const cs = this.cityShare, wl = this.econ.on ? 0 : P.S_WORK;
-    for (let c = 0; c < nL; c++) { const k = own[c] * (1 - ex[c]) + imp[c]; cs[c] = k > 0 ? imp[c] / k : 0; }
-    // The cities' works labour on the land that feeds them (1 − F_LEARN of it), each place's by the
-    // share of the city's food it sends over the catchment (`stocks` builds the land's works with it).
-    const lab = this.landLab, S = this.city;
-    lab.fill(0);
-    for (let d = 0; d < nL; d++) {
-      if (!(ex[d] > 0)) continue;
-      const q = u[d] * own[d] * work[d];
-      for (let k = off[d]; k < off[d + 1]; k++) { const c = idx[k]; if (imp[c] > 0 && S[c] > 0) lab[d] += (1 - P.F_LEARN) * P.S_WORK * S[c] * q * dl[k] / imp[c]; }
-      // A capital's works go out to the places that send it their share (roads and works out from the centre).
-      if (dP) for (let j = 0; j < KPOL; j++) { const c = cP[KPOL * d + j]; if (c < 0) break; if (imp[c] > 0 && S[c] > 0) lab[d] += (1 - P.F_LEARN) * P.S_WORK * S[c] * q * dP[KPOL * d + j] / imp[c]; }
-      lab[d] *= 1 - this.ind[d];   // industry's own works (railways, dams, machines) are its capital's
-    }
-    const Kl = this.K, K2 = this.K2, Kr = this.Kr && this.Kr.length === nL ? this.Kr : (this.Kr = new Float64Array(nL));
-    for (let c = 0; c < nL; c++) {
-      if (!(ex[c] > 0) && !(imp[c] > 0)) { Kr[c] = Kl[c] * work[c]; continue; }
-      const w = 1 - wl * cs[c];
-      Kr[c] = (Kl[c] * (1 - ex[c]) * work[c] + imp[c]) * w;
-      Kl[c] = (Kl[c] * (1 - ex[c]) + imp[c]) * w;
-      K2[c] = (K2[c] * (1 - ex[c]) + imp[c]) * w;
-    }
-    this.fedR = true;
-  }
-
-  /**
    * What the People view draws, eight values a cell of the people's grid: people per km² (rural and
    * city, `places`) and the robots at work per km² (worker-equivalents), the two tints; and the land's
    * uses, each a share of the cell and together at most all of it: cities, factories, datacenters,
@@ -5487,7 +5286,6 @@ export class People {
   drawn(out = null) {
     const n = this.planet.grid.n, H = this.H, E = this.econ, P = this.P, nL = this.nL;
     out = out || new Float32Array(8 * n); out.fill(0);
-    if (!this.city) this.places();
     const S = this.city, A = H.area, wi = this.wi;
     // The machines on Earth: the world's by Earth's share of the energy, drawn where their works stand (`wi`).
     let Wf = 0, Wd = 0, Rb = 0;

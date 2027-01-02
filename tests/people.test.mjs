@@ -20,6 +20,9 @@ const quiet = { H_FARM: 0, Z_IND: 1e9, Z_AI: 1e9, Z_BOAT: 1e9, T_COLD0: -100, SI
 /** The people's arrays under one name (each cell's numbers, knowledge, capacity and minds). */
 const pop = p => ({ N: p.Ntot, Z: p.zc, K: p.K, K2: p.K2, M: p.M });
 
+/** Minds split evenly between the domains, one a person (src/engine/occupations.js `minds`, held for the oracles). */
+const evenMinds = p => { p.occ.minds = (c, out) => { out[0] = out[1] = p.Ntot[c] / 2; return out; }; return p; };
+
 /** Run with a fixed step, calling `each` after every step. */
 function runFixed(p, dt, T, each = () => {}) { while (p.t < T - 1e-9) { p.step(Math.min(dt, T - p.t)); each(p); } }
 
@@ -59,7 +62,8 @@ test('the spread keeps people', () => {
 });
 
 test('a people at its capacity holds there before industry', () => {
-  const p = new People(uniformPlanet(3), { ...quiet, A_INV: 0, LAMBDA: 1e-12, D0: 0 });
+  // (No tithe: an elite eating above subsistence holds a people below the land's capacity, src/engine/occupations.js.)
+  const p = new People(uniformPlanet(3), { ...quiet, A_INV: 0, LAMBDA: 1e-12, D0: 0, TITHE: 0 });
   p.capacity();
   for (let c = 0; c < p.nL; c++) p.Ntot[c] = p.K[c];
   runFixed(p, 20, 2000);
@@ -71,8 +75,8 @@ test('a people at its capacity holds there before industry', () => {
 test('two domains held equal stay equal: production and learning step for step (ideas, copying, migrants, trade)', () => {
   // Their sources and rates set alike (the luck fields are each their own: none here; learning's copying
   // by how alike two peoples are, production's not: none here; the beliefs' plan acts on techniques alone: none here).
-  const same = { TILT: 0, W_WORK_P: PEOPLE.W_WORK, C_TRADE_L: PEOPLE.C_TRADE, D_BASE: Infinity, SIG_LUCK: 0, ID_COPY: 0, K_PL: 0 };
-  const p = new People(uniformPlanet(3), { Z_IND: 1e9, Z_AI: 1e9, H_FARM: 1e-3, ...same }), g = p.planet.grid;
+  const same = { W_WORK_P: PEOPLE.W_WORK, C_TRADE_L: PEOPLE.C_TRADE, D_BASE: Infinity, SIG_LUCK: 0, ID_COPY: 0, K_PL: 0 };
+  const p = evenMinds(new People(uniformPlanet(3), { Z_IND: 1e9, Z_AI: 1e9, H_FARM: 1e-3, ...same })), g = p.planet.grid;
   p.capacity();
   for (let c = 0; c < p.nL; c++) { p.Ntot[c] = 0.8 * p.K[c]; p.zc[c] = p.zl[c] = 2.6 + 0.6 * g.pos[3 * p.cells[c] + 2]; }
   for (let k = 0; k < 60; k++) {
@@ -84,7 +88,7 @@ test('two domains held equal stay equal: production and learning step for step (
 
 /** A uniform world held at its capacity, knowledge alone moving: the minds within reach at z = 0. */
 function heldWorld(params) {
-  const p = new People(uniformPlanet(3), { ...quiet, D0: 0, B_PRE: 1, D_LO: 0, L_S0: 1e9, L_SMAX: 1e9, COPY: 0, RHO_R: 0, CAP_F: 1e12, D_BASE: Infinity, TILT: 0, ...params });
+  const p = evenMinds(new People(uniformPlanet(3), { ...quiet, D0: 0, B_PRE: 1, D_LO: 0, L_S0: 1e9, L_SMAX: 1e9, COPY: 0, CAP_F: 1e12, D_BASE: Infinity, TITHE: 0, ...params }));
   const L = pop(p);
   p.capacity();
   for (let c = 0; c < p.nL; c++) L.N[c] = L.K[c];

@@ -182,7 +182,7 @@ test('within one pool, capital goes where it earns: income a worker e^{θΔz/(1�
   // so output a worker is A φ^α ℓ^{−α} ∝ e^{θΔz/(1−α)}. Then a state holding the second sends N_TAX of its
   // output to its capital, the first.
   const P = { ...PEOPLE }, dz = 0.4, nL = 2;
-  const pp = { P, nL, Ntot: Float64Array.of(1e6, 1e6), ind: Float32Array.of(1, 1), zc: Float64Array.of(7 + dz, 7), lfp: Float64Array.of(0.5, 0.5),
+  const pp = { P, nL, Ntot: Float64Array.of(1e6, 1e6), ind: Float32Array.of(1, 1), zc: Float64Array.of(7 + dz, 7), lfp: Float64Array.of(0.5, 0.5), hands: () => 1,
     wi: { F: Float64Array.of(25, 25), L: new Float64Array(nL), P: new Float64Array(nL), U: new Float64Array(nL), D: new Float64Array(nL), B: new Float64Array(nL) },
     goods: new Float64Array(nL), Out: new Float64Array(nL), fos: new Float64Array(nL), wk: { T: new Float64Array(nL), C: new Float64Array(nL), P: new Float64Array(nL), G: new Float64Array(nL), R: new Float64Array(nL) }, railRoom: () => 0, workRoom: () => 0, syncCapital: People.prototype.syncCapital,
     pol: { id: new Int32Array(KP * nL).fill(-1), s: new Float64Array(KP * nL), list: [] } };
@@ -201,8 +201,8 @@ test("the world's output is its places': each earns what its own capital and wor
   // the world's step on the places' TFP (People.placeShares), each place's income is its own fc A(z) K^α L^{1−α}
   // at the energy all get alike, and the world's output their sum.
   const P = { ...PEOPLE, FOSSIL: 1e9 }, nL = 3, a = P.ALPHA, z = [7.6, 7.2, 7.4], fc = [0.9, 0.7, 1], N = [1e6, 3e6, 2e6], F = [60, 20, 0];
-  const pp = { P, nL, Ntot: Float64Array.from(N), ind: Float32Array.of(1, 1, 1), zc: Float64Array.from(z), lfp: Float64Array.of(0.5, 0.5, 0.5),
-    classes: { fC: Float64Array.from({ length: 5 * nL }, (_, i) => (i % 5 === 4 ? fc[(i - 4) / 5] : 1)) },
+  const pp = { P, nL, Ntot: Float64Array.from(N), ind: Float32Array.of(1, 1, 1), zc: Float64Array.from(z), lfp: Float64Array.of(0.5, 0.5, 0.5), hands: () => 1,
+    occ: { fC: Float64Array.from({ length: 5 * nL }, (_, i) => (i % 5 === 4 ? fc[(i - 4) / 5] : 1)) },
     wi: { F: Float64Array.from(F), L: new Float64Array(nL), P: new Float64Array(nL), U: new Float64Array(nL), D: new Float64Array(nL), B: new Float64Array(nL) },
     goods: new Float64Array(nL), Out: new Float64Array(nL), fos: new Float64Array(nL), wk: { T: new Float64Array(nL), C: new Float64Array(nL), P: new Float64Array(nL), G: new Float64Array(nL), R: new Float64Array(nL) }, railRoom: () => 0, workRoom: () => 0, syncCapital: People.prototype.syncCapital,
     pol: { id: new Int32Array(KP * nL).fill(-1), s: new Float64Array(KP * nL), list: [] } };
@@ -233,7 +233,7 @@ test("industry's works stay where they're built: the places' stocks are the worl
   // (railways first, at most F_RAIL of it, toward their room) take exactly that, and a factory broken is
   // the world's capital less.
   const P = { ...PEOPLE }, nL = 2, dt = 10;
-  const pp = { P, nL, Ntot: Float64Array.of(1e6, 1e6), ind: Float32Array.of(1, 1), zc: Float64Array.of(7.2, 7), lfp: Float64Array.of(0.5, 0.5), t: 0,
+  const pp = { P, nL, Ntot: Float64Array.of(1e6, 1e6), ind: Float32Array.of(1, 1), zc: Float64Array.of(7.2, 7), lfp: Float64Array.of(0.5, 0.5), hands: () => 1, t: 0,
     wi: { F: Float64Array.of(25, 25), L: new Float64Array(nL), P: new Float64Array(nL), U: new Float64Array(nL), D: new Float64Array(nL), B: new Float64Array(nL) },
     goods: new Float64Array(nL), Out: new Float64Array(nL), fos: new Float64Array(nL), wk: { T: new Float64Array(nL), C: new Float64Array(nL), P: new Float64Array(nL), G: new Float64Array(nL), R: new Float64Array(nL) },
     railRoom: () => 40, workRoom: () => 0, syncCapital: People.prototype.syncCapital,
@@ -444,7 +444,7 @@ test("a herders' state conquers a tributary's city where stress breaks it, takin
     const pp = line({ n, N, c0, L, params: { W_RAID: 0, R_SEC: 1e6, A_ORG: 1e9 } }), pol = pp.pol, ids = pp.ids;
     for (let c = 0; c < 100; c++) { ids.W[5 * c + 3] = 0; ids.W[5 * c + 1] = N; pp.wol[5 * c + 3] = 0; pp.wol[5 * c + 1] = 1; }
     pp.city = new Float64Array(n); pp.city[110] = 3e4;
-    pp.classes = { psi: new Float64Array(n).fill(1), advance() {} };
+    pp.occ = { psi: new Float64Array(n).fill(1), advance() {}, cull() {} };
     const ks = seat(pol, 160, 60), k = pol.list.length;
     pol.found(80, 1, true);
     for (let b = 50; b < 100; b++) if (b !== 80) pol.claim(b, k, 1);

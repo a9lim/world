@@ -51,7 +51,8 @@
 //                demography (People.step), so famine falls on the poorest and the well-fed grow (Clark's
 //                survival of the richest). The military's and a celibate clergy's children are born commoners.
 //   minds        techniques from the owners where they organize (ε/μ of a sector's people), the producers' own
-//                where not (every forager in a band); learning from the clergy, each of them R_CL a lay mind; a
+//                where not (every forager in a band), S_SELF of a mind each; learning from the clergy, each of them
+//                R_CL a lay mind; a
 //                reader's minds (1 + R_LIT) an unread one's
 //                (People.step, knowledge). Readers: the learned all, the lay the beliefs' (Beliefs.lay), the
 //                owners 1 − (1 − r)^LIT_OWN of them.
@@ -544,11 +545,13 @@ export class Occupations {
     const pp = this.pp, P = pp.P, n = pp.Ntot[c], s = this.s, o = NO * c, lit = this.lit, y = this.y, RL = P.R_LIT;
     const w = k => Math.min(P.S_R_MAX, Math.pow(Math.max(y[o + k] / Math.max(this.pF[c], 1e-9), 1e-3), P.RHO_R)) * (1 + RL * lit[o + k]);
     const land = s[o + HER] + s[o + FIS] + s[o + FAR] + s[o + MIN];
-    let tech = s[o + FOR] * w(FOR);
+    // A producer's own tinkering counts S_SELF of a mind to techniques, an organizer's attention the whole of one.
+    const sf = P.S_SELF;
+    let tech = s[o + FOR] * sf * w(FOR);
     // The land's and the mines' sectors organized by the aristocracy as far as ε/μ, the city's by the bourgeoisie.
     const qA = land > 0 ? Math.min(1, s[o + ARI] / (land * Math.max(1e-9, P.MU[3]))) : 0, qB = s[o + WOR] > 0 ? Math.min(1, s[o + BOU] / (s[o + WOR] * Math.max(1e-9, this.mu(c, 5)))) : 0;
-    for (const k of [HER, FIS, FAR, MIN]) tech += s[o + k] * (qA * w(ARI) + (1 - qA) * w(k));
-    tech += s[o + WOR] * (qB * w(BOU) + (1 - qB) * w(WOR));
+    for (const k of [HER, FIS, FAR, MIN]) tech += s[o + k] * (qA * w(ARI) + (1 - qA) * sf * w(k));
+    tech += s[o + WOR] * (qB * w(BOU) + (1 - qB) * sf * w(WOR));
     const learn = P.R_CL * s[o + CLE] * w(CLE);   // (the cleric's leisure and his library: R_CL a lay mind's)
     out[0] = tech * n; out[1] = learn * n;
     return out;

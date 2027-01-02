@@ -730,6 +730,7 @@ export const PEOPLE = {
   A_CR: 1.5, EPS_CR: 0.1, MAT_CR: 0.25, B_F: 0.5, B_E: 0.05, B_EW: 0.15, T_WARM: 10, S_SAVE: 0.25,
   BETA_OC: 1, T_GEN: 30, R_OC: [1, 1, 1, 1, 1.2, 1, 10, 10, 5, 5, 1.2, 10], S_SEED: 1e-4,
   T_RATE: 0.15, MU_MIL: 0.1, MU_MINE: 0.04, R_LIT: 2, LIT_OWN: 3,
+  U_CRAFT: 0.3,                    // the craft's share in the towns, the rest the villages' outworkers (proto-industry: most of early modern Europe's spinners and weavers were rural, from memory; speculation), the factory's all of it; at all of it the agrarian towns held a fifth of the people (~5–10% on Earth), their crowd diseases a sixth of the land's capacity, and the settlers' gradients drained the world
   F_FAC: 4, E_FAC: 0.3, A_FAC: 0.3, R_FAC: 0.15, W_AL: 0.1, N_SWEEP: 4, TOL_MKT: 0.01, LP_MAX: 8,
   // Secession (batch 3b, src/engine/polities.js; synthesis, the values speculation): a held city's successor at
   // R_SEC a year at most, as its region's resistance passes its state's hold there (ρ^G/(1 + ρ^G), G = SEC_G),

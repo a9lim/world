@@ -71,7 +71,7 @@ export const CLASS = Int8Array.of(0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3);
 // Each occupation's way of life (src/engine/peoples.js's slots: foragers, herders, fishers, farmers, the city).
 export const WAY_OF = Int8Array.of(0, 1, 2, 3, 3, 4, 3, 4, 4, 4, 4, 4);
 const ELITE = [ARI, BOU, CLE, OFF, OFR];
-const URBAN = Float64Array.of(0, 0, 0, 0, 0, 1, 0, 1, 0.5, 1, 1, 1);   // the share of each that lives in towns (the city occupations', half the clergy's)
+const URBAN = Float64Array.of(0, 0, 0, 0, 0, 1, 0, 1, 0.5, 1, 1, 1);   // the share of each that lives in towns (the city occupations', half the clergy's; the workers' U_CRAFT of the craft's)
 
 /**
  * Coordination's output (batch 3f; a9): Y = A E^μ L^{1−μ} with E the owners' share ε of a sector's people and L
@@ -354,6 +354,7 @@ export class Occupations {
       cl.fill(0, b, b + 16);
       for (let k = 0; k < NO; k++) { const j = CLASS[k], nk = n * s[o + k]; cl[b + 4 * j] += nk; cl[b + 4 * j + 1] += nk * fo[o + k]; cl[b + 4 * j + 2] += nk * y[o + k]; }
       let u = 0; for (let k = 0; k < NO; k++) u += URBAN[k] * s[o + k];
+      u -= (1 - P.U_CRAFT) * (1 - (pp.ind ? pp.ind[c] : 0)) * s[o + WOR];   // the craft's outworkers live in the villages
       this.u[c] = u;
     }
   }

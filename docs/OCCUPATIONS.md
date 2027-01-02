@@ -12,7 +12,7 @@ Each group arrived in its own batch with its own kind of state and its own law. 
 2. Every producing sector uses one production form, and differs only in its inputs and constants.
 3. Every rival good's price clears a market.
 4. People move down one potential, real income net of barriers, across occupations as across cells.
-5. Ideas improve what their makers make, weighted by literacy: no class or city multipliers.
+5. Techniques come from those who organize production and learning from the clergy, each weighted by literacy: no class or city multipliers.
 6. AI is capital that does occupations' tasks, earning for whoever owns it.
 
 ## The occupations
@@ -27,14 +27,14 @@ Twelve, in four ranks. Everyone eats; past their food they buy energy and goods.
 | Farmers | food; materials (fibre, timber); energy (wood) | fields, woodland; tools, works; energy (draft, later fuel and fertilizer) | the harvest | the aristocracy |
 | Miners | materials (ore, stone); energy (coal, then oil and gas) | deposits; tools; energy | the mine's output | the aristocracy, then the bourgeoisie |
 | Workers | goods: wares, tools, arms, buildings, services; with industry machines, compute, robots | materials; energy; workshops, factories | the city's sales | the bourgeoisie |
-| Aristocracy | the rural sectors' organizing | | rents and profits | |
-| Bourgeoisie | the city's and the mines' organizing | | profits | |
+| Aristocracy | the rural sectors' organizing; their techniques | | rents and profits | |
+| Bourgeoisie | the city's and the mines' organizing; their techniques; the trade's carrying | draft, ships, later fuel | profits; the trade's margin | |
 | Clergy | learning, schooling, sanction, alms | books, buildings | the church's tithe (with industry, the state's and firms' research) | |
 | Officials | capacity κ: taxing, law, records | records, buildings | the state's revenue | |
 | Soldiers | force | arms; energy (with industry) | the state's revenue | officers |
 | Officers | force's organizing | | the state's revenue | |
 
-Each occupation in each cell holds its people (a share of the cell's pyramid), its income a head, the income it is used to (its mean over T_STD), its literate share, its point on the identity torus, its shares over the cell's belief slots, and for the working occupations an unfree share (serfs, slaves). Kinds within an occupation (a feudal aristocracy against a bureaucratic one, a guild town against a factory town) come from the numbers, not from types. A clergy gone secular is the academy.
+Each occupation in each cell holds its people (a share of its class's pyramid), its income a head, the income it is used to (its mean over T_STD), its literate share, its point on the identity torus, its shares over the cell's belief slots, and for the working occupations an unfree share (serfs, slaves). Kinds within an occupation (a feudal aristocracy against a bureaucratic one, a guild town against a factory town) come from the numbers, not from types. A clergy gone secular is the academy.
 
 ## The goods, and where everything comes from
 
@@ -46,7 +46,7 @@ Four rival goods, each fused from its sources by the role it plays (a9): food, e
 | Energy | herders (draft), farmers (wood), miners (fossil fuel), the bourgeoisie's plants (water, wind, the renewables, fusion) | pasture, woodland, deposits, sunlight and rivers, capital | every sector per unit of output; households' warmth; soldiers |
 | Materials | miners (ore, stone), farmers (fibre, timber), herders (wool) | deposits, fields, woodland, labour, energy | workers, per unit of goods |
 | Goods | workers | materials, energy, labour, capital | households; capital (every sector's tools and works); arms; the church's and the state's buildings |
-| Techniques | every producing occupation | its minds × literacy, learning by doing | every sector's productivity |
+| Techniques | the owners, or where there are none the producers themselves (foragers, the self-organized) | their minds × literacy | every sector's productivity |
 | Learning | the clergy, later the academy | its minds, books | the epistemic base, schooling, administration, AI's research |
 | Literacy | the clergy's schooling | clergy a head, income, print, beliefs | minds' weight; entry to the clergy and the officials |
 | Capacity κ | officials | their number against the people, learning | the state's taxes, its hold |
@@ -79,9 +79,18 @@ Joint products follow prices: a herd's food, wool and draft, a field's food or f
 
 ## Markets and prices
 
-Each of the routes' markets clears food, energy and materials against goods, goods the numeraire in each. Within a step, output is what the step began with: land, labour and capital move only between steps, each over its own time (the land over T_LAND, people over a generation, capital as it's built), so supply is fixed within a step and the allocations damp the cobweb a fixed supply invites (standard). Each market solves three prices by Newton from last step's, demand from the incomes those prices make. Between markets, goods move toward the dearer along the routes at their cost (iceberg), each flow relaxing toward arbitrage (Samuelson's spatial equilibrium, standard, relaxed rather than solved). Stores are a participant: granaries buy cheap and sell dear, so the harvest's spread reaches the price rather than the deaths first.
+Each of the routes' markets clears food, energy and materials against goods, goods the numeraire in each. Within a step, output is what the step began with: land, labour and capital move only between steps, each over its own time (the land over T_LAND, people over a generation, capital as it's built), so supply is fixed within a step and the allocations damp the cobweb a fixed supply invites (standard). Each market solves three prices by Newton from last step's, demand from the incomes those prices make. Between markets, goods move toward the dearer along the routes, each flow relaxing toward arbitrage (Samuelson's spatial equilibrium, standard, relaxed rather than solved). The merchants are the carriers (a9): the gap between the markets' prices, up to the route's cost, is the bourgeoisie's margin, which buys what carrying takes (draft and fodder, ships, later fuel), so the trade's cost is someone's income rather than a loss. Stores are a participant: granaries buy cheap and sell dear, so the harvest's spread reaches the price rather than the deaths first.
 
 A famine is then a price: where a market's food falls short its price rises until what's left is bought, and the lowest incomes go without (Sen's entitlements, from memory). The terms between town and country are a price too.
+
+**War** reaches the markets four ways, so its famines come the same way a bad harvest's do (a9):
+
+- **conscription**: under war's pressure a state levies soldiers from its commons past those its revenue hires, as far as its capacity κ reaches, at subsistence; they leave their fields and workshops, and return at peace;
+- **the army's food**: an army eats where it stands, its food and its horses' fodder taken before the market clears (requisitioned: bought low at home, seized abroad), so the market clears on what's left;
+- **ruin**: fighting breaks a cell's capital (works, tools, herds), lays its fields to waste for a while, and kills and drives out its people (today's toll and refugees);
+- **blockade**: trade between states at war stops, and a rival's trade can be cut (an embargo on any good: grain, or chips).
+
+Supply falls, demand stays, imports stop, and the price does the rest.
 
 ## Incomes
 
@@ -117,15 +126,33 @@ Stress keeps its form: immiseration is the workers' real income against comfort 
 
 ## Births and deaths
 
-The cell's pyramid stays one (`cohorts.js`). Each occupation's births and deaths come from its own real income: hunger from its food, medicine from its income and the cell's learning, fertility falling with its industrial income. Disease reads the cell's density. So the elite's growth past the commoners' (Clark's survival of the richest), famine's incidence, and the demographic transition's start among the rich come out of the incomes.
+A pyramid a class (a9), between the occupation and the cell: the commons (the six working occupations), the owners (the aristocracy and the bourgeoisie), the learned (the clergy and the officials), the military (the soldiers and the officers). Each pyramid's births and deaths come from its occupations' real incomes: hunger from its food, medicine from its income and the cell's learning, fertility falling with its industrial income; disease reads the cell's density. Children are born to their parents' class, the military's to the commons (soldiers' families), a cloistered clergy's to none, and move between pyramids as their cohort chooses its occupation. So the elite's growth past the commoners' (Clark's survival of the richest), famine's incidence, the demographic transition's start among the rich, and war's hollow cohorts of young men come out of the pyramids.
 
 ## Knowledge
 
-An occupation's minds are its people × its research intensity (rising with its income) × (1 + R_LIT × its literate share). Its ideas go to what it makes: the producing occupations' and owners' to techniques, the clergy's and the academy's to learning. So one weight, literacy, replaces the elite's R_ELITE, the clergy's R_CL, the cities' size multiplier and TILT. Literacy is taught: each occupation's literate share relaxes toward a target set by the clergy a head, its income and need (the clergy and officials must read), print, and its beliefs (today's canonical, dispersed faith's readers). Contact, copying, forgetting (slowed by works and by the church's books) and the epistemic base are kept.
+An occupation's minds are its people × its research intensity (rising with its income) × (1 + R_LIT × its literate share). Two occupations make ideas (a9): the owners make techniques, the clergy and later the academy make learning. Where a sector has no owners, its own people's organizing share stands in: every forager in a band, and the floor of self-organization (households, villages, guilds) that coordination already counts, so the foragers' long era still advances. So one weight, literacy, replaces the elite's R_ELITE, the clergy's R_CL, the cities' size multiplier and TILT. It is an abstraction: the artisans' tinkering that industry drew on counts as their masters' (Mokyr's upper tail is the owners' and the academy's), and a society with more owners, or more literate ones, finds techniques faster, so inequality carries a growth term of its own. Literacy is taught: each occupation's literate share relaxes toward a target set by the clergy a head, its income and need (the clergy and officials must read), print, and its beliefs (today's canonical, dispersed faith's readers). Contact, copying, forgetting (slowed by works and by the church's books) and the epistemic base are kept.
 
 ## AI
 
-AI is capital: compute and robots are goods, drawing energy, owned by the bourgeoisie and the states. Every occupation's work is a mix of cognitive and physical tasks, a cognitive share c_o per occupation (the clergy's and officials' near all, the owners' and officers' most, the workers' some, the rural occupations' and soldiers' little; speculation). Capability fills the automatable shares, β_c of cognitive tasks and β_p of physical, along effective compute (today's curves), and each sector's labour L_s becomes today's task CES of its people's tasks against AI's and the robots' (σ within, σ_G between). What AI's work earns goes to its owners; as it fills an occupation's tasks that occupation's pay falls and its people move toward what AI can't do yet, so structural change and Baumol's cost disease come from the choice (standard). Research is the academy's and the labs' work: R&D's share of output on compute, the algorithms by polity, self-improvement, the leak and closure (today's `aiGroups`). The officials' work automated lifts κ; the soldiers' automated is machines as arms. The endings read the people's share of the work.
+AI is capital that does occupations' tasks, and nothing else: no research channel, no separate labour function, no race machinery of its own. Each part of today's AI becomes a part of the table:
+
+- **Work.** Compute and robots are goods, drawing energy a unit of work, owned by the bourgeoisie and the states. Every occupation's work is a mix of cognitive and physical tasks, a cognitive share c_o (the clergy's and officials' near all, the owners' and officers' most, the workers' some, the rural occupations' and soldiers' little; speculation). Capability fills the automatable shares, β_c of cognitive tasks and β_p of physical, along effective compute (today's curves), and each sector's labour becomes today's task CES of its people against AI and the robots. What AI's work earns goes to its owners.
+- **Research.** The owners' and the academy's work are cognitive tasks like any other, so AI doing them is AI doing research: its minds join the techniques where it does the owners' work and learning where it does the academy's. R&D's share and research's compute (S_RD, Q_R) go: the academy's budget (the state's, the church's, the firms') hires minds, human or not.
+- **Algorithms.** AI's efficiency rises with learning, so self-improvement is the loop it closes: AI doing the academy's work raises learning, which raises its efficiency (`aiAfter`'s K_RSI becomes the learning it makes).
+- **The race.** Algorithms are learning held where the labs stand, so they pass between places by the copying every idea passes by (contact, trade, likeness, the rulers' and the beliefs' affinity), and a leader's closure is copying slowed toward its rivals. Chips withheld are an embargo on a good. Today's leak, closure and groups become the knowledge's and the markets' own.
+- **Displacement.** As AI fills an occupation's tasks its pay falls and its people move toward what AI can't yet do, so structural change and Baumol's cost disease come from the choice (standard). The officials' work automated lifts κ; the soldiers' is machines as arms.
+
+The endings read the people's share of the work, as now. What stays AI's own is its capability: effective compute against the tasks, and the energy and heat it draws.
+
+## Other systems under the table
+
+The same test applies past AI: whatever decides who does what or who gets what goes through the occupations and the markets; the planet's physics and the beliefs' forms stay as they are.
+
+- **Stores** are food held as capital by the state, the church and the owners, selling when the price is high.
+- **Works and the knowledge they keep** are capital too: the church's books, the state's records and the monuments slow forgetting by their stock.
+- **Medicine** is the learned's work reaching each pyramid by its income.
+- **The voyages and the settlers** carry occupations: colonists as farmers with their owners, captives as the unfree.
+- **Energy's sources** are sectors of the one form: a deposit, a river, the sunlight as nature, the plant as capital.
 
 ## Who people are
 
@@ -139,17 +166,17 @@ What a state fields is its soldiers × their arms × coord(its officers) × cohe
 
 ## Constants
 
-Carried over: the sectors' μ (MU, MU_IND), LAND_SH 0.4 as the fields' ν, ALPHA ⅓ as the city's α, THETA_I, CAP_F, the tithe's TITHE and K_TS, the exit's X_EXIT and K_COER, SW0 and T_SW, T_STD, Y_COMF, the AI's curves (THETA_C, GAP_P, SIGMA_G, X_MAX, S_RD, Q_R), the capital's wear (DELTA_F, DELTA_C, DELTA_R), Z_MIL.
+Carried over: the sectors' μ (MU, MU_IND), LAND_SH 0.4 as the fields' ν, ALPHA ⅓ as the city's α, THETA_I, CAP_F, the tithe's TITHE and K_TS, the exit's X_EXIT and K_COER, SW0 and T_SW, T_STD, Y_COMF, the AI's capability curves (THETA_C, GAP_P, SIGMA_G, X_MAX), the capital's wear (DELTA_F, DELTA_C, DELTA_R), Z_MIL.
 
 New, each sector's or each occupation's, set in calibration: ν_s, α_s, θ_s, e_s, m_s; the expenditure system's subsistences and shares; the saving share; β, T_GEN and the barriers b; R_LIT and literacy's target; the tax t; the cognitive shares c_o; T_LAND and the trade's relaxation.
 
-Gone: positions and C_E's role in them, C_CL, the ways' TH_W (now ν_s through the exit), the elites' δ, R_ELITE, R_CL, TILT, BETA_CITY and S_CITY_REF, U_SPEND and U_IND, S_CAP and S_WAGE, N_TAX and K_RENT (now t), PEN_K, F_PEN, L0, CAP_A, LIFT_MAX and E_AG (now the fields' energy), the spark's hazard (now the factory's adoption).
+Gone: positions and C_E's role in them, C_CL, the ways' TH_W (now ν_s through the exit), the elites' δ, R_ELITE, R_CL, TILT, BETA_CITY and S_CITY_REF, U_SPEND and U_IND, S_CAP and S_WAGE, N_TAX and K_RENT (now t), PEN_K, F_PEN, L0, CAP_A, LIFT_MAX and E_AG (now the fields' energy), the spark's hazard (now the factory's adoption), S_RD and Q_R (the academy's budget), K_RSI, R_LEAK and CL_MAX's machinery (the knowledge's copying).
 
 ## What stays and what goes
 
 Kept: the planet's coupling, nature's terms (soil, stores, seasons, herds, crops, farming's origins, the game and the fish, the resource maps), the archaics, the spread and the voyages (by occupation), the routes, energy's sources and their physics, AI's capability, the endings, the knowledge loop, the pathogens, the states, the beliefs' forms and mechanics, the identity torus.
 
-Replaced: `classes.js`, the ways following the food mix, the cities' share, the foodshed and its feed (by trade), the single-good world economy and its regional split (by the sectors and the markets), saving and investment by class, office as a headcount per state, the pen's pool.
+Replaced: `classes.js`, the ways following the food mix, the cities' share, the foodshed and its feed (by trade), the single-good world economy and its regional split (by the sectors and the markets), saving and investment by class, office as a headcount per state, the pen's pool, AI's research channel and race machinery (by the tasks and the copying).
 
 ## Calibration
 
@@ -162,7 +189,5 @@ One swap on branch `occupations`, built in an order that keeps it debuggable: th
 ## Open
 
 - The clearing's stability under famine and war: one market's three prices by Newton, the trade relaxed; to check.
-- The routes' carriers: a cost on the trade, or workers' own sector.
-- One pyramid a cell, or one an occupation.
-- Whether the owners' techniques go to their sector or to learning (the gentleman scientist).
-- Cost: per-occupation arrays about twice today's per-cell state, three prices and three trade flows a market.
+- Whether the aristocracy's and the bourgeoisie's techniques stay one level a cell, or part into the land's and the city's.
+- Cost: per-occupation arrays about twice today's per-cell state, four pyramids a cell, three prices and three trade flows a market.

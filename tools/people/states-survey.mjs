@@ -26,6 +26,9 @@
 //                   industry and at industry; at the same three, the pen and the sword (the estates' leg 2): the
 //                   sword's share of the revenue, the sword per thousand people, the literate share the states can
 //                   hire and the sword's fiscal strain
+//   the race (the estates' leg 3)  at early takeoff each draw's leader's margin in years, the groups within a
+//                   year, the closure toward them, the leading state's share of the people, and its belief's bloc
+//                   (the compute of the groups whose leading states' rulers hold the same clade)
 //   migration and heat (3d, 3e)  the people at 1 CE, 1870, 1950 and 2000; refugees a kyr before industry and a
 //                   year after it; the people-weighted weight of those of an age to migrate against their
 //                   stable pyramid's (the emigration hump) at 1870, 1913, 1950 and its most; at industry and early
@@ -240,7 +243,19 @@ async function one(ov, run) {
   const shares = [shareAt(series.filter(x => x.t <= tI).at(-1)), shareAt(series.at(-1))];
   const wAt = t => water.reduce((b, x) => (Math.abs(x.t - t) < Math.abs(b.t - t) ? x : b), water[0] || { wa: 0, asia: 0, gw: 0 });
   const kyr = t => (t == null ? null : (tP - t) / 1e3);
+  // The race at early takeoff (the estates' leg 3): the leader's margin in years, the groups within a year, the closure
+  // toward them, the leading state's share of the people, and the compute held by states whose capitals share its
+  // rulers' belief's clade (its bloc), against the world's.
+  const R = pp.race, G = pp.aiG, bel = pp.beliefs;
+  let race = null;
+  if (R && G && R.lead >= 0) {
+    const ql = pol.list[R.lead], clade = k => (k >= 0 ? bel.list[k].root ?? k : -2), rb = bel.rb || new Map(), cl = clade(rb.get(R.lead) ?? -1);
+    let bloc = 0, tot = 0;
+    for (let g = 0; g < G.n; g++) { const k = G.top[g]; tot += G.Dg[g]; if (k >= 0 && cl >= 0 && clade(rb.get(k) ?? -1) === cl) bloc += G.Dg[g]; }
+    race = { margin: R.margin, near: R.near, closure: R.closure, lead: (ql.N || 0) / Math.max(1, pp.people || Array.from(pp.Ntot).reduce((a, b) => a + b, 0)), bloc: tot > 0 ? bloc / tot : 0 };
+  }
   return {
+    race,
     shares,
     water: { w00: wAt(tI + 140), w2k: wAt(tI + 240), wI: wAt(tI), dep2k: (wAt(tI + 230).gS - wAt(tI + 240).gS) / 10, arch0: pp.archN0, half: kyr(aHalf), gone: kyr(aGone), assim: pp.assim },
     empire,
@@ -306,5 +321,7 @@ if (process.argv[1] !== fileURLToPath(import.meta.url)) {
   const wt = runs.map(r => r.water);
   console.log(`water and the first peoples: watered land past the floodplains at industry, 1900, 2000 ${[0, 1, 2].map(i => md(wt.map(x => [x.wI, x.w00, x.w2k][i].wa)).toFixed(0)).join(', ')} M ha (~40 in 1900, ~280 in 2000), Asia's share in 2000 ${pc(md(wt.map(x => x.w2k.asia)))}; the wells' draw in 2000 ${md(wt.map(x => x.w2k.gw)).toFixed(0)} km³ a year (withdrawals ~900), the aquifers' depletion ${md(wt.map(x => x.dep2k)).toFixed(0)} (~150–300); the archaic peoples ${(md(wt.map(x => x.arch0)) / 1e6).toFixed(2)} M at the start, half gone ${f0(md(wt.map(x => x.half)))} and 99% ${f0(md(wt.map(x => x.gone)))} kyr before early takeoff (~40–30), ${(md(wt.map(x => x.assim)) / 1e6).toFixed(2)} M passing into the moderns`);
   console.log(`captives: ${mM(md(em.map(x => x.made)))} M taken a draw, ${mM(md(em.map(x => x.carried)))} M carried, ${mM(md(em.map(x => x.landed)))} M landed; overseas ${mM(md(em.map(x => x.over)))} M carried, ${mM(md(em.map(x => x.overLanded)))} M landed (the Atlantic's ~12.5, ~10.7), half sailed by ${f0(md(em.map(x => x.half)))}; coercion's weight below half its own by ${f0(md(em.map(x => x.abolition)))} (abolition 1807–88)`);
+  const rc = runs.map(r => r.race).filter(Boolean);
+  if (rc.length) console.log(`the race at early takeoff (${rc.length} draws): the leader's margin ${rc.map(r => r.margin.toFixed(2)).join(', ')} yr, groups within a year ${rc.map(r => r.near).join(', ')}, closure ${rc.map(r => pc(r.closure)).join(', ')}, the leading state ${rc.map(r => pc(r.lead)).join(', ')} of the people, its belief's bloc ${rc.map(r => pc(r.bloc)).join(', ')} of the compute`);
   console.log(`the industrial era: under unlike rulers at 1870, 1913, 1950 ${[0, 1, 2].map(i => pc(md(runs.filter(r => r.unlike).map(r => r.unlike[i])))).join(', ')} (~31% in 1913); effective states at early takeoff ${f2(md(runs.map(r => r.states)))} (~14); early takeoff ${f0(md(runs.map(r => r.yrs)))} yr after industry`);
 }

@@ -3,7 +3,9 @@
 // only past writing; versions' contact exact; a schism only where versions part into two (a cline doesn't); a failed
 // date's cost; a seat leaving a city whose rulers hold another faith; faith's insurance changing sign at K_RITE/K_INS;
 // affinity's overlap by clade and version, identity's alone before any founded faith and while the graph is stale; who
-// reads (print's L0, a canonical, dispersed faith's holders besides, everyone once schooled); and a seeded run repeats.
+// reads (print's L0, a canonical, dispersed faith's holders besides, everyone once schooled); ideologies born only
+// among the schooled the media reach, at the secular corner with their place's other forms, and industry's leverage on
+// the secular pole; and a seeded run repeats.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Beliefs, KB, NF, FOLK, FU, FN, FS, FY, FC, FK } from '../src/engine/beliefs.js';
@@ -196,4 +198,28 @@ test('who reads: after print L0 of the lay and a canonical, dispersed faith\'s h
   assert.ok(B.lay(1) < 1e-6, 'before print, no one');
   pp.pol = { nat: new Float64Array([0, 0.8, 0]) };
   assert.equal(B.lay(1), 0.8, 'schooling, whatever the faith');
+});
+
+test('ideologies: born only among the schooled the media reach, at the secular corner with their place\'s other forms; industry pays the secular pole', () => {
+  const P = { ...QUIET, B_H0: 50, B_SIG: 0 }, nat = new Float64Array(20);
+  const pp = line({ n: 20, N: 1e6, zl: 20, params: P }), B = pp.beliefs;
+  for (let y = 0; y < 5; y++) { pp.t += 10; B.step(10); }   // no states, so none schooled: faiths only
+  assert.ok(B.born > 0 && B.list.every(q => !q.ideo), 'no ideology without schooling');
+  const c = B.list[0].c0, o = KB * c, m = FOLK.map(v => v * B.folk(c));
+  for (let j = 0; j < KB && B.id[o + j] >= 0; j++) for (let f = 0; f < NF; f++) m[f] += B.s[o + j] * B.x[NF * (o + j) + f];
+  B.found(c, true);
+  const q = B.list[B.list.length - 1];
+  assert.ok(q.ideo && Math.abs(q.x[FY] + FOLK[FY]) < 1e-9, 'at the secular corner');
+  for (let f = 0; f < NF; f++) if (f !== FY) assert.ok(Math.abs(q.x[f] - m[f]) < 1e-9, `form ${f}: the place's`);
+  pp.pol = { nat };
+  const nI = () => B.list.filter(q => q.ideo).length, n0 = nI();
+  B.births(50);
+  assert.equal(nI(), n0, 'unschooled: none');
+  nat.fill(1);
+  const born = B.list.length;
+  for (let y = 0; y < 5; y++) B.births(10);
+  assert.ok(B.list.slice(born).some(q => q.ideo), 'schooled and reached: ideologies too');
+  const x = new Float64Array(2 * NF); x[FY] = 1; x[NF + FY] = -1;
+  const d = B.fitOf(x, NF, 1, 0, 0, false, 0, 0, 0.5, 0.7) - B.fitOf(x, 0, 1, 0, 0, false, 0, 0, 0.5, 0.7);
+  assert.ok(Math.abs(d - PEOPLE.K_LEV * 0.7) < 1e-12, `leverage ${d}`);
 });

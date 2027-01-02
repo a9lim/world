@@ -175,8 +175,9 @@
 //             `aiGroups`, `labourG`; speculation): each polity runs the best model it can get on the
 //             chips it holds, the better of its own training run (its compute at its researchers'
 //             learning) and the models held where its labs stand (per cell, so conquest carries them),
-//             which leak toward the leader's by likeness less the leader's closure (by default from the
-//             rival's threat, its unlikeness and the leader's margin in years); a group's AI research makes its
+//             which leak toward the leader's by affinity (their rulers' likeness mixed with their capitals'
+//             beliefs: the race runs between blocs of belief) less the leader's closure (by default from the
+//             rival's threat, its unaffinity and the leader's margin in years); a group's AI research makes its
 //             share of the world's algorithmic advance again in its labs (`aiAfter`: self-improvement, each
 //             group's, so a lead compounds), and the machines' work counts in its arms; and chips are withheld
 //             from rivals alike; AI's work is traded as a service, so the tasks are the world's, done at
@@ -536,7 +537,7 @@ export const PEOPLE = {
   // algorithms) and the models held where its labs stand (`xF`, per cell, so conquest and secession carry them); its
   // algorithms the better of its researchers' learning's and those its labs hold (`aF`: else a conquest of poorer
   // land lowered them, and the leader's work, e-fold per 0.025 of the mean). Its models and algorithms move toward
-  // the leader's at R_LEAK a year × how alike its rulers are to the leader's (open models ~a year behind the
+  // the leader's at R_LEAK a year × their affinity (its rulers' likeness to the leader's mixed with their capitals' beliefs) (open models ~a year behind the
   // frontier, from memory) × (1 − closure) × (1 − AI's share of research's output: the leak is people's, papers' and
   // staff's, so it slows through the takeoff and stops as AI does the research; a9). By default the leader closes toward a rival by CL_MAX × its threat
   // (balancing's φ of what it can field against the leader's) × its unlikeness × (1 − e^{−margin/T_CL}), the
@@ -856,6 +857,11 @@ export const PEOPLE = {
   // whole at PEN_K of its people, its rulers' clergy wholly and other faiths' at F_PEN; once print comes L0 of the lay
   // read, and those holding a canonical, dispersed faith besides.
   SW0: 0.5, SW_H: 0.001, PEN_K: 0.3, F_PEN: 0.5, L0: 0.3, T_SW: 50,
+  // The ideologies (the estates' leg 3; speculation): born as faiths are, at B_H0, among the schooled the media reach,
+  // about the secular corner, and heard by the press wherever the media reach; the secular pole's leverage on what
+  // industry makes large, K_LEV a year at full industry (at 0.02 the faiths' own versions took 87% of the people past
+  // the secular pole by 1994).
+  K_LEV: 0.01,
   BETA_CITY: 1.15, S_CITY_REF: 2e4, DT_PLACES: 25,   // cities' minds (synthesis on urban scaling, innovation ∝ N^β, β ~1.15–1.25: Bettencourt and others 2007, from memory): a city dweller's ideas × (its city's size/S_CITY_REF)^{β−1}, the world's minds kept (normalized over everyone), so the loop runs faster where cities are large; the cities placed again in the step every DT_PLACES years
   // Where ideas go (synthesis, a9; the size speculation): a place's new ideas are shared between the
   // domains, learning's share ½ − TILT among those who feed themselves (foragers, herders, fishers,
@@ -3917,7 +3923,14 @@ export class People {
     const pace = Math.max(1e-3, R.pace ?? 1), zaL = G.za[lead];
     R.F = F; R.t = this.t;
     const margin = Number.isFinite(second) ? Math.min(100, (F - second) / pace) : 100, kl = G.top[lead], ql = kl >= 0 ? list[kl] : null;
-    const S = P.TOR, Dsim = P.D_SIM, like = (a, b) => { if (!a || !b || !a.X || !b.X) return 0.5; const dx = wrap(a.X[0] - b.X[0], S), dy = wrap(a.X[1] - b.X[1], S); return 1 / (1 + (dx * dx + dy * dy) / (Dsim * Dsim)); };
+    // How alike two groups' leading polities are: their rulers' identities' likeness on the torus, mixed with their
+    // capitals' beliefs as affinity is (the estates' leg 3: co-believers' labs leak to one another and close less, so
+    // the race runs between blocs of belief).
+    const S = P.TOR, Dsim = P.D_SIM, bel = this.beliefs, like = (a, b) => {
+      if (!a || !b || !a.X || !b.X) return 0.5;
+      const dx = wrap(a.X[0] - b.X[0], S), dy = wrap(a.X[1] - b.X[1], S), sim = 1 / (1 + (dx * dx + dy * dy) / (Dsim * Dsim));
+      return bel && a.cap >= 0 && b.cap >= 0 ? bel.affPlaces(a.cap, b.cap, sim) : sim;
+    };
     let near = 0, clw = 0, cls = 0;
     for (let g = 0; g < n; g++) {
       G.xH[g] = G.own[g];

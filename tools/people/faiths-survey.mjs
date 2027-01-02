@@ -7,13 +7,15 @@
 // the people in mixed places (no belief, the folk religion among them, over 70%). Leg 2's: the six forms' census, the
 // lineages' clades (by first parent), each large belief's seat and its moves, the failed dates, and every schism's
 // date, sizes, gap and whether it parted peoples (the two sides' Culture hues) and readers (their lay reading). Leg
-// 3's: the last three forms' census and the people's deaths a year (what faith's insurance reads).
+// 3's: the last three forms' census and the people's deaths a year (what faith's insurance reads). The estates' leg
+// 3's: the people holding a founded belief at the secular pole (its version's faith form below 0), the ideologies (born
+// secular) live and born and their holders, and the people whose rulers hold a secular belief at court.
 // usage: node tools/people/faiths-survey.mjs ['{PEOPLE overrides}'] [draw=0]   env: TO=yr past industry (150), DEBUG=1 the people's checks (the first non-finite number throws, naming its place)
 import { planetFields } from './planet.mjs';
 import { People } from '../../src/engine/people.js';
 import { stream } from '../../src/rng.js';
 import { REGIONS } from './earth-score.mjs';
-import { FOLK, KB, NF, FC } from '../../src/engine/beliefs.js';
+import { FOLK, KB, NF, FC, FY } from '../../src/engine/beliefs.js';
 
 const ov = JSON.parse(process.argv[2] || '{}'), run = +(process.argv[3] || 0), TO = +(process.env.TO || 150);
 const pp = new People(await planetFields('earth', 6), ov);
@@ -36,10 +38,11 @@ function summary() {
   const nL = pp.nL, N = pp.Ntot, R = REGIONS.length, list = B.list, live = B.live;
   const rN = new Float64Array(R), rF = new Float64Array(R), rB = REGIONS.map(() => new Map());
   const hue = new Map(), lead = new Map();
-  let all = 0, mixed = 0;
+  let all = 0, mixed = 0, sec = 0;
   for (let c = 0; c < nL; c++) {
     if (!(N[c] > 0)) continue;
     all += N[c];
+    for (let j = 0; j < KB && B.id[KB * c + j] >= 0; j++) if (B.x[NF * (KB * c + j) + FY] < -0.5) sec += B.s[KB * c + j] * N[c];
     const f = B.folk(c), r = regOf[c], a = B.lead(c), hb = a >= 0 ? Math.floor(((ids.X[2 * a + 1] % S + S) % S) / S * 8) % 8 : -1;
     let top = f;
     if (r >= 0) { rN[r] += N[c]; rF[r] += f * N[c]; }
@@ -62,12 +65,19 @@ function summary() {
   const top = live.map(k => list[k]).sort((a, b) => b.N - a.N).slice(0, 12).map(q => {
     const k = list.indexOf(q), h = hue.get(k), hs = h ? h.reduce((a, b) => a + b, 0) : 0;
     return { k, born: q.born, at: regName(q.c0), x: Array.from(q.x), N: q.N, par: q.parents, lead: lead.get(k) || [], hues: h ? h.filter(v => v >= 0.05 * hs).length : 0,
-      root: root(k), seat: q.seat >= 0 ? regName(q.seat) : '—', moves: q.moves || 0, dates: q.dates || 0 };
+      root: root(k), seat: q.seat >= 0 ? regName(q.seat) : '—', moves: q.moves || 0, dates: q.dates || 0, ideo: !!q.ideo };
   });
   // The largest states: their people, κ, rulers' belief, its share at the capital and over the realm.
   const pol = pp.pol, rb = B.rb || new Map(), st = [];
+  let rSec = 0;
   if (pol && pol.live) {
     const held = new Map(), rs = new Map();
+    for (let c = 0; c < nL; c++) {
+      const k = pol.owner(c), b = k >= 0 ? rb.get(k) : undefined;
+      if (b === undefined || b < 0 || !(N[c] > 0)) continue;
+      const jc = B.slot(pol.list[k].cap, b);
+      if ((jc >= 0 ? B.x[NF * (KB * pol.list[k].cap + jc) + FY] : list[b].x[FY]) < -0.5) rSec += N[c];
+    }
     for (let c = 0; c < nL; c++) { const k = pol.owner(c); if (k < 0 || !(N[c] > 0)) continue; held.set(k, (held.get(k) || 0) + N[c]); const b = rb.get(k); const v = b === undefined ? 0 : b < 0 ? B.folk(c) : (B.slot(c, b) >= 0 ? B.s[KB * c + B.slot(c, b)] : 0); rs.set(k, (rs.get(k) || 0) + v * N[c]); }
     for (const [k, n] of [...held].sort((a, b) => b[1] - a[1]).slice(0, 8)) {
       const q = pol.list[k], b = rb.get(k), cs = b === undefined ? 0 : b < 0 ? B.folk(q.cap) : (B.slot(q.cap, b) >= 0 ? B.s[KB * q.cap + B.slot(q.cap, b)] : 0);
@@ -94,7 +104,10 @@ function summary() {
   for (const v of cl.values()) q2 += (v / Math.max(hN, 1)) ** 2;
   let lay = 0, dR = 0;
   for (let c = 0; c < nL; c++) if (N[c] > 0) { lay += N[c] * B.lay(c); dR += N[c] * B.risk(c); }
-  return { shock, census, st, clades: cl.size, cEff: q2 > 0 ? 1 / q2 : 0, lay: lay / Math.max(all, 1), dR: dR / Math.max(all, 1), t: pp.t, all, live: live.length, born: B.born, nEff: B.nEff, folk: B.folkShare, mixed: all > 0 ? mixed / all : 0, top, regs };
+  let iN = 0, iL = 0;
+  for (const k of live) if (list[k].ideo) { iN += list[k].N; iL++; }
+  const iB = list.reduce((n, q) => n + (q.ideo ? 1 : 0), 0);
+  return { sec: sec / Math.max(all, 1), rSec: rSec / Math.max(all, 1), iN: iN / Math.max(all, 1), iL, iB, shock, census, st, clades: cl.size, cEff: q2 > 0 ? 1 / q2 : 0, lay: lay / Math.max(all, 1), dR: dR / Math.max(all, 1), t: pp.t, all, live: live.length, born: B.born, nEff: B.nEff, folk: B.folkShare, mixed: all > 0 ? mixed / all : 0, top, regs };
 }
 
 function root(k) { let r = k, n = 0; while (B.list[r].parents.length && n++ < 1e4) r = B.list[r].parents[0]; return r; }
@@ -137,19 +150,20 @@ const date = t => { const y = Math.round(1760 + t - ind); return y < 0 ? `${-y} 
 console.log(`draw ${run} · ${((performance.now() - t0) / 1e3).toFixed(0)} s · writing (z_L ≥ Z_ID0) ${tW !== null ? date(tW) : '—'} · the first founded belief ${B.first !== null ? date(B.first) : '—'} · industry ${ev.industry ? 'at 1760' : 'none'}` +
   ` · beliefs ${(pp.prof.beliefs / 1e3 || 0).toFixed(1)} s of ${(Object.values(pp.prof).reduce((a, b) => a + b, 0) / 1e3).toFixed(0)} s stepped`);
 const f2 = v => (v >= 0 ? '+' : '') + v.toFixed(2);
-for (const y of [-2000, -1000, -500, 1, 500, 1000, 1500, 1760, 1760 + TO]) {
+for (const y of [-2000, -1000, -500, 1, 500, 1000, 1500, 1760, 1870, 1913, 1950, 1760 + TO]) {
   const t = ind + (y - 1760);
   let s = null;
   for (const x of snaps) if (x.t <= t + 50) s = x;
   if (!s) continue;
   console.log(`\n${date(s.t)}: ${(s.all / 1e6).toFixed(0)} M people · ${s.live} beliefs live of ${s.born} born · ${s.nEff.toFixed(1)} effective, in ${s.clades} clades (${s.cEff.toFixed(1)} effective) · folk ${(100 * s.folk).toFixed(0)}% · in mixed places ${(100 * s.mixed).toFixed(0)}% · reading ${(100 * s.lay).toFixed(0)}%`);
   console.log('  states: ' + s.st.join(' · '));
+  if (s.t > ind - 300) console.log(`  secular: ${(100 * s.sec).toFixed(0)}% of the people hold a founded belief past −0.5 toward the secular pole, ${(100 * s.iN).toFixed(0)}% an ideology (${s.iL} live of ${s.iB} born); ${(100 * s.rSec).toFixed(0)}% under rulers holding one past −0.5`);
   console.log(`  shock: war ${s.shock[0].toFixed(4)} · plague ${s.shock[1].toFixed(4)} · people past 0.05 ${(100 * s.shock[2]).toFixed(1)}%, past 0.2 ${(100 * s.shock[3]).toFixed(1)}%`);
   console.log(`  forms by holders (−1 … +1, %): universal ${s.census[0].join('/')} · mission ${s.census[1].join('/')} · establishment ${s.census[2].join('/')}`);
   console.log(`                                  central ${s.census[3].join('/')} · canon ${s.census[4].join('/')} · end near ${s.census[5].join('/')}`);
   if (s.census.length > 6) console.log(`                                  strict ${s.census[6].join('/')} · household ${s.census[7].join('/')} · faith ${s.census[8].join('/')} · deaths ${(1000 * s.dR).toFixed(1)}‰/yr`);
   for (const q of s.top) console.log(`  #${String(q.k).padEnd(5)} ${(q.N / 1e6).toFixed(1).padStart(7)} M  [${q.x.map(f2).join(' ')}]  born ${date(q.born).padStart(9)} in ${q.at.padEnd(16)} hues ${q.hues}  ` +
-    `${q.par.length ? `of #${q.par.join(', #')} ` : ''}${q.root !== q.k ? `(clade #${q.root}) ` : ''}seat ${q.seat}${q.moves ? ` (moved ${q.moves})` : ''}${q.dates ? ` · ${q.dates} dates failed` : ''}${q.lead.length ? ` · leads ${q.lead.join(', ')}` : ''}`);
+    `${q.ideo ? 'an ideology ' : ''}${q.par.length ? `of #${q.par.join(', #')} ` : ''}${q.root !== q.k ? `(clade #${q.root}) ` : ''}seat ${q.seat}${q.moves ? ` (moved ${q.moves})` : ''}${q.dates ? ` · ${q.dates} dates failed` : ''}${q.lead.length ? ` · leads ${q.lead.join(', ')}` : ''}`);
   console.log('  ' + s.regs.filter(r => r.N > 0.002 * s.all).map(r => `${r.name} ${(100 * r.folk).toFixed(0)}%${r.top >= 0 ? ` #${r.top} ${(100 * r.topS).toFixed(0)}%` : ''}`).join(' · '));
 }
 // The schisms: how many by era, their sizes (the smaller side's share of the two), and the largest.

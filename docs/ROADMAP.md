@@ -2,7 +2,7 @@
 
 The work ahead, the work outside it, the ideas, and a short record of what landed (the commits keep its detail, `docs/MODEL.md` the current values). Where the model departs from Earth and what's been tried is `docs/CALIBRATION.md`.
 
-In flight (2027-01-01): faiths' three legs and the estates' on the `faiths-estates` branch, held until a9 merges it. The order ahead (a9, 2026-12-31): faiths, then the estates and the ideologies, then the climate round, then the game.
+In flight (2027-01-01): faiths' three legs and the estates' three on the `faiths-estates` branch, held until a9 merges it. The order ahead (a9, 2026-12-31): faiths, then the estates and the ideologies, then the climate round, then the game.
 
 ## Faiths
 
@@ -38,7 +38,7 @@ The second batch on the beliefs (a9, 2026-12-31), its design in *Faiths* (the cl
 
 1. The clergy (built 2027-01-01): the tithe as a cost out of every claim and what the people keep, the clergy's minds leaning to learning where the lay elites' now lean to their work, sanction slowing cohesion's decay, stores beside the state's granaries, the cloister as the valve for surplus elites, rulers drifting toward the faith whose clergy can sanction them, and positions against the income a place is used to (ψ's swing from 5.5% to 9.2%: CALIBRATION, *States and classes*). Left for later: the seat's drain of the tithe, a state in fiscal strain seizing the clergy's works, and the stores in place of faith's insurance in the replicator (both stand, one the material side of the other).
 2. The pen and the sword (built 2027-01-01): office as the sword, its share of revenue rising with war's pressure over a generation (Tilly), what a state fields its sword against its people, fiscal strain an unpaid sword; κ's floor on the pen, the clergy it can hire (its rulers' faith's wholly, other faiths' at half) and its lay who read, once print comes a share of everyone and a canonical, dispersed faith's holders besides, all once schooled; the versions' reading channel reads the same (CALIBRATION, *States and classes*). Left for later: the pen recruiting a surplus sword in a long peace and the sword recruiting from the lay elites' surplus (both now relax toward their positions alone), industry reading literacy, and the pen as a stock of its own rather than counted filled.
-3. The ideologies: their births, their content and its leverage, the academy as AI's researchers, and the AI's leakage and closure on affinity. The race's levers come in here, so this leg opens the game.
+3. The ideologies (built 2027-01-01): born at the faiths' hazard among the schooled the media reach, secular and otherwise their forebears'; the secular pole's leverage on industry (K_LEV × the industrial share); the press carrying secular beliefs among the schooled; the AI's leak and closure on affinity. Most of the secular world comes through the faiths' own versions and the new lineages stay small, and blocs of belief tighten the race rather than split it (CALIBRATION, *Faiths* and *The race*). Left open, a fork for a9: the secular side's own content axes (claims on output, plan against market, closure, safety, coordination), which would give an ideology what a secularizing faith lacks and blocs something to differ in; their consumers are the game's (the endings' odds, the clauses), so they may come with it. The academy already sets the groups' algorithms through its minds (the clergy's R_CL-fold weight in research's); what's left of it is the game's "aligned to whom".
 
 ## Then: the climate round
 

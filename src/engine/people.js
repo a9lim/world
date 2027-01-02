@@ -862,6 +862,15 @@ export const PEOPLE = {
   // industry makes large, K_LEV a year at full industry (at 0.02 the faiths' own versions took 87% of the people past
   // the secular pole by 1994).
   K_LEV: 0.01,
+  // The forms read twice (the estates' leg 4; a9; speculation): spread and versions alike at every point on faith ↔
+  // secular, content by its faith reading × y⁺ and its secular × y⁻. Claims: stress past the place's usual (its mean
+  // over T_PSI) pays the egalitarian pole, K_Q a year per unit of ψ; every lay elite's rent and capital's share × (1 −
+  // red), red the egalitarian pole × (K_ALM y⁺ [alms, through the clergy] + K_RED y⁻ κh [transfers, through the
+  // state]) by share. The centre's secular reading, the plan, in an industrial economy (× the industrial share i):
+  // techniques' own ideas × (1 − K_PL p i), their copying × (1 + K_PL p i), p = Σ s y⁻ x_c (Gerschenkron's catch-up,
+  // Hayek's knowledge problem, from memory), paying K_PM i (2χ − 1) a year, χ copying's share of the place's
+  // techniques' growth.
+  K_Q: 0.05, T_PSI: 100, K_ALM: 0.1, K_RED: 0.3, K_PL: 0.3, K_PM: 0.01,
   BETA_CITY: 1.15, S_CITY_REF: 2e4, DT_PLACES: 25,   // cities' minds (synthesis on urban scaling, innovation ∝ N^β, β ~1.15–1.25: Bettencourt and others 2007, from memory): a city dweller's ideas × (its city's size/S_CITY_REF)^{β−1}, the world's minds kept (normalized over everyone), so the loop runs faster where cities are large; the cities placed again in the step every DT_PLACES years
   // Where ideas go (synthesis, a9; the size speculation): a place's new ideas are shared between the
   // domains, learning's share ½ − TILT among those who feed themselves (foragers, herders, fishers,
@@ -3931,12 +3940,15 @@ export class People {
       const dx = wrap(a.X[0] - b.X[0], S), dy = wrap(a.X[1] - b.X[1], S), sim = 1 / (1 + (dx * dx + dy * dy) / (Dsim * Dsim));
       return bel && a.cap >= 0 && b.cap >= 0 ? bel.affPlaces(a.cap, b.cap, sim) : sim;
     };
+    // The leader's internationalism (the estates' leg 4: its rulers' belief's universal pole × y⁻, src/engine/beliefs.js
+    // `intl`): closure × (1 − intl), so an internationalist shares what a nationalist keeps.
+    const nu = bel && kl >= 0 && bel.intl ? bel.intl(kl) : 0;
     let near = 0, clw = 0, cls = 0;
     for (let g = 0; g < n; g++) {
       G.xH[g] = G.own[g];
       if (g === lead) { G.cl[g] = 0; G.like[g] = 1; continue; }
       const q = G.top[g] >= 0 ? list[G.top[g]] : null, lk = like(q, ql), x = q && ql && ql.G > 0 ? (q.G || 0) / ql.G : 0, thr = x * x / (1 + x * x);
-      const cl = P.CL_MAX * thr * (1 - lk) * (1 - Math.exp(-margin / P.T_CL));
+      const cl = Math.max(0, Math.min(1, P.CL_MAX * thr * (1 - lk) * (1 - Math.exp(-margin / P.T_CL)) * (1 - nu)));
       G.cl[g] = cl; G.like[g] = lk;
       const lf = 1 - Math.exp(-P.R_LEAK * lk * (1 - cl) * (1 - (this.sAI || 0)) * dt);   // models and algorithms leak alike, by people (papers, staff): as AI does the research, its secrets stay in the datacenters
       G.xH[g] = G.own[g] + lf * Math.max(0, F - G.own[g]);
@@ -3944,7 +3956,7 @@ export class People {
       if (G.dc[g] > 0 && (F - G.xH[g]) / pace < 1) near++;
       clw += G.dc[g] * cl; cls += G.dc[g];
     }
-    Object.assign(R, { lead: kl, margin, near, closure: cls > 0 ? clw / cls : 0, frontier: F });
+    Object.assign(R, { lead: kl, margin, near, closure: cls > 0 ? clw / cls : 0, frontier: F, intl: nu });
     G.gOf = gOf; G.L = L;
     return G;
   }
@@ -4143,9 +4155,11 @@ export class People {
     if (!this.rS || this.rS.length < need || !this.rGGk) for (const k of ['rS', 'rWk', 'rGWk', 'rGLk', 'rGGk', 'rFW', 'rFL', 'rFG', 'rFF']) this[k] = new Float64Array(2 * need + 64);
     const Sk = this.rS, Wk = this.rWk, GWk = this.rGWk, GLk = this.rGLk, GGk = this.rGGk, fW = this.rFW, fL = this.rFL, fG = this.rFG, fF = this.rFF;
     Sk.fill(0); Wk.fill(0); GWk.fill(0); GLk.fill(0); GGk.fill(0);
+    // (Capital's income × 1 − red, the beliefs' claims: what the state or the clergy passes to labour is saved as labour's.)
+    const red = this.beliefs && this.beliefs.red && this.beliefs.red.length === nL ? this.beliefs.red : null;
     for (let c = 0; c < nL; c++) {
       let held = 0;
-      const S1 = (P.S_CAP * kc[c] + P.S_WAGE * (1 - kc[c])) * goods[c];
+      const kq = red ? kc[c] * (1 - red[c]) : kc[c], S1 = (P.S_CAP * kq + P.S_WAGE * (1 - kq)) * goods[c];
       for (let j = 0; j < KPL; j++) {
         const k = id[KPL * c + j];
         if (k < 0) break;
@@ -4188,7 +4202,7 @@ export class People {
       G[c] = G[c] * eF + bg * gG[c];
       wi.F[c] = wi.F[c] * eF + bfw;
       // The share built past its own saving (its part of the world's building by its saving), the drain's.
-      if (K1 + I > 0) { const own = held > 0 ? bF * (P.S_CAP * kc[c] + P.S_WAGE * (1 - kc[c])) * goods[c] / St : I; fo[c] = Math.min(1, (fo[c] * K1 + Math.max(0, I - own)) / (K1 + I)); }
+      if (K1 + I > 0) { const kq = red ? kc[c] * (1 - red[c]) : kc[c], own = held > 0 ? bF * (P.S_CAP * kq + P.S_WAGE * (1 - kq)) * goods[c] / St : I; fo[c] = Math.min(1, (fo[c] * K1 + Math.max(0, I - own)) / (K1 + I)); }
     }
     // The machines where capital earns, datacenters the more where power is cheap; fusion's plants alike
     // (footloose: their power is the pool's). Fossil plants by market where their power pays (its worth there
@@ -4717,6 +4731,10 @@ export class People {
     const invWBase = 1 / P.W_BASE, invWAbs = 1 / P.W_ABS, zAbs = P.Z_ABS, zId0 = P.Z_ID0, idCopy = P.ID_COPY;
     const zLuck0 = P.Z_LUCK0, dBase = P.D_BASE, copyP = P.COPY, zSat = P.Z_SAT, lamP = P.LAMBDA, invDt = 1 / dt;
     const bel = this.beliefs && this.beliefs.fk ? this.beliefs : null, belKeep = bel && P.K_KEEP > 0 ? bel.keep : null, kKeep = P.K_KEEP, belCan = bel && P.W_AFF > 0 ? bel.canon() : null;
+    // The plan (the estates' leg 4): techniques' own ideas × (1 − K_PL p i) and their copying × (1 + K_PL p i), p the
+    // beliefs' centre × y⁻ (src/engine/beliefs.js `plan`), i the industrial share; χ copying's share of their growth,
+    // what the plan's pay reads.
+    const plan = bel && bel.plan && bel.plan.length === nL && P.K_PL > 0 ? bel.plan : null, chi = this.chi && this.chi.length === nL ? this.chi : (this.chi = new Float64Array(nL).fill(0.5));
     for (const [Z, zo, mZ, mMax, luckC, wW, cT, base] of [[ZP, oP, rt && rt.mZ, mMaxP, this.luckC, P.W_WORK_P, P.C_TRADE, true], [ZL, oL, rt && rt.mZL, mMaxL, this.luckL, P.W_WORK, P.C_TRADE_L, false]]) {
       const invWW = 1 / wW;
       for (let c = 0; c < nL; c++) {
@@ -4760,9 +4778,10 @@ export class People {
         const pace = paceArr[c], copy = copyP * pace * densArr[c];
         const luck = luckC ? 1 + (luckC[c] - 1) * fastSig((z0 - zLuck0) * 4) : 1;
         const bound = base ? fastSig((dBase - (z0 - oL[c])) * invWBase) : 1;
-        const share = 2 * (base ? 1 - sL[c] : sL[c]);
-        let z = z0 * eL + gain * mPsi[c] * share * fL * luck * bound;
-        if (wsum > 0 && up > 0) z += (1 - fastExpNeg(copy * dt)) * up / wsum;
+        const share = 2 * (base ? 1 - sL[c] : sL[c]), pl = base && plan ? P.K_PL * plan[c] * indArr[c] : 0;
+        const dI = gain * mPsi[c] * share * fL * luck * bound * (1 - pl);
+        let z = z0 * eL + dI, dC = 0;
+        if (wsum > 0 && up > 0) { const v = (1 - fastExpNeg(copy * (1 + pl) * dt)) * up / wsum; z += v; dC += v; }
         // And from the markets met by trade (src/engine/routes.js), as far as life goes through markets.
         if (rt) {
           const tu = tauArr[c];
@@ -4777,10 +4796,11 @@ export class People {
                 const dz = mZ[j] - z0;
                 if (dz > 0) g += rtPw[baseK + q] * dz;
               }
-              if (g > 0) z += (1 - fastExpNeg(cT * tu * copyP * pace * dt)) * g * mInvW[mk];
+              if (g > 0) { const v = (1 - fastExpNeg(cT * tu * copyP * pace * (1 + pl) * dt)) * g * mInvW[mk]; z += v; dC += v; }
             }
           }
         }
+        if (base) chi[c] = dI + dC > 0 ? dC / (dI + dC) : 0.5;
         Z[c] = z = z < zSat ? z : zSat;
         const dr = Math.abs(z - z0) * invDt;
         if (dr > rate) rate = dr;

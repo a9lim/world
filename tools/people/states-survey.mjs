@@ -27,7 +27,7 @@
 //                   sword's share of the revenue, the sword per thousand people, the literate share the states can
 //                   hire and the sword's fiscal strain
 //   the race (the estates' leg 3)  at early takeoff each draw's leader's margin in years, the groups within a
-//                   year, the closure toward them, the leading state's share of the people, and its belief's bloc
+//                   year, the closure toward them (and the leader's internationalism, leg 4), the leading state's share of the people, and its belief's bloc
 //                   (the compute of the groups whose leading states' rulers hold the same clade)
 //   migration and heat (3d, 3e)  the people at 1 CE, 1870, 1950 and 2000; refugees a kyr before industry and a
 //                   year after it; the people-weighted weight of those of an age to migrate against their
@@ -252,7 +252,7 @@ async function one(ov, run) {
     const ql = pol.list[R.lead], clade = k => (k >= 0 ? bel.list[k].root ?? k : -2), rb = bel.rb || new Map(), cl = clade(rb.get(R.lead) ?? -1);
     let bloc = 0, tot = 0;
     for (let g = 0; g < G.n; g++) { const k = G.top[g]; tot += G.Dg[g]; if (k >= 0 && cl >= 0 && clade(rb.get(k) ?? -1) === cl) bloc += G.Dg[g]; }
-    race = { margin: R.margin, near: R.near, closure: R.closure, lead: (ql.N || 0) / Math.max(1, pp.people || Array.from(pp.Ntot).reduce((a, b) => a + b, 0)), bloc: tot > 0 ? bloc / tot : 0 };
+    race = { margin: R.margin, near: R.near, closure: R.closure, intl: R.intl || 0, lead: (ql.N || 0) / Math.max(1, pp.people || Array.from(pp.Ntot).reduce((a, b) => a + b, 0)), bloc: tot > 0 ? bloc / tot : 0 };
   }
   return {
     race,
@@ -322,6 +322,6 @@ if (process.argv[1] !== fileURLToPath(import.meta.url)) {
   console.log(`water and the first peoples: watered land past the floodplains at industry, 1900, 2000 ${[0, 1, 2].map(i => md(wt.map(x => [x.wI, x.w00, x.w2k][i].wa)).toFixed(0)).join(', ')} M ha (~40 in 1900, ~280 in 2000), Asia's share in 2000 ${pc(md(wt.map(x => x.w2k.asia)))}; the wells' draw in 2000 ${md(wt.map(x => x.w2k.gw)).toFixed(0)} km³ a year (withdrawals ~900), the aquifers' depletion ${md(wt.map(x => x.dep2k)).toFixed(0)} (~150–300); the archaic peoples ${(md(wt.map(x => x.arch0)) / 1e6).toFixed(2)} M at the start, half gone ${f0(md(wt.map(x => x.half)))} and 99% ${f0(md(wt.map(x => x.gone)))} kyr before early takeoff (~40–30), ${(md(wt.map(x => x.assim)) / 1e6).toFixed(2)} M passing into the moderns`);
   console.log(`captives: ${mM(md(em.map(x => x.made)))} M taken a draw, ${mM(md(em.map(x => x.carried)))} M carried, ${mM(md(em.map(x => x.landed)))} M landed; overseas ${mM(md(em.map(x => x.over)))} M carried, ${mM(md(em.map(x => x.overLanded)))} M landed (the Atlantic's ~12.5, ~10.7), half sailed by ${f0(md(em.map(x => x.half)))}; coercion's weight below half its own by ${f0(md(em.map(x => x.abolition)))} (abolition 1807–88)`);
   const rc = runs.map(r => r.race).filter(Boolean);
-  if (rc.length) console.log(`the race at early takeoff (${rc.length} draws): the leader's margin ${rc.map(r => r.margin.toFixed(2)).join(', ')} yr, groups within a year ${rc.map(r => r.near).join(', ')}, closure ${rc.map(r => pc(r.closure)).join(', ')}, the leading state ${rc.map(r => pc(r.lead)).join(', ')} of the people, its belief's bloc ${rc.map(r => pc(r.bloc)).join(', ')} of the compute`);
+  if (rc.length) console.log(`the race at early takeoff (${rc.length} draws): the leader's margin ${rc.map(r => r.margin.toFixed(2)).join(', ')} yr, groups within a year ${rc.map(r => r.near).join(', ')}, closure ${rc.map(r => pc(r.closure)).join(', ')} (its internationalism ${rc.map(r => r.intl.toFixed(2)).join(', ')}), the leading state ${rc.map(r => pc(r.lead)).join(', ')} of the people, its belief's bloc ${rc.map(r => pc(r.bloc)).join(', ')} of the compute`);
   console.log(`the industrial era: under unlike rulers at 1870, 1913, 1950 ${[0, 1, 2].map(i => pc(md(runs.filter(r => r.unlike).map(r => r.unlike[i])))).join(', ')} (~31% in 1913); effective states at early takeoff ${f2(md(runs.map(r => r.states)))} (~14); early takeoff ${f0(md(runs.map(r => r.yrs)))} yr after industry`);
 }

@@ -16,9 +16,21 @@
 //   forms       symmetric axes (a9), each a number x in [−1, 1] read at both poles, the first named +1: universal ↔
 //               ethnic, mission ↔ quiet, establishment ↔ dissent (what spread reads), central ↔ dispersed, canon ↔
 //               revelation, end near ↔ world long (what versions read), strict ↔ lax, household ↔ cloister, faith ↔
-//               secular (what the read-backs read). An angle seen through cos θ (neon: the angle itself would cover
-//               each value twice). The folk religion sits at a corner (FOLK: ethnic, quiet, held with the local
-//               elites, dispersed, oral, cyclical, lax, household, faith), and founded faiths leave it.
+//               secular (what the read-backs read), egalitarian ↔ hierarchical (claims, the estates' leg 4). An angle
+//               seen through cos θ (neon: the angle itself would cover each value twice). The folk religion sits at a
+//               corner (FOLK: ethnic, quiet, held with the local elites, dispersed, oral, cyclical, lax, household,
+//               faith, the elites' rank), and founded faiths leave it.
+//   read twice  (the estates' leg 4; a9) spread and versions read the forms alike at every point on faith ↔ secular;
+//               what a belief's content acts on is its faith reading weighed y⁺ and its secular reading y⁻, so an
+//               ideology is a belief born secular and a faith gone secular acts as one (Löwith's carryover as a
+//               mechanism). The secular readings: the centre a plan against the market (`plan`: techniques copied
+//               faster and found more slowly, People.knowledge, paying where copying leads a place's growth:
+//               Gerschenkron's, from memory); the ethnic pole nationalism, the universal internationalism (`intl`:
+//               the race's closure); the cloister the cadre, the party and the academy (the clergy's books read it
+//               already: a strict, cloistered secular belief's tithe is its dues, its clergy recruited from the
+//               surplus elites); claims by the clergy's alms toward faith and the state's capacity toward secular
+//               (`red`). Each is measured against the folk religion's own, so a place as its folk priests kept it
+//               reads as before.
 //   births      founded beliefs, only where learning is written (z_L ≥ Z_ID0), ramping up over B_WWR past it
 //               (a soft gate's tail had founded the first ~600 yr early), at a hazard B_H0 a million people a year ×
 //               (1 + B_CRIS shock + B_MEET meeting) × (1 + B_URB × the city's share): crisis, unlike peoples or
@@ -43,7 +55,11 @@
 //               mechanism); the household pole's births against its place's (K_HH: differential fertility, neon's);
 //               the cloister's labour lightening mission's cost (R_CLO); the secular pole's leverage on what industry
 //               makes large, y⁻ K_LEV × the industrial share (mass parties, unions, the press: the estates' leg 3), so
-//               ideologies win where life is secure and industrial and faiths hold where it isn't. Exact over a step:
+//               ideologies win where life is secure and industrial and faiths hold where it isn't. Leg 4's: stress
+//               past the place's usual pays the egalitarian pole and calm the hierarchical, K_Q x_q (ψ − ψ̄_T_PSI)
+//               (the jubilee, the Taiping, 1917; order's sanction of rank); in an industrial economy the plan pays where
+//               copying leads a place's techniques' growth and the market where its own ideas do, y⁻ x_c K_PM i (2χ − 1),
+//               i the industrial share. Exact over a step:
 //               s ∝ s e^{f h}.
 //   spread      contact: each person takes belief j at rate λ_j = R_SPR (s_j + W_OUT o_j m_j A_j z_j c_j), o_j its
 //               exposure from outside (its mean share among the land neighbours, and × B_K0 + (1 − B_K0) k⁺ its
@@ -82,7 +98,8 @@
 //               toward the end (K_END × the shock). Then the drift, a field over the land (identity's octaves, a fresh
 //               field for each belief and form, V_WHITE of it each place's own), each form's angle walking V_SIG2 a
 //               year × (1 − V_CAN k⁺): a canon steadies its versions. And selection on the version where both poles'
-//               pay is fitness's (establishment and faith): up its gradient at G_SEL (1 − x²), so a persecuted sect
+//               pay is fitness's (establishment, faith, claims, and the centre's secular reading): up its gradient at
+//               G_SEL (1 − x²), so a persecuted sect
 //               whose rulers take it becomes their church, and a faith's versions secularize where life grows secure,
 //               its holders keeping the lineage as identity.
 //   the seat    each belief's, a place (its birthplace), moving to its holders' largest place where rulers of another
@@ -105,12 +122,13 @@ import { WAYS, wrap } from './peoples.js';
 import { KP, ID, coastward } from './polities.js';
 
 export const KB = 5;                  // the founded beliefs a place keeps, largest first (the rest its folk religion)
-export const NF = 9;                  // the forms read: universal ↔ ethnic, mission ↔ quiet, establishment ↔ dissent,
+export const NF = 10;                 // the forms read: universal ↔ ethnic, mission ↔ quiet, establishment ↔ dissent,
                                       // central ↔ dispersed, canon ↔ revelation, end near ↔ world long,
-                                      // strict ↔ lax, household ↔ cloister, faith ↔ secular
-export const FU = 0, FM = 1, FE = 2, FC = 3, FK = 4, FN = 5, FS = 6, FH = 7, FY = 8;
-// The folk religion's forms: ethnic, quiet, held with the local elites, dispersed, oral, cyclical, lax, household, faith.
-export const FOLK = [-0.8, -0.8, 0.5, -0.8, -0.8, -0.8, -0.8, 0.8, 0.8];
+                                      // strict ↔ lax, household ↔ cloister, faith ↔ secular, egalitarian ↔ hierarchical
+export const FU = 0, FM = 1, FE = 2, FC = 3, FK = 4, FN = 5, FS = 6, FH = 7, FY = 8, FQ = 9;
+// The folk religion's forms: ethnic, quiet, held with the local elites, dispersed, oral, cyclical, lax, household, faith,
+// and the local elites' rank.
+export const FOLK = [-0.8, -0.8, 0.5, -0.8, -0.8, -0.8, -0.8, 0.8, 0.8, -0.5];
 
 const HUE_N = 240, TONES = [-1, 0, 1], HUE_SIG = 0.09, TONE_SIG = 0.8, LOOK_T = 0.1, HUE_NEAR = 0.3, HUE_L = 0.25, HUE_ALL = 0.3, BANDS = 4;
 const HUE = u => 2 * Math.PI * (u - Math.floor(u) - 0.5);
@@ -218,6 +236,7 @@ export class Beliefs {
     const li = this.index();
     this.shocks();
     this.meanRisk(dt);
+    this.meanPsi(dt);
     this.holders(li);
     const n = Math.max(1, Math.ceil(dt / P.H_BEL)), h = dt / n;
     this.rulers(dt);
@@ -238,6 +257,20 @@ export class Beliefs {
     let a = 0, b = 0;
     for (let c = 0; c < nL; c++) { sh[c] = N[c] > 0 ? this.shock(c) : 0; a += N[c] * sh[c]; b += N[c] > 0 ? N[c] : 0; }
     this.shBar = b > 0 ? a / b : 0;
+  }
+  /**
+   * Place c's stress past its usual (Classes.psi against its mean over T_PSI, the claims' pay: a crisis, not a poor
+   * place; across places the stress read persistently and drove every founded faith to the hierarchical pole), and
+   * copying's lead in its techniques' growth, 2χ − 1, × its industrial share (the plan's: an industrial economy's to
+   * coordinate; read before industry, the market's pay secularized the dispersed faiths by 1465).
+   */
+  dPsi(c) { const ps = this.pp.classes ? this.pp.classes.psi : null, u = this.psU; return ps && u ? ps[c] - u[c] : 0; }
+  dCopy(c) { const chi = this.pp.chi, ind = this.pp.ind; return chi && ind ? ind[c] * (2 * chi[c] - 1) : 0; }
+  meanPsi(dt) {
+    const ps = this.pp.classes ? this.pp.classes.psi : null, nL = this.pp.nL;
+    if (!ps) return;
+    const first = !this.psU, u = this.psU || (this.psU = new Float64Array(nL)), a = 1 - Math.exp(-dt / this.pp.P.T_PSI);
+    for (let c = 0; c < nL; c++) u[c] = first ? ps[c] : u[c] + (ps[c] - u[c]) * a;
   }
 
   /** The live lineages' positions (id → row), rebuilt each step. */
@@ -440,7 +473,7 @@ export class Beliefs {
     const inv2D2 = 1 / (2 * P.D_VER * P.D_VER), invNF = 1 / NF, inv2A2 = 1 / (2 * P.D_AFF * P.D_AFF);
     for (let c = 0; c < nL; c++) {
       if (!(T[c] > 0) || id[KB * c] < 0) continue;
-      const o = KB * c, ell = this.lay(c), lrn = 1 - ell;
+      const o = KB * c, ell = this.lay(c), lrn = 1 - ell, dQ = this.dPsi(c), dC = this.dCopy(c);
       const sk = pol && rb ? pol.owner(c) : -1, Rk = sk >= 0 ? (rb.get(sk) ?? -1) : -1;
       let kh = 0, cap = -1;
       if (sk >= 0) { kh = Math.min(1, (pol.list[sk].kap ?? 1) * pol.s[KP * c] / Math.max(pol.d[c], 1e-12)); cap = pol.list[sk].cap; }
@@ -484,8 +517,9 @@ export class Beliefs {
         // rulers take it becomes their church, and where life grows secure a faith's versions secularize while its
         // holders keep the lineage as identity.
         const gE = -P.K_SH * (sh[c] - this.shBar) + kh * (Rk === k ? P.K_EST / 2 : P.K_SUP / 4);
-        const gY = (1 + x[p + FS]) / 4 * (P.K_INS * this.risk(c) - P.K_RITE) - P.K_LEV * (pp.ind ? pp.ind[c] : 0) / 2;
-        for (const [f, g] of [[FE, gE], [FY, gY]]) { const v = Math.max(-1 + 1e-9, Math.min(1 - 1e-9, x[p + f])); x[p + f] = Math.tanh(Math.atanh(v) + P.G_SEL * g * dt); }
+        const gY = (1 + x[p + FS]) / 4 * (P.K_INS * this.risk(c) - P.K_RITE) - P.K_LEV * (pp.ind ? pp.ind[c] : 0) / 2 - x[p + FC] * P.K_PM * dC / 2;
+        const gQ = P.K_Q * dQ, gC = (1 - x[p + FY]) / 2 * P.K_PM * dC;
+        for (const [f, g] of [[FE, gE], [FY, gY], [FQ, gQ], [FC, gC]]) { const v = Math.max(-1 + 1e-9, Math.min(1 - 1e-9, x[p + f])); x[p + f] = Math.tanh(Math.atanh(v) + P.G_SEL * g * dt); }
         // The drift: the field at c for this belief (each octave's noise drawn where first needed), each form's angle.
         nz.fill(0);
         if (oct) {
@@ -765,13 +799,13 @@ export class Beliefs {
         }
       }
       // The replicator: s_j ∝ s_j e^{f_j h}, the folk religion among them.
-      const sh = this.sh[c], f = this.f, wr = zl[c] >= P.Z_ID0 ? 1 - Math.exp(-(zl[c] - P.Z_ID0) / P.B_WWR) : 0, rk = this.risk(c), iv = pp.ind ? pp.ind[c] : 0;
+      const sh = this.sh[c], f = this.f, wr = zl[c] >= P.Z_ID0 ? 1 - Math.exp(-(zl[c] - P.Z_ID0) / P.B_WWR) : 0, rk = this.risk(c), iv = pp.ind ? pp.ind[c] : 0, dQ = this.dPsi(c), dC = this.dCopy(c);
       // The household pole's births against the place's mean (near the ceiling a place's births raise only its deaths).
       let hb = this.folk(c) * (1 + FOLK[FH]) / 2;
       for (let j = 0; j < KB && id[o + j] >= 0; j++) hb += s[o + j] * (1 + x[NF * (o + j) + FH]) / 2;
       let nb = 0;
-      for (let j = 0; j < KB && id[o + j] >= 0; j++) { f[j] = this.fitOf(x, NF * (o + j), this.like(c, id[o + j]), sh, kh, id[o + j] === R0, wr, rk, hb, iv); nb = j + 1; }
-      const fF = this.fitOf(FOLK, 0, 1, sh, kh, sk >= 0 && R0 < 0, wr, rk, hb, iv);
+      for (let j = 0; j < KB && id[o + j] >= 0; j++) { f[j] = this.fitOf(x, NF * (o + j), this.like(c, id[o + j]), sh, kh, id[o + j] === R0, wr, rk, hb, iv, dQ, dC); nb = j + 1; }
+      const fF = this.fitOf(FOLK, 0, 1, sh, kh, sk >= 0 && R0 < 0, wr, rk, hb, iv, dQ, dC);
       let fmax = fF;
       for (let j = 0; j < nb; j++) if (f[j] > fmax) fmax = f[j];
       let sum = this.folk(c) * Math.exp((fF - fmax) * h);
@@ -798,13 +832,16 @@ export class Beliefs {
    * strictness paid, over its rites' cost, y⁺ s⁺ (K_INS rk − K_RITE), so a lax or a secular belief neither costs nor
    * insures (neon) and where life is secure the secular pole pays by shedding the cost; the household pole's births
    * against the place's mean hb (K_HH: differential fertility, neon's); the secular pole's leverage on what industry
-   * makes large, K_LEV × the place's industrial share iv (the estates' leg 3: mass parties, unions and the press).
+   * makes large, K_LEV × the place's industrial share iv (the estates' leg 3: mass parties, unions and the press);
+   * the claims', K_Q × the egalitarian pole × the place's stress past its usual dq (the estates' leg 4), and the
+   * centre's secular reading, the plan, K_PM × y⁻ x_c × copying's lead in the place's growth dc (i (2χ − 1)).
    */
-  fitOf(x, p, a, sh, kh, ruler, wr = 0, rk = 0, hb = 0.5, iv = 0) {
+  fitOf(x, p, a, sh, kh, ruler, wr = 0, rk = 0, hb = 0.5, iv = 0, dq = 0, dc = 0) {
     const P = this.pp.P, xu = x[p + FU], xm = x[p + FM], xe = x[p + FE], hp = (1 + x[p + FH]) / 2;
     return -P.K_MIS * (1 + xm) / 2 * (1 - P.R_CLO * (1 - hp)) + P.K_ETH * (1 - xu) / 2 * (a - 0.5) - P.K_SH * xe * (sh - this.shBar) - P.K_REV * x[p + FK] * (sh - wr * this.shBar)
       + kh * (ruler ? P.K_EST * (1 + xe) / 2 : -P.K_SUP * ((1 - xe) + (1 + xm)) / 4)
-      + (1 + x[p + FY]) / 2 * (1 + x[p + FS]) / 2 * (P.K_INS * rk - P.K_RITE) + P.K_HH * (hp - hb) + (1 - x[p + FY]) / 2 * P.K_LEV * iv;
+      + (1 + x[p + FY]) / 2 * (1 + x[p + FS]) / 2 * (P.K_INS * rk - P.K_RITE) + P.K_HH * (hp - hb) + (1 - x[p + FY]) / 2 * (P.K_LEV * iv + x[p + FC] * P.K_PM * dc)
+      + P.K_Q * x[p + FQ] * dq;
   }
   /**
    * The risk of death a person a year at place c, what faith's insurance reads: the people's deaths (their demography's
@@ -1021,26 +1058,35 @@ export class Beliefs {
    * rate `tau`, each belief's TITHE (1 + K_TS × its version's strictness) by its share, the folk religion's at its own
    * forms (the temples' and the druids'); the cloister's share of the clergy `clo`, each belief's (1 − household)/2 by
    * its tithe; and the sanction `sanc` its main state's rulers draw there, the share holding their founded belief × its
-   * version's established pole (a folk religion's priests serve their own lords, not a state's).
+   * version's established pole (a folk religion's priests serve their own lords, not a state's). And the secular
+   * readings' books (the estates' leg 4), each against the folk religion's own: the claims' redistribution `red`, each
+   * belief's egalitarian pole × (K_ALM y⁺ + K_RED y⁻ κh) by its share (alms through its clergy, wherever it is held;
+   * taxes and transfers through the state, as far as its capacity κh reaches there; the hierarchical pole the rank
+   * either sanctions), which every lay elite's rent and capital's share are paid × (1 − red) of (Classes, People's
+   * saving); and the plan `plan`, each belief's centre × y⁻ by its share (People.knowledge).
    */
   clergy() {
     const pp = this.pp, P = pp.P, nL = pp.nL, id = this.id, s = this.s, x = this.x, pol = pp.pol, rb = this.rb;
-    if (!this.tau || this.tau.length !== nL) { this.tau = new Float64Array(nL); this.clo = new Float64Array(nL); this.sanc = new Float64Array(nL); this.read = new Float64Array(nL); this.own = new Float64Array(nL); }
-    const tau = this.tau, clo = this.clo, sanc = this.sanc, read = this.read, own = this.own, tF = P.TITHE * (1 + P.K_TS * FOLK[FS]), cF = (1 - FOLK[FH]) / 2;
+    if (!this.tau || this.tau.length !== nL) { this.tau = new Float64Array(nL); this.clo = new Float64Array(nL); this.sanc = new Float64Array(nL); this.read = new Float64Array(nL); this.own = new Float64Array(nL); this.red = new Float64Array(nL); this.plan = new Float64Array(nL); }
+    const tau = this.tau, clo = this.clo, sanc = this.sanc, read = this.read, own = this.own, red = this.red, plan = this.plan, tF = P.TITHE * (1 + P.K_TS * FOLK[FS]), cF = (1 - FOLK[FH]) / 2;
+    const yFp = (1 + FOLK[FY]) / 2, yFm = (1 - FOLK[FY]) / 2, pF = yFm * FOLK[FC];
     for (let c = 0; c < nL; c++) {
-      const o = KB * c;
-      let t = 0, cl = 0, f = 1;
+      const o = KB * c, sk = pol ? pol.owner(c) : -1;
+      const kh = sk >= 0 && pol.d[c] > 0 ? Math.min(1, (pol.list[sk].kap ?? 1) * pol.s[KP * c] / pol.d[c]) : 0, qF = FOLK[FQ] * (P.K_ALM * yFp + P.K_RED * yFm * kh);
+      let t = 0, cl = 0, f = 1, rd = 0, pl = 0;
       for (let j = 0; j < KB; j++) {
         if (id[o + j] < 0) break;
-        const p = NF * (o + j), tj = s[o + j] * P.TITHE * (1 + P.K_TS * x[p + FS]);
+        const p = NF * (o + j), tj = s[o + j] * P.TITHE * (1 + P.K_TS * x[p + FS]), yp = (1 + x[p + FY]) / 2, ym = 1 - yp;
         t += tj; cl += tj * (1 - x[p + FH]) / 2; f -= s[o + j];
+        rd += s[o + j] * (x[p + FQ] * (P.K_ALM * yp + P.K_RED * ym * kh) - qF); pl += s[o + j] * (ym * x[p + FC] - pF);
       }
+      red[c] = rd; plan[c] = pl;
       if (f > 0) { t += f * tF; cl += f * tF * cF; }
       tau[c] = t; clo[c] = t > 0 ? cl / t : cF;
       // The sanction, and the share of the clergy serving the rulers' faith (the folk priests a folk court's: the
       // scribes of the temples), the pen the state hires at its own rate and the rest at F_PEN (Polities, κ).
       let sn = 0, ow = 0;
-      const k = rb && pol ? pol.owner(c) : -1, b = k >= 0 ? rb.get(k) : undefined;
+      const k = rb ? sk : -1, b = k >= 0 ? rb.get(k) : undefined;
       if (b !== undefined && b >= 0) {
         const j = id[o] >= 0 ? this.slot(c, b) : -1;
         if (j >= 0) { const p = NF * (o + j); sn = s[o + j] * (1 + x[p + FE]) / 2; ow = t > 0 ? s[o + j] * P.TITHE * (1 + P.K_TS * x[p + FS]) / t : 0; }
@@ -1049,6 +1095,18 @@ export class Beliefs {
       read[c] = this.lay(c);
     }
     this.tauF = tF;
+  }
+  /**
+   * State k's internationalism (the estates' leg 4), its rulers' belief's universal pole × y⁻ at their court's version,
+   * against the folk religion's (which reads 0): the race's closure × (1 − intl), the nationalist's above its threat's.
+   */
+  intl(k) {
+    const rb = this.rb, pol = this.pp.pol;
+    if (!rb || !pol || !rb.has(k)) return 0;
+    const R = rb.get(k), v = (1 - FOLK[FY]) / 2 * FOLK[FU];
+    if (R < 0) return 0;
+    const jc = this.slot(pol.list[k].cap, R), xs = jc >= 0 ? this.x : this.list[R].x, o = jc >= 0 ? NF * (KB * pol.list[k].cap + jc) : 0;
+    return (1 - xs[o + FY]) / 2 * xs[o + FU] - v;
   }
   /**
    * Place c's affinity with state k's rulers, identity's likeness sm mixed with the share of c holding their belief by

@@ -8,8 +8,10 @@
 // lineages' clades (by first parent), each large belief's seat and its moves, the failed dates, and every schism's
 // date, sizes, gap and whether it parted peoples (the two sides' Culture hues) and readers (their lay reading). Leg
 // 3's: the last three forms' census and the people's deaths a year (what faith's insurance reads). The estates' leg
-// 3's: the people holding a founded belief at the secular pole (its version's faith form below 0), the ideologies (born
-// secular) live and born and their holders, and the people whose rulers hold a secular belief at court.
+// 3's: the people holding a founded belief at the secular pole (its version's faith form below −0.5), the ideologies
+// (born secular) live and born and their holders, and the people whose rulers hold a secular belief at court. Leg 4's:
+// the claims' census, and the people-weighted redistribution (what the rent and capital's share are paid × 1 − of),
+// the plan, its pay's sign (copying's lead, 2χ − 1) and the stress.
 // usage: node tools/people/faiths-survey.mjs ['{PEOPLE overrides}'] [draw=0]   env: TO=yr past industry (150), DEBUG=1 the people's checks (the first non-finite number throws, naming its place)
 import { planetFields } from './planet.mjs';
 import { People } from '../../src/engine/people.js';
@@ -104,10 +106,13 @@ function summary() {
   for (const v of cl.values()) q2 += (v / Math.max(hN, 1)) ** 2;
   let lay = 0, dR = 0;
   for (let c = 0; c < nL; c++) if (N[c] > 0) { lay += N[c] * B.lay(c); dR += N[c] * B.risk(c); }
+  // The secular readings' books, people-weighted (the estates' leg 4).
+  let rd = 0, pl = 0, dc = 0, ps = 0;
+  if (B.red) for (let c = 0; c < pp.nL; c++) { const n = N[c] > 0 ? N[c] : 0; rd += n * B.red[c]; pl += n * B.plan[c]; dc += n * B.dCopy(c); ps += n * (pp.classes ? pp.classes.psi[c] : 0); }
   let iN = 0, iL = 0;
   for (const k of live) if (list[k].ideo) { iN += list[k].N; iL++; }
   const iB = list.reduce((n, q) => n + (q.ideo ? 1 : 0), 0);
-  return { sec: sec / Math.max(all, 1), rSec: rSec / Math.max(all, 1), iN: iN / Math.max(all, 1), iL, iB, shock, census, st, clades: cl.size, cEff: q2 > 0 ? 1 / q2 : 0, lay: lay / Math.max(all, 1), dR: dR / Math.max(all, 1), t: pp.t, all, live: live.length, born: B.born, nEff: B.nEff, folk: B.folkShare, mixed: all > 0 ? mixed / all : 0, top, regs };
+  return { books: [rd, pl, dc, ps].map(v => v / Math.max(all, 1)), sec: sec / Math.max(all, 1), rSec: rSec / Math.max(all, 1), iN: iN / Math.max(all, 1), iL, iB, shock, census, st, clades: cl.size, cEff: q2 > 0 ? 1 / q2 : 0, lay: lay / Math.max(all, 1), dR: dR / Math.max(all, 1), t: pp.t, all, live: live.length, born: B.born, nEff: B.nEff, folk: B.folkShare, mixed: all > 0 ? mixed / all : 0, top, regs };
 }
 
 function root(k) { let r = k, n = 0; while (B.list[r].parents.length && n++ < 1e4) r = B.list[r].parents[0]; return r; }
@@ -162,6 +167,7 @@ for (const y of [-2000, -1000, -500, 1, 500, 1000, 1500, 1760, 1870, 1913, 1950,
   console.log(`  forms by holders (−1 … +1, %): universal ${s.census[0].join('/')} · mission ${s.census[1].join('/')} · establishment ${s.census[2].join('/')}`);
   console.log(`                                  central ${s.census[3].join('/')} · canon ${s.census[4].join('/')} · end near ${s.census[5].join('/')}`);
   if (s.census.length > 6) console.log(`                                  strict ${s.census[6].join('/')} · household ${s.census[7].join('/')} · faith ${s.census[8].join('/')} · deaths ${(1000 * s.dR).toFixed(1)}‰/yr`);
+  if (s.census.length > 9) console.log(`                                  egalitarian ${s.census[9].join('/')} · redistribution ${(100 * s.books[0]).toFixed(1)}% · plan ${f2(s.books[1])} · copying's lead ${f2(s.books[2])} · stress ${s.books[3].toFixed(3)}`);
   for (const q of s.top) console.log(`  #${String(q.k).padEnd(5)} ${(q.N / 1e6).toFixed(1).padStart(7)} M  [${q.x.map(f2).join(' ')}]  born ${date(q.born).padStart(9)} in ${q.at.padEnd(16)} hues ${q.hues}  ` +
     `${q.ideo ? 'an ideology ' : ''}${q.par.length ? `of #${q.par.join(', #')} ` : ''}${q.root !== q.k ? `(clade #${q.root}) ` : ''}seat ${q.seat}${q.moves ? ` (moved ${q.moves})` : ''}${q.dates ? ` · ${q.dates} dates failed` : ''}${q.lead.length ? ` · leads ${q.lead.join(', ')}` : ''}`);
   console.log('  ' + s.regs.filter(r => r.N > 0.002 * s.all).map(r => `${r.name} ${(100 * r.folk).toFixed(0)}%${r.top >= 0 ? ` #${r.top} ${(100 * r.topS).toFixed(0)}%` : ''}`).join(' · '));

@@ -29,7 +29,10 @@
 //               and AI's work besides: compute and robots are capital, so their owners take what AI's work
 //               earns; People.regional's kCap).
 //               Where a state administers the place (its fiscal capacity κ, src/engine/polities.js), K_RENT
-//               of the land elites' rent is its tax instead (centralization); its vassals keep theirs.
+//               of the land elites' rent is its tax instead (centralization); its vassals keep theirs. The rent
+//               and capital's share × (1 − red), the beliefs' claims (the estates' leg 4, src/engine/beliefs.js
+//               `clergy`): alms and the state's transfers where an egalitarian pole is held, rank sanctioned where
+//               a hierarchical one is; the organizer's μ is kept.
 //   coordination (batch 3f; a9) the elite organizes: a way's output × (ε/μ)^μ ((1 − ε)/(1 − μ))^{1−μ} (Y = A E^μ
 //               L^{1−μ} against its best, ε = μ; `coord`), μ what there is to organize (`mu`: near none for
 //               herders and fishers, more for fields with works, most for cities and industry; Lucas's span of
@@ -156,7 +159,7 @@ export class Classes {
     // The clergy's books (src/engine/beliefs.js `clergy`): the tithe's rate by place, the cloister's share, the sanction.
     const bel = pp.beliefs;
     if (bel) bel.clergy();
-    const tau = bel ? bel.tau : null, clo = bel ? bel.clo : null, tauF = bel ? bel.tauF : 0, read = bel ? bel.read : null, own = bel ? bel.own : null;
+    const tau = bel ? bel.tau : null, clo = bel ? bel.clo : null, tauF = bel ? bel.tauF : 0, read = bel ? bel.read : null, own = bel ? bel.own : null, red = bel ? bel.red : null;
     // The sword's share of each state's revenue (the estates' leg 2; Tilly): SW0 in peace, all of it under war's full
     // pressure (its borders' parity, as κ's, last step's), the rest the pen's. The pressure is its mean over a
     // generation of wars, T_SW: step to step it swings, and a sword paid by it lagged into strain.
@@ -213,13 +216,14 @@ export class Classes {
       }
       const coerC = hasCoer ? P.K_COER * (1 - (polNat ? (polNat[c] || 0) : 0)) * (1 - (chNat < 1 ? chNat : 1)) * polNorm1 : P.K_COER;
       const tk = 1 / (1 + (polEx ? polEx[c] : 0) / (P.X_EXIT * (1 + coerC * h)));
-      const rent = 1 - P.K_RENT * (dr < 1 ? dr : 1);
+      const rent = 1 - P.K_RENT * (dr < 1 ? dr : 1), rq = 1 - (red ? red[c] : 0);
       let E = 0, Pw = 0;
       const food = wol[o] + wol[o + 1] + wol[o + 2] + wol[o + 3] * g3;
-      this.take[c] = food > 0 ? TH[3] * tk * wol[o + 3] * g3 / food : 0;
+      this.take[c] = food > 0 ? TH[3] * tk * rq * wol[o + 3] * g3 / food : 0;
       for (let w = 1; w < WAYS; w++) {
+        // (The claims' redistribution, the estates' leg 4: the rent and capital's share × 1 − red, the organizer's μ kept.)
         const out = w === CITY ? (imp ? imp[c] : 0) : w === 3 ? wol[o + 3] * g3 : wol[o + w], mu = this.mu(c, w);
-        const cl = ((mu + TH[w] * tk * (w === CITY ? 1 : rent) * (1 - mu)) * out + (w === CITY && pp.econ.on ? (pp.kCap ? pp.kCap[c] : P.ALPHA) * goods[c] : 0)) * kept;
+        const cl = ((mu + TH[w] * tk * (w === CITY ? 1 : rent) * (1 - mu) * rq) * out + (w === CITY && pp.econ.on ? (pp.kCap ? pp.kCap[c] : P.ALPHA) * goods[c] * rq : 0)) * kept;
         claim[o + w] = cl; pos[o + w] = cl / (P.C_E * yp);
         const nw = n * W[o + w] / t;
         E += e[o + w] * nw; Pw += pos[o + w];

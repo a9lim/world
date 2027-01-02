@@ -5,10 +5,12 @@
 // affinity's overlap by clade and version, identity's alone before any founded faith and while the graph is stale; who
 // reads (print's L0, a canonical, dispersed faith's holders besides, everyone once schooled); ideologies born only
 // among the schooled the media reach, at the secular corner with their place's other forms, and industry's leverage on
-// the secular pole; and a seeded run repeats.
+// the secular pole; the forms read twice (claims' pay and redistribution, the plan's pay and book, internationalism);
+// and a seeded run repeats.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Beliefs, KB, NF, FOLK, FU, FN, FS, FY, FC, FK } from '../src/engine/beliefs.js';
+import { Beliefs, KB, NF, FOLK, FU, FN, FS, FY, FC, FK, FQ } from '../src/engine/beliefs.js';
+import { KP } from '../src/engine/polities.js';
 import { Peoples } from '../src/engine/peoples.js';
 import { PEOPLE } from '../src/engine/people.js';
 
@@ -222,4 +224,41 @@ test('ideologies: born only among the schooled the media reach, at the secular c
   const x = new Float64Array(2 * NF); x[FY] = 1; x[NF + FY] = -1;
   const d = B.fitOf(x, NF, 1, 0, 0, false, 0, 0, 0.5, 0.7) - B.fitOf(x, 0, 1, 0, 0, false, 0, 0, 0.5, 0.7);
   assert.ok(Math.abs(d - PEOPLE.K_LEV * 0.7) < 1e-12, `leverage ${d}`);
+});
+
+test('the forms read twice: a crisis pays the egalitarian pole, copying a secular centre; claims pass by alms and by the state, nothing where the folk religion holds', () => {
+  const P = { ...QUIET, K_Q: 0.05, K_PM: 0.01, K_ALM: 0.1, K_RED: 0.3 }, pp = line({ params: P }), B = pp.beliefs, x = new Float64Array(2 * NF);
+  B.shocks();
+  // Claims' pay, at any point on faith ↔ secular: egalitarian against hierarchical, 2 K_Q × the stress past the world's mean.
+  x[FQ] = 1; x[NF + FQ] = -1;
+  for (const y of [1, -1]) {
+    x[FY] = x[NF + FY] = y;
+    const d = B.fitOf(x, 0, 1, 0, 0, false, 0, 0, 0.5, 0, 0.1) - B.fitOf(x, NF, 1, 0, 0, false, 0, 0, 0.5, 0, 0.1);
+    assert.ok(Math.abs(d - 2 * P.K_Q * 0.1) < 1e-15, `claims at y ${y}: ${d}`);
+  }
+  // The plan's: a secular centre against a secular dispersal, 2 K_PM × copying's lead; toward faith, nothing.
+  x.fill(0); x[FC] = 1; x[NF + FC] = -1;
+  for (const [y, want] of [[-1, 2 * P.K_PM * 0.5], [1, 0]]) {
+    x[FY] = x[NF + FY] = y;
+    const d = B.fitOf(x, 0, 1, 0, 0, false, 0, 0, 0.5, 0, 0, 0.5) - B.fitOf(x, NF, 1, 0, 0, false, 0, 0, 0.5, 0, 0, 0.5);
+    assert.ok(Math.abs(d - want) < 1e-15, `plan at y ${y}: ${d}`);
+  }
+  // The books: one state at κh 0.5 everywhere. A folk place reads nothing; an egalitarian, central belief held whole,
+  // secular (its transfers through the state, its plan) or of faith (its alms, no plan).
+  const n = pp.nL, s = new Float64Array(KP * n);
+  for (let c = 0; c < n; c++) s[KP * c] = 1;
+  pp.pol = { owner: () => 0, d: new Float64Array(n).fill(1), s, list: [{ kap: 0.5, cap: 1 }], nat: new Float64Array(n), live: [0] };
+  const sec = [0, 0, 0, 1, 0, 0, 0, 0, -1, 1], fai = [0, 0, 0, 1, 0, 0, 0, 0, 1, 1];
+  sec[FU] = 1;
+  const k = hold(B, sec, [[1, 1, sec], [2, 1, fai]]);
+  B.clergy();
+  const yFp = (1 + FOLK[FY]) / 2, yFm = 1 - yFp, qF = FOLK[FQ] * (P.K_ALM * yFp + P.K_RED * yFm * 0.5), pF = yFm * FOLK[FC];
+  assert.equal(B.red[0], 0); assert.equal(B.plan[0], 0);
+  assert.ok(Math.abs(B.red[1] - (P.K_RED * 0.5 - qF)) < 1e-12 && Math.abs(B.plan[1] - (1 - pF)) < 1e-12, `secular: red ${B.red[1]}, plan ${B.plan[1]}`);
+  assert.ok(Math.abs(B.red[2] - (P.K_ALM - qF)) < 1e-12 && Math.abs(B.plan[2] + pF) < 1e-12, `faith: red ${B.red[2]}, plan ${B.plan[2]}`);
+  // Internationalism: the rulers' belief's universal pole × y⁻ at their court, against the folk religion's.
+  B.rb = new Map([[0, k]]);
+  assert.ok(Math.abs(B.intl(0) - (1 - yFm * FOLK[FU])) < 1e-12, `intl ${B.intl(0)}`);
+  B.rb.set(0, -1);
+  assert.equal(B.intl(0), 0);
 });

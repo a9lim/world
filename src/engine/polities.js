@@ -247,7 +247,7 @@ export class Polities {
     this.fr = new Float64Array(nL);               // its metaethnic frontier's weight
     this.rv = new Float64Array(nL).fill(1);       // its new ideas' lift by its states' rivals
     this.cid = new Int32Array(KC * nL); this.cpi = new Float64Array(KC * nL);
-    this.list = [];                               // every polity yet: { cap, coh, born, died, hue, N, A, P, L, f; X (its identity), kap (its fiscal capacity), camp (a herders' state), steppe (founded as one); peakN, peakT, peakA, parent; O, pos, rev (office: src/engine/classes.js) }
+    this.list = [];                               // every polity yet: { cap, coh, born, died, hue, N, A, P, L, f; X (its identity), kap (its fiscal capacity), camp (a herders' state), steppe (founded as one); peakN, peakT, peakA, parent; O, rev, the pen and the sword (src/engine/occupations.js) }
     this.hist = []; this.tHist = null;            // the Histomap's record: each state's people every DT_HIST years (`snapshot`)
     this.secs = [];                               // every secession: { t, parent, child, c, alike, overseas, nat, ind } (the states survey)
     this.dyns = [];                               // every conquest dynasty, a herders' state moving into a city it took: { t, k, from, c, alike, N, area } (the survey)

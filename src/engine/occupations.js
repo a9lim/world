@@ -35,8 +35,9 @@
 //                share SW of its revenue, MU_MIL of the sword the officers', the pen the officials'), set from
 //                the last step's revenue and spread over its places by their people (the sword's × rivalry).
 //   spending     a linear expenditure system (Stone–Geary, standard): food's subsistence first, then the surplus
-//                saved S_SAVE and spent B_F on food, B_E + B_EW × the cold on energy, the rest on goods, so the food
-//                share falls as incomes rise (Engel's law) and the owners save most because they have the surplus
+//                saved S_SAVE and spent B_F on food (its extra saturating toward F_MAX a head, the rest of its budget
+//                to goods), B_E + B_EW × the cold on energy, the rest on goods, so the food share falls as incomes
+//                rise (Engel's law) and the owners save most because they have the surplus
 //                (Kaldor's split as a consequence). The aristocracy's saving builds the land's works
 //                (People.stocks), the bourgeoisie's the industrial economy's (People.regional).
 //   choice       each share relaxes toward the ideal free distribution, ln s_o → ln t_o at 1 − e^{−BETA_OC dt/T_GEN},
@@ -94,8 +95,10 @@ export function spend(n, y, pF, pE, bE, P, has, d) {
   if (y <= pF) { d[0] += n * y / pF; return y / pF; }
   const x = y - pF, sv = has & 2 ? P.S_SAVE * x : 0, r = x - sv;
   const eS = has & 1 ? bE : 0, gS = has & 2 ? 1 - P.B_F - bE : 0, fS = 1 - eS - gS;
-  const f = 1 + fS * r / pF;
-  d[0] += n * f; d[1] += n * eS * r / pE; d[2] += n * gS * r; d[3] += n * sv;
+  // Food's extra saturates toward F_MAX a head (Engel's law past the linear system: a rich diet's land), what it
+  // leaves of food's budget spent on goods; with no goods to buy it stays food's.
+  const q = fS * r / pF, A = P.F_MAX - 1, qs = has & 2 && q > 0 ? A * -Math.expm1(-q / A) : q, f = 1 + qs;
+  d[0] += n * f; d[1] += n * eS * r / pE; d[2] += n * (gS * r + (q - qs) * pF); d[3] += n * sv;
   return f;
 }
 

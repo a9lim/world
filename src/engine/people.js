@@ -13,14 +13,15 @@
 //             reach, industry and the economy) and learning (`zl`, writing, numeracy, science:
 //             contact, copying's pace, research's yield), bound together only by production's
 //             epistemic base: its ideas fall away once it runs D_BASE ahead of learning (Mokyr's
-//             argument). Learning is where the elite's and the cities' ideas lean (TILT; an elite's
-//             minds R_ELITE a commoner's: ideas by class, batch 3f). Ideas come from the minds a cell
+//             argument). Techniques come from the owners where they organize and from each producing
+//             occupation's own organizing share where they don't, learning from the clergy
+//             (src/engine/occupations.js `minds`). Ideas come from the minds a cell
 //             can learn from, M (the collective brain: Henrich 2004, from memory), at A M^ψ a year
 //             (harder to find as knowledge grows: the agrarian world's tinkering × e^{−BETA_A (z_L − Z_BA)}
 //             until learning passes Z_UP and science lifts it, then BETA_R past industry),
 //             and are lost at λ z (imperfect copying; Tasmania's loss over ~10 kyr sets λ), less
 //             where a cell's works keep them (`works`: monuments, writing, schools; the land's
-//             works, terraces, water control, granaries and roads, are the cities' labour sent back to
+//             works, terraces, water control, granaries and roads, are the townspeople's labour sent back to
 //             the land that feeds them, and the terraces and water control the farmers' own slack
 //             season's too, Boserup's, `stocks`, with the canals' salt). A is
 //             Kremer's constant (von Foerster's C = 1/(θA)). With ψ = 1 and a capacity ∝ e^{θz}, the loop's population runs as
@@ -93,8 +94,8 @@
 //             unlivable outdoors (Sherwood and Huber 2010), but for those who can buy cooling (industry ×
 //             (1 − e^{−y/Y_COOL})), whose power, W_COOL a person by the cooling degree-days, is bought as
 //             food is; heat's deaths D_HEAT × the hottest month's expected excess over TW_D, × e^{−y/Y_COOL}.
-//             Each way's food, and industry's output, × its elite's organizing of it (coordination, batch
-//             3f: Y = A E^μ L^{1−μ} against its best, src/engine/classes.js `coord`).
+//             Each sector's output, and industry's, × its owners' organizing of it (coordination:
+//             Y = A E^μ L^{1−μ} against its best, src/engine/occupations.js `coord`).
 //   soil      a renewable stock: the regolith h, made by Heimsath's production and stripped by the
 //             rivers and by tillage; within a cell the land is ranked (deep, flat bottoms first),
 //             so the fields hold h̄ (1 − ln f) less a deficit of their own, and their tillage is
@@ -195,13 +196,11 @@
 //             forcing at none and farms return. Misaligned, humans' control and their births follow
 //             AI's share of the work down; aligned, people leave for space as Earth fails or by
 //             choice. Food is bought with energy for those the land can't feed (speculation all).
-//   cities    `places`, `foodshed`, `feed`: farmers' urban share of their food (as their people work the
-//             fields: x^{1 − LAND_SH} of it where they're x of their usual hands), U_SPEND of their land
-//             elites' take (Cantillon's landlords spending their rents in the towns, batch 3f), and
-//             industry's, sent along the routes to cities that grow by their sites and their size, less what
-//             the carriers eat; the people follow the food, and die faster in cities until
-//             sanitation; the cities' sizes weigh their dwellers' minds (urban scaling, the world's
-//             minds kept). Industry's machines on its workers' footprint (drawn).
+//   occupations  every cell's people a table of twelve occupations in four classes, its markets cleared
+//             for food, energy and materials against goods, incomes from one accounting, the choice
+//             relaxing toward equal income over each occupation's premium (src/engine/occupations.js;
+//             docs/OCCUPATIONS.md). The townspeople are the city occupations; they die faster until
+//             sanitation. Industry's machines on its workers' footprint (drawn).
 //   origin    the first people (Homo sapiens, ~215 kyr before the dial runs out on Earth) at the heart
 //             of the broadest tree–grass mosaic on the landmass that can hold the most of them, summed
 //             over R_ORIGIN (speculation). The archaic peoples before them (batch 4c, `archaics`) live on
@@ -304,8 +303,6 @@ export const PEOPLE = {
   R_SEED0: 4, Z_R: 2,              // the harvest's yield on its seed at farming's start (pre-industrial grain ~4–10, from memory), ×e per Z_R of knowledge
   LIFT_MAX: 10,                    // industry's farming at most this many times the organic ceiling (modern grain against the organic economy's ~5–8×, irrigated and double-cropped more, from memory; the ceiling 400 at NPP_REF either way: at 4 × 40 the post-war boom had nowhere to grow, 2000's people 4.6 B)
   E_AG: 200,                       // W of industrial energy a person fed past the organic ceiling takes (fertilizer, machines, transport; rough, from memory), against the people industry and medicine reach
-  T_HANDS: 200,                    // years a place's holdings take to resize to its people (`feed`'s x̄: the deserted villages after the Black Death, abandoned over a century and more; from memory, speculation)
-  LAND_SH: 0.4,                    // land's share of the fields' output, the rest labour's (`feed`: the fields yield x^{1 − LAND_SH} of their capacity worked by x of their usual hands; the Malthusian models' Cobb–Douglas land share ~⅓–½, from memory; speculation): 1 is the land's alone, every field yielding its capacity however few work it
   CO2_FERT: 0.25,                  // crops' yield × (1 + β ln(CO₂/280)), VECODE's β
   // Stores: the harvests' weather against granaries and trade (working capital's one distinct role;
   // trade pools the harvests along the routes, src/engine/routes.js)
@@ -395,7 +392,7 @@ export const PEOPLE = {
   ETA_TANK: 0.05, F_WELL: 0.5, T_PUMP: 100, W_PUMP: 10,   // … the pumps at most W_PUMP mm a year over a cell (the world's groundwater withdrawals ~60 mm a year over its cropland, the Punjab's ~700: from memory; at 30 over 50 yr two draws drew 1,600 km³ a year in 2000 and depleted the aquifers by 1,300, against ~900 and ~150–300)
   // Farmers' own labour (batch 4c, a9; Boserup's intensification, 1965, standard): S_FARM of each farmer's year,
   // the slack season's, builds terraces and water control on their own land, as far as crowding (N/K) presses
-  // (the cities' labour sent back to the land builds beside it).
+  // (the townspeople's labour sent back to the land builds beside it).
   S_FARM: 0.01,
   // A region's luck (speculation: the chanciness of discovery, which a mean field of ideas leaves out):
   // each cell's ideas × e^{σξ − σ²/2}, ξ a smooth random field of unit variance (K_LUCK bumps of width
@@ -486,11 +483,10 @@ export const PEOPLE = {
   // equator's upwelling wetted the model's Sahel, whose dense farmers then sparked industry in six draws
   // of eight at a smaller world: 2000 at 4.0 B against history's 6.07; at 0.06 two of eight, as before)
   // The spark reads learning too (batch 3f: Mokyr's upper tail, Squicciarini and Voigtländer, from memory): ×
-  // σ((z_L − Z_UP)/W_UP), learning where the elite's and the cities' ideas go (TILT, R_ELITE), so a dense
-  // farming people's techniques alone don't spark it.
+  // σ((z_L − Z_UP)/W_UP), learning the clergy's, so a dense farming people's techniques alone don't spark it.
   Z_UP: 6, W_UP: 0.25,
-  Z_IND: 7, W_IND: 0.06, COAL_MIN: 5, H_IND: 0.02, C_IND: 2e-3, R_IND: 0.05, FOSSIL: 5000, COAL_SHARE: 0.6, CO2_0: 280,
-  ORE_MIN: 0.5, ORE_REF: [0.0623, 0.264, 0.0178],  // ore within reach, against the land's mean, where industry can start (a soft threshold); the default planet's mean arc, old-crust and placer weights over its land (X_CRUST's reference)
+  Z_IND: 7, W_IND: 0.06, COAL_MIN: 5, C_IND: 2e-3, R_IND: 0.05, FOSSIL: 5000, COAL_SHARE: 0.6, CO2_0: 280,
+  ORE_REF: [0.0623, 0.264, 0.0178],  // ore within reach, against the land's mean, where industry can start (a soft threshold); the default planet's mean arc, old-crust and placer weights over its land (X_CRUST's reference)
   ORE_SIG: 0.5,                    // the ores' lognormal scatter about their settings' weight (1.2 before 2026-11-28: on today's Earth the settings alone place USGS's major deposits better, tools/earth/resources-score.mjs)
   J_PGC: 4e19,                     // J per Pg C of fossil carbon (~40 MJ per kg C)
   // The industrial economy (standard forms; Earth's values from memory)
@@ -627,8 +623,6 @@ export const PEOPLE = {
   // Energy and heat
   B_EBM: 2.09, HEAT_MAX: 11.8,     // B (W m⁻² K⁻¹); the heat fossil carbon and fusion may add (W/m²)
   P_SITES: 1, P_HEAT: 4,           // soft ceilings: sites of uneven quality (harmonic), and the heat budget (a choice, so sharp; the ending's)
-  // Where people and machines are (drawn only: `places`; synthesis)
-  U_SPEND: 0.5, U_IND: 0.8,        // Cantillon's cities (batch 3f): the share of the land elites' take, rent and tax alike, spent in the towns, so a farming place's urban share is U_SPEND × its take (src/engine/classes.js `take`; agrarian empires' cities ~5–10%; 0.2 drew 2.8% of the people into cities at 1 CE, the mean take of the fields' food ~0.14), toward U_IND where industry is whole (rich countries now ~80%); both from memory
   // Peoples (src/engine/peoples.js, docs/MODEL.md; synthesis, the values speculation): identity's torus (TOR
   // around: a language apart is 1, a family ~2.3); its drift (σ² a dimension a year: a language apart in ~1.25 kyr
   // parted, Romance's, from memory), its share each way's own in a place and its octaves' grid levels (~7,200 to
@@ -704,20 +698,16 @@ export const PEOPLE = {
   // (abolition: one norm for serfdom and slavery; speculation as a mechanism).
   L_PROJ_S: 1e4, KJ_PROJ: 4, T_TOUR: 5, Z_QUIN: 7.0, W_QUIN: 0.2, F_QUIN: 0.85, K_BAL: 1,
   F_CAPT: 0.2, KD_CAPT: 4, Y_COER: 1, D_PASS: 2,
-  // Classes (batch 3a, src/engine/classes.js; synthesis, the values speculation): each way's elite's most
-  // claim (herders' 0.25 of the herds' increase, fishers' 0.15 of the catch, farmers' half the harvest,
-  // sharecropping's; the city's elite 0.2 of what it takes in, and capital's ALPHA of its goods), cut
-  // e-fold-ish where the land about is open, X_EXIT of spare room halving it, a state's hold raising that
-  // K_COER-fold (Domar's serfdom); an elite lives at C_E × the place's mean income; elites past their
-  // positions fall back over T_DOWN, empty positions fill over T_UP, stepped H_CLS years at most. Stress:
-  // immiseration below Y_COMF food and goods a person (and K_FAM × famine's rate), saturating over M0;
-  // the elites' overproduction over E0; the state's fiscal strain × K_SFD. At ψ = 1: cohesion spent at
-  // D_PSI a year, internal war's deaths W_IW and works W_IWW a year, the elites culled K_CULL a year.
-  TH_W: [0, 0.25, 0.15, 0.5, 0.2], X_EXIT: 0.1, K_COER: 2, C_E: 10, T_DOWN: 20, T_UP: 10, H_CLS: 10,
+  // Exit and stress (synthesis, the values speculation): the owners' rent cut e-fold-ish where the land about is
+  // open, X_EXIT of spare room halving it, a state's hold raising that K_COER-fold (Domar's serfdom). Stress:
+  // immiseration below Y_COMF food and goods a person (and K_FAM × famine's rate), saturating over M0; the
+  // elites' overproduction over E0; the state's fiscal strain × K_SFD. At ψ = 1: cohesion spent at D_PSI a year,
+  // internal war's deaths W_IW and works W_IWW a year, the elites culled K_CULL a year.
+  X_EXIT: 0.1, K_COER: 2,
   Y_COMF: 1.15, K_FAM: 5, M0: 0.05, E0: 0.5, K_SFD: 0.5, D_PSI: 0.02, W_IW: 0.004, W_IWW: 0.01, K_CULL: 0.03,
-  // Coordination (batch 3f; a9; speculation): the elite as a factor, Y = A E^μ L^{1−μ} by way of life
-  // (src/engine/classes.js `coord`, `mu`), μ the functional share: near none for foragers, herders and
-  // fishers, the fields' × (1 + K_MU × their canals' and terraces' share), the cities' toward MU_IND with
+  // Coordination (batch 3f; a9; speculation): the owners as a factor, Y = A E^μ L^{1−μ} by sector
+  // (src/engine/occupations.js `coord`, `mu`), μ the functional share: near none for foragers, herders and
+  // fishers, the fields' × (1 + K_MU × their canals' and terraces' share), the workers' toward MU_IND with
   // industry (managers' and owners' share of the work, a few percent to a tenth, from memory); the people
   // organize themselves to S0_MU of μ without one.
   MU: [0, 0.005, 0.005, 0.02, 0.04], K_MU: 2, MU_IND: 0.08, S0_MU: 0.25,
@@ -797,7 +787,7 @@ export const PEOPLE = {
   R0_MED: 1.5, R0_SIG: 0.9, D_PATH: [0.01, 0.5], OM_PATH: [0.001, 0.3], V_PATH: [0.0003, 0.05], F_RES: 0.3, R_RES: 1e-3,
   RHO_PATH: 2, Q_PATH: 0.5, K_CITY: 1, ENV_W: 1, I_MIN: 450, W_P: 0.5, L_END: 2, L_INTRO: 1e4, K_LAND: 0.01, L_RES: 1, G_TRANS: 1.6,
   K_COLL: 30, Q_COLL: 2, T_SICK: 10, A_NURSE: 15, K_ADULT: 10, K_RE: 0.1, V_COV: 0.95, OM_VAC: 0.05, T_IDLE: 2000, N_EVICT: 1e3, DT_PATH: 1, R_ENV: 2,
-  KAP0: 0.2, T_KUP: 100, T_KDN: 300, Z_KAP: 5, W_KAP: 0.75, F_TRIB: 0.3, K_RENT: 0.5,
+  KAP0: 0.2, T_KUP: 100, T_KDN: 300, Z_KAP: 5, W_KAP: 0.75, F_TRIB: 0.3,
   // A ruler renews its places' elites from its capital at κ × its share / T_REN a year (its officials, planters and
   // garrisons: the recalibration after batch 4c; speculation, an official's term and a planter's generation), against
   // their drift toward their commoners over T_DYN, so a colony's elite stays its rulers' (with T_DYN alone an unlike
@@ -861,22 +851,19 @@ export const PEOPLE = {
   // the versions' likeness over D_AFF (wider than contact's D_VER: co-believers who read a little apart are still
   // co-believers); what it moves: trust's cut to balancing K_TRUST, a canon and cloister keeping learning K_KEEP.
   W_AFF: 0.5, W_CLADE: 0.5, D_AFF: 0.3, K_TRUST: 1, K_KEEP: 1,
-  // The clergy (the estates' leg 1, src/engine/classes.js; synthesis, the values speculation): a tithe of TITHE
-  // × (1 + K_TS × strictness) of the ways' output, by each belief's share (the folk religion's at its lax forms, 6%:
-  // the temples' and the druids'; a tenth the medieval Church's nominal rate, from memory), paid out of every claim
-  // and what the people keep; a cleric lives at C_CL × the place's mean income (a parish priest nearer his flock
-  // than a lord, so ~2% of the people: medieval Europe's ~1–2%, from memory); its minds R_CL a commoner's, leaning to
-  // learning; a state's cohesion decays × (1 − K_SANC × its clergy's sanction); a faith's stores past the folk
-  // religion's widen a place's store × G_CL per TITHE. Positions are a claim over C_E × the income its holders are
-  // used to, the place's mean over T_STD years (relative deprivation: status against a remembered standard, so a
-  // bad era's elites outnumber their places and a good era's fall short).
-  TITHE: 0.1, K_TS: 0.5, C_CL: 5, R_CL: 8, K_SANC: 0.3, G_CL: 0.5, T_STD: 30,
+  // The clergy (the estates' leg 1, src/engine/occupations.js; synthesis, the values speculation): a tithe of TITHE
+  // × (1 + K_TS × strictness) of every income, by each belief's share (the folk religion's at its lax forms, 6%: the
+  // temples' and the druids'; a tenth the medieval Church's nominal rate, from memory), the clergy's income; its minds
+  // R_CL a commoner's, all of them learning's; a state's cohesion decays × (1 − K_SANC × its clergy's sanction); a
+  // faith's stores past the folk religion's widen a place's store × G_CL per TITHE. Each occupation's standard is its
+  // income's mean over T_STD years (relative deprivation: status against a remembered standard).
+  TITHE: 0.1, K_TS: 0.5, R_CL: 8, K_SANC: 0.3, G_CL: 0.5, T_STD: 30,
   // The pen and the sword (the estates' leg 2; synthesis, the values speculation): office is the sword, taking SW0 of
   // its state's revenue in peace and all of it under war's full pressure over T_SW (Tilly), the rest the pen's; what a state
   // fields is × O/(O + SW_H N), its sword against its people; κ's floor in peace is held by the literate it can hire,
-  // whole at PEN_K of its people, its rulers' clergy wholly and other faiths' at F_PEN; once print comes L0 of the lay
-  // read, and those holding a canonical, dispersed faith besides.
-  SW0: 0.5, SW_H: 0.001, PEN_K: 0.3, F_PEN: 0.5, L0: 0.3, T_SW: 50,
+  // whole at PEN_K of its people, its clergy and officials; once print comes L0 of the lay read, and those holding a
+  // canonical, dispersed faith besides.
+  SW0: 0.5, SW_H: 0.001, PEN_K: 0.3, L0: 0.3, T_SW: 50,
   // The ideologies (the estates' leg 3; speculation): born as faiths are, at B_H0, among the schooled the media reach,
   // about the secular corner, and heard by the press wherever the media reach; the secular pole's leverage on what
   // industry makes large, K_LEV a year at full industry (at 0.02 the faiths' own versions took 87% of the people past
@@ -891,20 +878,8 @@ export const PEOPLE = {
   // Hayek's knowledge problem, from memory), paying K_PM i (2χ − 1) a year, χ copying's share of the place's
   // techniques' growth.
   K_ALM: 0.1, K_RED: 0.3, K_PL: 0.3, K_PM: 0.01,
-  BETA_CITY: 1.15, S_CITY_REF: 2e4, DT_PLACES: 25,   // cities' minds (synthesis on urban scaling, innovation ∝ N^β, β ~1.15–1.25: Bettencourt and others 2007, from memory): a city dweller's ideas × (its city's size/S_CITY_REF)^{β−1}, the world's minds kept (normalized over everyone), so the loop runs faster where cities are large; the cities placed again in the step every DT_PLACES years
-  // Where ideas go (synthesis, a9; the size speculation): a place's new ideas are shared between the
-  // domains, learning's share ½ − TILT among those who feed themselves (foragers, herders, fishers,
-  // farmers: their thoughts go to their work) and ½ + TILT among city dwellers (fed by others), the
-  // cell's by its city dwellers' share of its minds; each domain gains 2 × its share of the ideas, so
-  // the world's ideas are kept and an even split is one number's.
-  TILT: 0.15,
-  R_ELITE: 4,                      // a lay elite's minds against a commoner's (ideas by class, batch 3f: agrarian elites mostly lettered against a few in a hundred of their commoners, the leisure besides; from memory), leaning to its work's production as the self-fed's do (the estates' leg 1: learning's lean is the clergy's, R_CL)
-  G_CITY: 1.25, S0_CITY: 1,       // agglomeration's exponent on a city's density (>1: the largest win, Zipf's way); the density (per km²) every site starts from
-  K_CITY: 1.5, K_LOSS: 10, C_CITY0: 3000, C_NAT0: 15000,   // a city's pull on a cell's food falls e-fold over C_CITY0 + K_CITY × the trade's reach of route cost (src/engine/routes.js: ~100 km by road at farming's start, ~200 km and ~6,000 by sea at the Iron Age's knowledge; the country's scale over C_NAT0 + K_NAT × it, ~500 km by road: at the trade's reach alone, farming's largest city was a tenth of history's, ~25,000 at 65 million people), and e^{−cost/(K_LOSS reach)} of it arrives (the carriers eat the rest: grain hauled ~100 km by cart lost ~15%, from memory)
-  T_URB: 40,                       // years the cities' share of a cell's food takes to follow its urban share (people move to the towns as fast as the work does, over about a generation: the nineteenth century's urbanization ran at ~0.5–1 point a year, from memory); moved at once, the countryside starved faster than it could walk to the cities
+  DT_PLACES: 25,                   // years between the peoples' counts with industry (`ids.count`)
   D_CITY: 0.01,                    // deaths a year past the countryside's in a city's people (the crowd diseases: pre-industrial cities' deaths outran their births, kept up by migrants; standard, the size from memory), × the square of medicine's share still to come (sewers and clean water made the rich world's cities as healthy as its countryside by ~1900, ahead of most of medicine: from memory)
-  SITE_COAST: 1.5, SITE_RIVER: 1,  // a port's and a river's pull on a city, against an inland site's
-  N_CITY: 0.2, K_NATION: 48, K_NAT: 4, G_NATION: 1.3,   // the country's scale: a share of each place's cities' food drawn to the K largest cities over the markets' routes, e-fold per K_NAT × the trade's reach, by their density^G_NATION (capitals and primate cities, Rome's grain from Egypt; 35% at 1.6 ran away to one city of ~680 M)
   D_URB: 4000, D_RUR: 500, D_FAC: 30, D_DC: 500, D_SOL: 10,     // land each use takes: residents per km² of city; W/m² of factories, of datacenters, of solar farms at a sunny, dry site (from memory: dense cities 2,000–10,000 a km², heavy industry tens of W/m², datacenters hundreds to thousands, solar farms 5–10 W/m²); D_RUR the most a km² that live as countryside (the densest farmland's ~1,000, from memory): past it they live in towns, drawn as city
   SOL_FARM: 0.2, SOL_ROOM: 0.9,    // solar farms' preference for farmland against open land of the same sun (fields are worth more standing); the most of a cell's land they may cover (roads, rock, water)
   P_STEAM: 270, P_DIM: 30,         // the boiled sea's steam (bar, all of it: src/engine/runaway.js) and the pressure that dims the sunlight at the ground e-fold (the globe's steam wash; synthesis: Venus's ground, under 92 bar, is lit at a few %, from memory)
@@ -1908,7 +1883,7 @@ export class People {
   }
 
   /**
-   * The stocks over a step (synthesis): works (built by the city people's labour, S_WORK of it a
+   * The stocks over a step (synthesis): works (built by the townspeople's labour, S_WORK of it a
    * year, decaying over T_WORK); large game and the water's fish, each logistic in its own
    * share with a take h, dM/dt = R M (1 − M) − h M, solved exactly. Game: h = H_MEGA × wariness ×
    * the foragers' density against B0 (at most 3) × their foraging's knowledge (P_F/CAP_F); gone below
@@ -2101,8 +2076,7 @@ export class People {
    * kernel over them (every ROUTES.DT_TRADE years). Reread with the world at most every T_ROUTES years
    * (T_ROUTES_IND with industry, as railways are built): built anew where the land under them changed
    * (the sea's level, an ice sheet), else re-costed from the winds, currents, sea ice, rivers and works
-   * and solved again where they've moved (`Routes.reprice`); the cities' foodsheds then follow the new
-   * catchments within the step (`places`).
+   * and solved again where they've moved (`Routes.reprice`).
    */
   trading() {
     if (!this.packages.length) return null;
@@ -2403,7 +2377,7 @@ export class People {
       for (let o = E.off[c]; o < E.off[c + 1]; o++) if (!E.hop[o]) acc += 0.85 / this.H.deg[c] * reach[E.nb[o]];
       reach[c] = acc;
     }
-    // Within reach against the land's mean reach, so ORE_MIN is a share of it.
+    // Within reach against the land's mean reach.
     let rm = 0; for (let c = 0; c < nL; c++) rm += H.area[c] * reach[c];
     rm /= A;
     for (let c = 0; c < nL; c++) reach[c] /= rm;
@@ -4034,8 +4008,8 @@ export class People {
   }
 
   /**
-   * Each place's part of the world's output (batch 4.5): its productivity fc A(z) (its cities' elite
-   * organizing it, `Classes.fC`; its knowledge, against the best place's) on its shares of the world's
+   * Each place's part of the world's output (batch 4.5): its productivity fc A(z) (its owners
+   * organizing it, `Occupations.fC`; its knowledge, against the best place's) on its shares of the world's
    * fixed capital k (its factories and railways) and of the work l: (1 − sA) its workers' and sA its
    * machines', AI's cognitive work where the datacenters stand and the robots' where they do (the last
    * step's split). Into `rOut` (o: fc A k^α l^{1−α}), `rW` (where capital would earn, (fc A)^{1/(1−α)} l)
@@ -4390,8 +4364,8 @@ export class People {
         const m = (sR ? sR[c] : 1) * Ntot[c]; mR += m; zr += m * zl[c];
       }
       const z = Lh > 0 ? zs / Lh : E.z;
-      // AI's knowledge: its algorithms' share learning's, where the researchers are (their minds, the
-      // cities' by their size), the rest its chips', production's (ALG).
+      // AI's knowledge: its algorithms' share learning's, where the researchers are, the rest its chips',
+      // production's (ALG).
       const za = P.ALG * (mR > 0 ? zr / mR : z) + (1 - P.ALG) * z;
       // Food bought with energy, once the technology has come: for the people the land can't feed,
       // and room past it while it's cheap. A misaligned AI that sacrifices Earth keeps it, and the goods, from
@@ -5281,7 +5255,7 @@ export class People {
 
   /**
    * What the People view draws, eight values a cell of the people's grid: people per km² (rural and
-   * city, `places`) and the robots at work per km² (worker-equivalents), the two tints; and the land's
+   * town, the city occupations') and the robots at work per km² (worker-equivalents), the two tints; and the land's
    * uses, each a share of the cell and together at most all of it: cities, factories, datacenters,
    * farms and solar farms (synthesis). Each use takes the land its footprint density gives (D_URB
    * residents a km² of city; D_FAC, D_DC, D_SOL W/m²), claimed in that order: cities, then factories
@@ -5439,7 +5413,7 @@ export class People {
     return out;
   }
 
-  /** The largest cities (people), as `places` last left them. */
+  /** The largest towns (people): each place's townspeople, its city occupations'. */
   cities(k = 3) {
     if (!this.city) return [];
     return Array.from(this.city.keys()).sort((a, b) => this.city[b] - this.city[a]).slice(0, k).map(c => ({ c, people: this.city[c], lat: this.H.lat[c], lon: this.H.lon[c] }));

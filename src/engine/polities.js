@@ -102,13 +102,12 @@
 //               pressure (its borders' parity with peer states, as rivalry's) raises it over T_KUP toward a
 //               ceiling rising with its capital's production, KAP0 + (1 − KAP0) σ((z − Z_KAP)/W_KAP); peace lets it
 //               fall over T_KDN toward a floor its clerks hold, KAP0 + (ceiling − KAP0) × min(1, lit/PEN_K), lit the
-//               literate share of its people it can hire (the pen, the estates' leg 2, src/engine/classes.js: a
+//               literate share of its people it can hire (the pen, the estates' leg 2, src/engine/occupations.js: a
 //               written bureaucracy holds, Weber's). Tilly's war made the state; Besley and Persson's capacity
 //               as an investment (from memory). A successor keeps its parent's.
-//   tribute     one flow (a9): a place sends its states' capitals what direct rule takes where they
-//               administer it (κ) and F_TRIB of it where they don't (`take`: vassals keep their rent and pay
-//               tribute), the rest of the vassals' share kept in the region (People.foodshed); where they
-//               administer, K_RENT of the land elites' rent is tax (src/engine/classes.js: centralization).
+//   tax         T_RATE × κ × its hold of every income in a place (src/engine/occupations.js), the state's
+//               budgets a rate a head of its people; industry's capital sends its owners' capitals what direct
+//               rule takes where they administer (κ) and F_TRIB of it where they don't (`take`).
 //   the steppe  a place where herders are most of the people founds a herders' state, its capital a camp,
 //               where their arms gather beside settled wealth in reach, once they ride: x² = riding × (1 + the horse) × the region's
 //               herders × its settled people / N_CAMP² (Barfield's nomads, who needed the sown to milk), where
@@ -815,7 +814,7 @@ export class Polities {
     // Balancing (realism's balance of power: Waltz, from memory; speculation as a flux): what each state can
     // field, G = its sword × cohesion × arms × e^{z/Z_MIL} at its capital's production (the sword, the estates' leg 2:
     // its military establishment O over O + SW_H of its people, organizing what its arms can bring to bear; κ before
-    // its classes have stepped), and its rivals' against it,
+    // its occupations have stepped), and its rivals' against it,
     // each × φ(G/G_r) = x²/(1 + x²) by how far it outweighs them (a peer fights it straight, the weak combine
     // against the strong, one far stronger needn't); its power at places another state holds × 1/(1 + K_BAL ×
     // Σ G_r φ/G), read at the next step's candidates. Rivals with nothing to field don't stop a unification,
@@ -843,7 +842,7 @@ export class Polities {
     // T_KUP toward a ceiling rising with its capital's production, KAP0 + (1 − KAP0) σ((z − Z_KAP)/W_KAP);
     // peace lets it fall over T_KDN toward a floor the clerks it can hire hold (the pen, the estates' leg 2:
     // KAP0 + (ceiling − KAP0) × min(1, lit/PEN_K), lit the literate share of its people (its learned and the lay who read), src/engine/occupations.js;
-    // a written bureaucracy holds: Weber's; schooling before its classes step). Stepped exactly (linear in κ).
+    // a written bureaucracy holds: Weber's; schooling before its occupations step). Stepped exactly (linear in κ).
     for (const k of live) {
       const q = list[k], w = q.ra > 0 ? q.rb / q.ra : 0, zk = zc[q.cap];
       const top = P.KAP0 + (1 - P.KAP0) / (1 + Math.exp(-(zk - P.Z_KAP) / P.W_KAP)), lo = P.KAP0 + (top - P.KAP0) * (q.lit !== undefined ? Math.min(1, q.lit / P.PEN_K) : nat[q.cap]);
@@ -1364,7 +1363,7 @@ export class Polities {
     return B + (1 - B) * Math.min(1, same);
   }
 
-  /** What a state's places send its capital of what direct rule would (`People.foodshed`, N_TAX): its fiscal capacity κ as tax, the rest as its vassals' tribute at F_TRIB. */
+  /** What a state's places send its capital of what direct rule would (industry's drain): its fiscal capacity κ as tax, the rest as its vassals' tribute at F_TRIB. */
   take(k) { const q = this.list[k], kap = q.kap ?? 1; return kap + this.pp.P.F_TRIB * (1 - kap); }
 
   /**

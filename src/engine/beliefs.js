@@ -79,7 +79,7 @@
 //               (1 − R_QUIET q⁻)(1 − R_DISP d⁻) (the ethnic pole's retention, a quiet belief left alone, a dispersed
 //               one with no hierarchy to capture; the folk religion's 1 − R_FOLK), exact (Ashoka, Vladimir, cuius
 //               regio). Converts take the court's version.
-//   the clergy  (the estates' leg 1, `clergy`, read by src/engine/classes.js) each place's tithe rate, TITHE × (1 + K_TS
+//   the clergy  (the estates' leg 1, `clergy`, read by src/engine/occupations.js) each place's tithe rate, TITHE × (1 + K_TS
 //               x_s) by each belief's share (the folk religion's at its own forms), its clergy's cloistered share
 //               ((1 − household)/2 by the tithe), and the sanction its main state's rulers draw there (the share holding
 //               their founded faith × its established pole).
@@ -1040,7 +1040,7 @@ export class Beliefs {
     return ov;
   }
   /**
-   * The clergy's books by place (the estates' leg 1; src/engine/classes.js reads them each states' step): the tithe's
+   * The clergy's books by place (the estates' leg 1; src/engine/occupations.js reads them each step): the tithe's
    * rate `tau`, each belief's TITHE (1 + K_TS × its version's strictness) by its share, the folk religion's at its own
    * forms (the temples' and the druids'); the cloister's share of the clergy `clo`, each belief's (1 − household)/2 by
    * its tithe; and the sanction `sanc` its main state's rulers draw there, the share holding their founded belief × its
@@ -1048,7 +1048,7 @@ export class Beliefs {
    * readings' books (the estates' leg 4), each against the folk religion's own: the claims' redistribution `red`, each
    * belief's strict pole × (K_ALM y⁺ + K_RED y⁻ κh) by its share (the common purse: mutual aid and alms through its
    * clergy, wherever it is held; taxes and transfers through the state, as far as its capacity κh reaches there),
-   * which every lay elite's rent and capital's share are paid × (1 − red) of (Classes, People's saving); and the plan
+   * which the owners' incomes are paid × (1 − red) of, to the commons (Occupations, People's saving); and the plan
    * `plan`, each belief's centre × y⁻ by its share (People.knowledge).
    */
   clergy() {

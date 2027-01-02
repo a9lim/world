@@ -20,8 +20,10 @@
 //                world's industrial economy's output where it stands (People.regional's goods): the seam a later
 //                pass takes out, when the engine's energy and capital move into the cells.
 //   markets      each of the routes' markets (a cell its own before there are routes) clears food, energy and
-//                materials against goods, the numeraire, by Newton in log prices from the last step's. Within a
-//                step the people, the land and the capital stand; spending and intermediate use answer to prices.
+//                materials against goods, the numeraire: each good's log price bracketed and solved in turn
+//                (regula falsi, Illinois), swept N_SWEEP times, from the last step's; a good no one trades here
+//                is worth nothing, and what food is left unmatched is rationed. Within a step the people, the
+//                land and the capital stand; spending and intermediate use answer to prices.
 //                A famine is a price: the food short, its price rises until what's left is bought, and the
 //                lowest incomes go without (Sen's entitlements).
 //   incomes      each sector's value added, less the tithe τ (Beliefs.clergy) and the tax T_RATE κ h (the
@@ -37,11 +39,13 @@
 //                share falls as incomes rise (Engel's law) and the owners save most because they have the surplus
 //                (Kaldor's split as a consequence). The aristocracy's saving builds the land's works
 //                (People.stocks), the bourgeoisie's the industrial economy's (People.regional).
-//   choice       the replicator of the logit: d ln s_o/dt = BETA_OC (ln(y_o/R_o) − its mean)/T_GEN, R_o the
-//                premium an occupation's barriers hold (birth and capital for the owners, reading for the
-//                learned, the state's hiring for the soldiers and officers), each occupation's income a head
-//                falling as more enter, so the choice settles where income over premium is equal (Roy's model,
-//                and the ideal free distribution across occupations as the spread's is across land).
+//   choice       each share relaxes toward the ideal free distribution, ln s_o → ln t_o at 1 − e^{−BETA_OC dt/T_GEN},
+//                t_o ∝ max(p_o, S_SEED ȳ)/R_o (normalized): p_o the occupation's pool a head of the cell as
+//                cleared, ȳ the mean income (an occupation with work here and no one at it seeded so), R_o the
+//                premium its barriers hold (birth and capital for the owners, reading for the learned, the
+//                state's hiring for the soldiers and officers). Each occupation's income a head
+//                falls as more enter, so the choice settles where income over premium is equal (Roy's model, and
+//                the ideal free distribution across occupations as the spread's is across land).
 //   classes      the commons, the owners, the learned, the military: each class's food a head and income into
 //                demography (People.step), so famine falls on the poorest and the well-fed grow (Clark's
 //                survival of the richest). The military's and a celibate clergy's children are born commoners.
